@@ -32,6 +32,7 @@ import {
   Cpu,
   Bell,
   Sparkles,
+  Scale,
 } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
@@ -73,7 +74,8 @@ export type NavIcon =
   | "bug"
   | "cpu"
   | "bell"
-  | "sparkles";
+  | "sparkles"
+  | "scale";
 
 export type NavItem = { href: Route; label: string; icon: NavIcon; section?: string };
 
@@ -107,6 +109,7 @@ const ICONS: Record<NavIcon, typeof Briefcase> = {
   cpu: Cpu,
   bell: Bell,
   sparkles: Sparkles,
+  scale: Scale,
 };
 
 /**

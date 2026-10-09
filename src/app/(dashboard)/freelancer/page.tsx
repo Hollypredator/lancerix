@@ -1,4 +1,4 @@
-import { Briefcase, Inbox, Receipt, Wallet } from "lucide-react";
+import { Briefcase, ShieldCheck, Receipt, Wallet } from "lucide-react";
 import Link from "next/link";
 
 import { Money } from "@/components/money";
@@ -12,7 +12,7 @@ import { listIncomingRequests } from "@/lib/data/project-requests";
 
 const QUICK_ACTIONS: readonly QuickAction[] = [
   { label: "Projeler", icon: Briefcase, href: "/freelancer", tint: "emerald" },
-  { label: "Talepler", icon: Inbox, href: "/freelancer/requests", tint: "sky" },
+  { label: "Teslimat Mührü", icon: ShieldCheck, href: "/teslimat", tint: "sky" },
   { label: "Kazanç", icon: Wallet, href: "/freelancer/earnings", tint: "amber" },
   { label: "Makbuzlar", icon: Receipt, href: "/freelancer/invoices", tint: "violet" },
 ];
@@ -88,14 +88,22 @@ export default async function FreelancerProjectsPage() {
       {contracts.length === 0 ? (
         <EmptyState
           title="Henüz proje yok"
-          description="Bir müşteriyle sözleşme kurduğunda burada görünür. QA kabul kriterlerini tanımlayabilir veya aşamalı escrow ödemeleri ile iş başlatabilirsin."
+          description="Bir müşteriyle sözleşme kurduğunda burada görünür. QA kabul kriterlerini tanımlayabilir, aşamalı escrow ödemeleri başlatabilir veya mevcut işin için anında teslimat mührü alabilirsin."
         >
-          <Link
-            href="/freelancer/new"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"
-          >
-            İlk sözleşmeni kur &rarr;
-          </Link>
+          <div className="flex flex-wrap items-center justify-center gap-3 mt-3">
+            <Link
+              href="/freelancer/new"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-brand-foreground shadow-sm hover:opacity-90 transition"
+            >
+              Yeni Proje Başlat &rarr;
+            </Link>
+            <Link
+              href="/teslimat"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 px-4 py-2 text-xs font-semibold text-zinc-800 dark:text-zinc-200 shadow-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 transition"
+            >
+              Hızlı Teslimat Mührü Al &rarr;
+            </Link>
+          </div>
         </EmptyState>
       ) : (
         <div className="grid gap-5 sm:grid-cols-1 md:grid-cols-2">

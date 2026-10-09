@@ -279,3 +279,103 @@ export function casesHubJsonLd({
     ],
   };
 }
+
+export function deliverySealJsonLd({
+  origin,
+  path = "/teslimat",
+  locale = "tr",
+}: {
+  origin: string;
+  path?: string;
+  locale?: Locale;
+}) {
+  const isTr = locale === "tr";
+  const name = isTr ? "Lancerix Adli Teslimat Mührü ve TBK 477 Muayene Sayacı" : "Lancerix Forensic Delivery Seal & Statutory Acceptance Counter";
+  const description = isTr
+    ? "Yazılım teslimatınızı SHA-256 kriptografik zaman damgasıyla mühürleyin. TBK m. 477 uyarınca 7 günlük yasal itiraz süresini başlatın, HMK m. 193 uyumlu bilirkişi raporu oluşturun."
+    : "Cryptographic SHA-256 delivery seal and statutory 7-day review timer under Code of Obligations Art. 477 with binding forensic expert dossier.";
+
+  const questions = isTr
+    ? [
+        {
+          q: "Müşteri 'tasarımı beğenmedim' diyerek sözleşmeyi feshedebilir veya ödemeyi durdurabilir mi?",
+          a: "Hayır. TBK m. 477 ve Yargıtay yerleşik içtihatlarına göre, objektif kabul kriterleri karşılanan ve 7 günlük yasal sürede somut ayıp bildirimi yapılmayan yazılım eserlerinde soyut ve sübjektif beğeniler fesih veya kesinti sebebi yapılamaz.",
+        },
+        {
+          q: "Lancerix Adli Teslimat Mührü Türk mahkemelerinde ve icra takiplerinde delil sayılır mı?",
+          a: "Evet. 6100 sayılı HMK m. 193 (Delil Sözleşmesi) ve 5070 sayılı Elektronik İmza Kanunu uyarınca tarafların kabul ettiği telemetri kayıtları, SHA-256 kök karması ve dinamik QR kodlu bilirkişi raporu münhasır delil teşkil eder.",
+        },
+        {
+          q: "TBK m. 477 zımni kabul sayacı nasıl çalışır?",
+          a: "Teslimat linki ve kriterler mühürlendiğinde müşteriye resmi bildirim iletilir ve 168 saatlik (7 günlük) yasal inceleme geri sayımı başlar. Bu süre içinde somut teknik kusur bildirilmezse eser kanunen kabul edilmiş sayılır.",
+        },
+      ]
+    : [
+        {
+          q: "Can a client cancel a contract citing 'we dislike the design'?",
+          a: "No. Under Turkish Code of Obligations Art. 477 and established high court precedents, subjective aesthetic dislike cannot justify contract termination or withholding payment once objective criteria are met and the inspection deadline lapses.",
+        },
+        {
+          q: "Does Lancerix's SHA-256 sealed delivery report qualify as valid legal evidence in court?",
+          a: "Yes. Under Civil Procedure Code Art. 193 (Evidence Agreement), cryptographic SHA-256 logs, timestamped telemetry, and dynamic QR verification dossiers constitute exclusive binding evidence.",
+        },
+        {
+          q: "How does the statutory 7-day acceptance timer work?",
+          a: "Upon sealing, the client receives formal delivery notice initiating the 168-hour (7-day) statutory review window. If no objective defect is raised within this timeframe, the deliverable is legally deemed accepted.",
+        },
+      ];
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        name,
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "Web",
+        offers: {
+          "@type": "Offer",
+          price: isTr ? "349" : "29",
+          priceCurrency: isTr ? "TRY" : "USD",
+          url: `${origin}${path}`,
+        },
+        description,
+        url: `${origin}${path}`,
+        publisher: {
+          "@type": "Organization",
+          name: SITE_NAME,
+          url: origin,
+          logo: `${origin}/icon`,
+        },
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: questions.map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.a,
+          },
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: isTr ? "Ana Sayfa" : "Home",
+            item: `${origin}${isTr ? "/" : "/en"}`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: isTr ? "Teslimat Mührü" : "Delivery Seal",
+            item: `${origin}${path}`,
+          },
+        ],
+      },
+    ],
+  };
+}

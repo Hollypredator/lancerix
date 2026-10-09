@@ -148,6 +148,11 @@ export default async function AdminHomePage() {
             value={totalUsers}
             hint={`${metrics.users.freelancers} freelancer, ${metrics.users.clients} müşteri · son 7 günde +${metrics.users.newLast7Days}`}
           />
+          <Stat
+            label="Teslimat mühürleri"
+            value={metrics.seals.total}
+            hint={`${metrics.seals.sealed} aktif mühür, ${metrics.seals.accepted} zımni kabul · son 7 günde +${metrics.seals.newLast7Days}`}
+          />
         </div>
       </div>
     </>

@@ -66,6 +66,10 @@ export const PUBLIC_ROUTES = {
     tr: "/vaka/45k-e-ticaret-otomasyon",
     en: "/en/case-study/45k-ecommerce-automation",
   },
+  deliverySeal: {
+    tr: "/teslimat",
+    en: "/en/delivery-seal",
+  },
 } as const satisfies Record<string, Record<Locale, string>>;
 
 export type PublicRouteId = keyof typeof PUBLIC_ROUTES;

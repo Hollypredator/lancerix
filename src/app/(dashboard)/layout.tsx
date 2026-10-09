@@ -50,6 +50,7 @@ const ADMIN_NAV: readonly NavItem[] = [
   { href: "/admin/disputes" as Route, label: "Uyuşmazlıklar & İtirazlar", icon: "alert-triangle" },
   { href: "/admin/qa-queue" as Route, label: "QA Kuyruğu", icon: "list-checks" },
   { href: "/admin/users" as Route, label: "Kullanıcılar", icon: "contact" },
+  { href: "/admin/seals" as Route, label: "Teslimat Mühürleri", icon: "scale" },
   { href: "/teslimat" as Route, label: "Teslimat Mührü Sihirbazı", icon: "shield-check" },
   { href: "/freelancer" as Route, label: "Geliştirici Projeleri", icon: "briefcase", section: "HAKEMLİK & PROTOKOL" },
   { href: "/client" as Route, label: "İşveren Masası", icon: "credit-card" },

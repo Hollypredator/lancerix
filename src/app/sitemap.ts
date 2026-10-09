@@ -60,6 +60,10 @@ const GUIDE_UPDATED: Partial<Record<PublicRouteId, Record<Locale, string>>> = {
     tr: "2026-10-08",
     en: "2026-10-08",
   },
+  deliverySeal: {
+    tr: "2026-10-10",
+    en: "2026-10-10",
+  },
 };
 
 /**

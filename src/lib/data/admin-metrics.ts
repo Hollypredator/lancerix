@@ -44,9 +44,18 @@ export type UserGrowth = {
   newLast7Days: number;
 };
 
+export type SealFunnel = {
+  total: number;
+  sealed: number;
+  disputed: number;
+  accepted: number;
+  newLast7Days: number;
+};
+
 export type BusinessMetrics = {
   contracts: ContractFunnel;
   deliveries: DeliveryFunnel;
+  seals: SealFunnel;
   revenue: RevenueSummary;
   users: UserGrowth;
 };
@@ -133,6 +142,27 @@ async function userGrowth(client: Client): Promise<UserGrowth> {
   };
 }
 
+async function sealFunnel(client: Client): Promise<SealFunnel> {
+  try {
+    const { data, error } = await client.from("delivery_seals").select("status, created_at");
+    if (error) {
+      return { total: 0, sealed: 0, disputed: 0, accepted: 0, newLast7Days: 0 };
+    }
+
+    const rows = data ?? [];
+    const sevenDaysAgo = new Date(Date.now() - 7 * 86_400_000).toISOString();
+    return {
+      total: rows.length,
+      sealed: rows.filter((r) => r.status === "SEALED").length,
+      disputed: rows.filter((r) => r.status === "DISPUTED").length,
+      accepted: rows.filter((r) => r.status === "TACITLY_ACCEPTED").length,
+      newLast7Days: rows.filter((r) => r.created_at >= sevenDaysAgo).length,
+    };
+  } catch {
+    return { total: 0, sealed: 0, disputed: 0, accepted: 0, newLast7Days: 0 };
+  }
+}
+
 /**
  * Same optional-client shape as getDashboardCounts(), for the same reason:
  * a future digest cron could pass createAdminClient() and reuse these
@@ -141,12 +171,13 @@ async function userGrowth(client: Client): Promise<UserGrowth> {
 export async function getBusinessMetrics(client?: Client): Promise<BusinessMetrics> {
   const supabase = client ?? (await createClient());
 
-  const [contracts, deliveries, revenue, users] = await Promise.all([
+  const [contracts, deliveries, seals, revenue, users] = await Promise.all([
     contractFunnel(supabase),
     deliveryFunnel(supabase),
+    sealFunnel(supabase),
     revenueSummary(supabase),
     userGrowth(supabase),
   ]);
 
-  return { contracts, deliveries, revenue, users };
+  return { contracts, deliveries, seals, revenue, users };
 }
