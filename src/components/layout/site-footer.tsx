@@ -49,6 +49,9 @@ export function SiteFooter({
                 <Link href={`${home}#nasil`} className="hover:text-foreground transition-colors">{t.howItWorks}</Link>
               </li>
               <li>
+                <Link href="/teslimat" className="hover:text-foreground transition-colors font-medium text-emerald-600">{t.deliverySeal}</Link>
+              </li>
+              <li>
                 <Link href={PUBLIC_ROUTES.guideDeliveryAcceptance[locale]} className="hover:text-foreground transition-colors">{t.guide}</Link>
               </li>
               <li>

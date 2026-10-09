@@ -447,7 +447,7 @@ export function HomeClient({
             <div className="mt-8 pt-6 border-t border-border/50 text-center">
               <Magnetic>
                 <Link
-                  href="/register"
+                  href={(locale === "tr" ? "/teslimat" : "/register") as Route}
                   className="mac-spring inline-block w-full rounded-xl bg-brand py-3 text-center text-sm font-semibold text-brand-foreground shadow-md transition-all hover:opacity-90 active:scale-[0.98]"
                 >
                   {t.pricing.shieldTier.cta}

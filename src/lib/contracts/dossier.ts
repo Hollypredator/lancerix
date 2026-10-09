@@ -46,7 +46,6 @@ export function renderArbitrationDossier(
   contractHash: string,
 ): string {
   const divider = "=".repeat(76);
-  const subDivider = "-".repeat(76);
 
   const sections: string[] = [
     divider,

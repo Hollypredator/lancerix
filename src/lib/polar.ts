@@ -141,6 +141,37 @@ export async function createStandaloneOrderCheckout(
   }
 }
 
+export async function createDeliverySealCheckout(
+  sealAccessToken: string,
+  projectName: string,
+  customerIpAddress?: string,
+): Promise<string> {
+  const accessToken = process.env.POLAR_ACCESS_TOKEN;
+  const { productId, dedicated } = resolvePolarProductId("DISPUTE_SHIELD");
+  if (!accessToken || !productId) {
+    console.warn("Polar credentials missing. Generating mock checkout URL.");
+    return `/verify/${sealAccessToken}?checkout=mock-success`;
+  }
+
+  const polar = new Polar({ accessToken });
+
+  try {
+    const checkout = await polar.checkouts.create({
+      products: [productId],
+      ...(dedicated ? {} : { amount: 34900, currency: "try" }),
+      metadata: {
+        seal_access_token: sealAccessToken,
+        project_name: projectName,
+        package_label: "DISPUTE_SHIELD",
+      },
+      customerIpAddress,
+    });
+    return checkout.url;
+  } catch (err) {
+    console.error("Polar delivery seal checkout error:", err);
+    throw new Error("Ödeme linki oluşturulamadı.");
+  }
+}
 
 /**
  * A Polar checkout for a monitoring subscription.

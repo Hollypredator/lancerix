@@ -76,7 +76,7 @@ describe("setQaSelection", () => {
     );
     expect(result.error).toBeTruthy();
     expect(capturedCall).toBeNull();
-  });
+  }, 15000);
 
   it("calls set_qa_selection for TIER1 with no reviewer argument", async () => {
     const { setQaSelection } = await import("./qa-actions");

@@ -9,13 +9,21 @@ import type { Locale } from "@/lib/i18n/config";
  * the parenthetical only reads naturally in Turkish.
  */
 export type SiteCopy = {
-  nav: { howItWorks: string; pricing: string; cases: string; login: string; register: string };
+  nav: {
+    howItWorks: string;
+    pricing: string;
+    deliverySeal: string;
+    cases: string;
+    login: string;
+    register: string;
+  };
   footer: {
     tagline: string;
     product: string;
     legal: string;
     contact: string;
     howItWorks: string;
+    deliverySeal: string;
     verificationMethods: string;
     guide: string;
     guideQa: string;
@@ -41,6 +49,7 @@ export const SITE_COPY: Record<Locale, SiteCopy> = {
     nav: {
       howItWorks: "Nasıl çalışır",
       pricing: "Fiyatlandırma",
+      deliverySeal: "Teslimat Mührü",
       cases: "Emsal Vakalar",
       login: "Giriş yap",
       register: "Hesap oluştur",
@@ -52,6 +61,7 @@ export const SITE_COPY: Record<Locale, SiteCopy> = {
       legal: "Yasal",
       contact: "İletişim",
       howItWorks: "Nasıl Çalışır?",
+      deliverySeal: "Adli Teslimat Mührü (TBK 477)",
       verificationMethods: "Doğrulama Yöntemleri",
       guide: "Teslim ve Kabul Rehberi",
       guideQa: "Bağımsız QA Doğrulama Nedir",
@@ -74,6 +84,7 @@ export const SITE_COPY: Record<Locale, SiteCopy> = {
     nav: {
       howItWorks: "How it works",
       pricing: "Pricing",
+      deliverySeal: "Delivery Seal",
       cases: "Precedent Cases",
       login: "Log in",
       register: "Create account",
@@ -85,6 +96,7 @@ export const SITE_COPY: Record<Locale, SiteCopy> = {
       legal: "Legal",
       contact: "Contact",
       howItWorks: "How it works",
+      deliverySeal: "Legal Delivery Seal (Art. 477)",
       verificationMethods: "Verification tiers",
       guide: "Delivery & Acceptance Guide",
       guideQa: "What Is Independent QA Verification",

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { ArbitrationCaseView } from "@/components/contracts/arbitration-case-view";
+import { PRECEDENT_CASES } from "@/lib/data/precedent-cases";
 import { SHOWCASE_KUYUMCU_DATA } from "@/lib/data/verification";
 import { appUrl } from "@/lib/env.server";
 import { ARBITRATION_CASE_COPY } from "@/lib/i18n/dictionaries/arbitration-case";
@@ -14,6 +15,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default function EnglishCaseStudyPage() {
+  const caseItem = PRECEDENT_CASES[0]!;
   const jsonLd = caseStudyJsonLd({
     origin: appUrl(),
     path: "/en/case-study/85k-arbitration",
@@ -21,6 +23,10 @@ export default function EnglishCaseStudyPage() {
     description: ARBITRATION_CASE_COPY.en.metaDescription,
     locale: "en",
     questions: [
+      {
+        q: "Did this case occur on the platform or before Lancerix existed?",
+        a: "This case took place before Lancerix was built, using traditional off-platform contracting. The severe vulnerability experienced by the developer in this dispute was the exact reason Lancerix was created.",
+      },
       {
         q: "Can a client unilaterally cancel a contract citing 'we dislike the design'?",
         a: "No. Under Turkish Code of Obligations Art. 477, once objective contractual criteria are fulfilled and the inspection deadline lapses without specific defect reports, subjective aesthetic dissatisfaction is not legal grounds for contract termination.",
@@ -38,7 +44,7 @@ export default function EnglishCaseStudyPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <ArbitrationCaseView locale="en" record={SHOWCASE_KUYUMCU_DATA} />
+      <ArbitrationCaseView locale="en" record={SHOWCASE_KUYUMCU_DATA} caseItem={caseItem} />
     </>
   );
 }

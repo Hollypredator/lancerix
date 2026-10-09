@@ -3,14 +3,14 @@ import type { PublicVerificationRecord } from "@/lib/data/verification-types";
 
 export const SHOWCASE_KUYUMCU_DATA: PublicVerificationRecord = {
   reference: "LCX-2026-85000-KUYUMCU",
-  title: "Altın & Döviz Canlı Fiyatlama Motoru ve MASAK AML Uyum Altyapısı",
+  title: "Altın & Döviz Canlı Fiyatlama, MASAK Uyum, PayTR & BizimHesap API Altyapısı",
   projectAmountKurus: 8500000, // 85.000 TL
   status: "ACCEPTED",
   isTacitlyAccepted: true,
-  legalBasis: "TBK m. 477 (Zımni Kabul) & HMK m. 193 (Münhasır Delil Sözleşmesi)",
-  freelancerName: "Samed Çoban (Lancerix Kurucusu & Kıdemli Sistem Mimarı)",
-  clientName: "Altın & Mücevherat E-Ticaret A.Ş. (Yetkili Temsilci)",
-  companyName: "Altın & Mücevherat E-Ticaret A.Ş.",
+  legalBasis: "TBK m. 484 & m. 481 (Haksız Fesih & Rayiç Bedel), TBK m. 477 & HMK m. 193",
+  freelancerName: "Muhammed Samed Çoban (Lancerix Kurucusu & Kıdemli Sistem Mimarı)",
+  clientName: "İş Sahibi M.N. (E-Ticaret & Mücevherat Girişimcisi)",
+  companyName: "Mücevherat & E-Ticaret Girişimi",
   createdAt: "2026-09-14T09:00:00Z",
   deliveredAt: "2026-10-06T14:30:00Z",
   contractSha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -33,14 +33,14 @@ export const SHOWCASE_KUYUMCU_DATA: PublicVerificationRecord = {
     },
     {
       id: "c2",
-      title: "MASAK Kimlik & VKN Doğrulama Motoru",
-      description: "10.000 TL üzeri alımlarda kimlik/vergi no doğrulaması yapılmalı, işlem kütükleri değiştirilemez SHA-256 zaman damgalarıyla saklanmalı.",
+      title: "MASAK Kimlik, PayTR & BizimHesap Entegrasyonu",
+      description: "10.000 TL üzeri alımlarda MASAK kimlik/VKN sorgusu, BizimHesap ön muhasebe API ve PayTR 3D Secure sanal POS entegrasyonu tamamlanmalı.",
       met: true,
     },
     {
       id: "c3",
-      title: "Sepet Fiyat Kilitleme & 3D Secure Entegrasyonu",
-      description: "Ödeme anında kur dalgalanmalarına karşı sepet 180 saniye kilitlenmeli, ödeme ağ geçidi mutabakatı eksiksiz tamamlanmalı.",
+      title: "Git Sürüm Kütüğü & Aktif Mühendislik Mesaisi",
+      description: "66,5 saat aktif geliştirme mesaisi, 33 zaman damgalı commit ve 130 kaynak kod dosyası ile staging ortamına eksiksiz dağıtılmalı.",
       met: true,
     },
     {
@@ -53,13 +53,13 @@ export const SHOWCASE_KUYUMCU_DATA: PublicVerificationRecord = {
   signatures: [
     {
       party: "FREELANCER",
-      partyLabel: "Yazılım Geliştirici (Samed Çoban)",
+      partyLabel: "Yazılım Geliştirici (Muhammed Samed Çoban)",
       signedAt: "2026-09-14T09:12:44Z",
       signatureHash: "sha256:7a41ef689bc01a4ef...981c",
     },
     {
       party: "CLIENT",
-      partyLabel: "İşveren Temsilcisi",
+      partyLabel: "İşveren Temsilcisi (M.N.)",
       signedAt: "2026-09-14T11:04:18Z",
       signatureHash: "sha256:3d92fb011ce499ab...22c7",
     },
@@ -285,49 +285,79 @@ export const PRECEDENT_CASES: PrecedentCaseItem[] = [
       en: "FinTech & Enterprise API",
     },
     tag: {
-      tr: "KURUCUNUN GERÇEK VAKASI",
-      en: "FOUNDER'S OWN CASE",
+      tr: "KURUCUNUN GERÇEK VAKASI · HAKSIZ FESİH VE İFTİRA",
+      en: "FOUNDER'S TRUE STORY · WRONGFUL TERMINATION",
     },
     isFounderStory: true,
     date: "14 Ekim 2026",
     docketRef: "LCX-2026-85000-KUYUMCU",
-    legalBasis: "TBK m. 477 (Zımni Kabul) & HMK m. 193",
+    legalBasis: "TBK m. 484 & m. 481 (Haksız Fesih & Rayiç) & TCK 125/267",
     title: {
-      tr: "85.000 ₺ Kapalıçarşı Kuyumculuk & MASAK Uyuşmazlığı — Lancerix'i Doğuran Yangın",
-      en: "85,000 ₺ Grand Bazaar Jewelry & MASAK Arbitration — The Fire That Built Lancerix",
+      tr: "85.000 ₺ Altın & Döviz E-Ticaret Sözleşmesi — 66,5 Saatlik Mühendislik Emeği ve Lancerix'i Doğuran Haksız Fesih",
+      en: "85,000 ₺ Gold & FX E-Commerce Dispute — 66.5 Hours of Engineering & The Crisis That Built Lancerix",
     },
     summary: {
-      tr: "Lancerix kurucusu Samed Çoban'ın birebir yaşadığı uyuşmazlık: Kapalıçarşı kuyumcusu için canlı WebSocket altın kuru motoru ve MASAK AML altyapısı geliştirildi. Staging'e hatasız teslim edildikten sonra işveren 7 gün sessiz kaldı, ardından 'Altın düştü, tasarımı beğenmedik' diyerek faturayı ödemedi. Lancerix TBK m. 477 ve HMK m. 193 delil kalkanıyla 85.000 ₺ kuruşu kuruşuna tahsil edildi.",
-      en: "The lived experience of Lancerix founder Samed Çoban: Live WebSocket gold rates and MASAK AML API delivered with zero errors. After 7 days of silence, the client claimed 'Gold prices fluctuated and we dislike the design' to evade invoice payment. TBK Art. 477 and HMK Art. 193 evidence seals secured the entire 85,000 ₺ fee.",
+      tr: "Lancerix henüz kurulmamışken Muhammed Samed Çoban'ın bizzat yaşadığı gerçek serbest çalışan travması: Canlı altın/döviz kurları, PayTR sanal POS, BizimHesap API ve MASAK uyumlu e-ticaret altyapısı ile mobil uygulama geliştirildi. 22 günde 66,5 saat kodlama (Git zaman damgalı 33 commit, 130 dosya) ve yüz yüze toplantılar yapıldı. Sistem demosu onaylanıp 'emek vermişsin' denildikten sonra ödeme günü işveren hiçbir teknik arıza göstermeksizin haksız fesih bildirdi; ardından 'Dürüst değilsin' ve 'benden haraç mı istiyorsun' diyerek hakaret ve iftirada bulundu. TBK m. 484/481 ve WhatsApp yazılı ikrarı ile hak arandı; bu ağır tecrübe 'Yazılımcı emeği bir daha asla rehin tutulamaz' ilkesiyle Lancerix'i doğurdu.",
+      en: "The real ordeal lived by founder Muhammed Samed Çoban before Lancerix existed: Live gold/FX rates, PayTR virtual POS, BizimHesap API, and MASAK AML e-commerce with mobile app were engineered. Across 22 days, 66.5 hours of active coding (33 timestamped Git commits, 130 files) and in-person meetings were completed. After verbal demo approval ('Great work, you put in real effort'), the client executed wrongful termination on payout day without any technical defect report, followed by verbal abuse and extortion accusations ('Are you shaking me down for protection money?'). Code of Obligations Art. 484/481 and written admissions secured the claim, forging Lancerix's mission.",
     },
     keyConflict: {
-      tr: "İşveren 7 günlük yasal muayene süresince tek bir teknik kusur bildirmedi; ödeme günü gelince sübjektif estetik bahanelerle sözleşmeyi feshetmeye kalkıştı.",
-      en: "The client logged zero technical defects during the 7-day statutory review window, then cited subjective aesthetic excuses at payout deadline to cancel the contract.",
+      tr: "Sözlü eser sözleşmesinde hosting ve API hesapları devredilip 33 commit ve 130 dosya üretilmişken; işverenin onayladığı sistemi ödeme günü haksız feshedip mühendislik hakkını inkar etmesi ve 'haraç' isnadında bulunması.",
+      en: "Under an oral contract of work with server access handed over and 33 commits across 130 files logged; the employer arbitrarily cancelled on payout day despite prior verbal approval, denying engineering dues and slandering the claim.",
     },
     resolution: {
-      tr: "ProofGuard SHA-256 zaman damgalı HTTP 200/TLS 1.3 logları ve 7 günlük sessizliğin TBK m. 477 gereği eseri zımnen kabul ettirdiği ispatlandı. Tahkim heyeti 85.000 ₺'nin derhal ödenmesine hükmetti.",
-      en: "ProofGuard cryptographic timestamps proved HTTP 200 uptime, and silence triggered statutory acceptance under Art. 477. The tribunal ordered immediate release of 85,000 ₺.",
+      tr: "İşverenin WhatsApp mesajındaki 'çalışma son derece yetersiz, süreci tarafımdan sonlandırdım' beyanının sözleşmeyi ve eserin meydana getirildiğini gayrikabili rücu ikrar ettiği; Git sürüm kayıtlarının (66,5 saat, 130 dosya) HMK kapsamında somut delil olduğu ve TBK m. 484 gereği haksız fesihte tam rayiç bedelin (85.000 TL+) ödenmesi gerektiği tescillendi.",
+      en: "The employer's written message was recognized as an irrevocable admission of contract formation and delivery; Git version control records (66.5 hours, 130 files) provided definitive evidence, and statutory wrongful termination under Art. 484 mandated full compensation of the 85,000 ₺+ fee.",
     },
     verificationRecord: SHOWCASE_KUYUMCU_DATA,
     faq: [
       {
         q: {
-          tr: "Müşteri 'tasarımı beğenmedim' diyerek sözleşmeyi tek taraflı feshedebilir mi?",
-          en: "Can a client unilaterally cancel a contract citing 'we dislike the design'?",
+          tr: "Bu vaka sistem üzerinde mi gerçekleşti, yoksa Lancerix'ten önce mi yaşandı?",
+          en: "Did this case occur on the platform or before Lancerix existed?",
         },
         a: {
-          tr: "Hayır. TBK m. 477 ve Yargıtay yerleşik içtihatlarına göre, objektif kabul kriterleri karşılanan ve süresinde kusur bildirimi yapılmayan yazılım eserlerinde sübjektif estetik bahaneler fesih sebebi olamaz.",
-          en: "No. Under Turkish Code of Obligations Art. 477, subjective aesthetic dislike is not grounds for cancellation once objective criteria are met and the inspection deadline lapses.",
+          tr: "Bu vaka Lancerix kurulmadan önce, tamamen harici ve geleneksel yöntemlerle çalışılırken yaşanmıştır. Sistemsiz çalışmanın yazılımcıyı ne kadar savunmasız bıraktığı bu olayla tecrübe edilmiş ve Lancerix tam olarak bu yangının içinden doğmuştur.",
+          en: "This case took place before Lancerix was built, using traditional off-platform contracting. The severe vulnerability experienced by the developer in this dispute was the exact reason Lancerix was created.",
         },
       },
       {
         q: {
-          tr: "Lancerix'in SHA-256 damgalı telemetri raporu Türk mahkemelerinde delil sayılır mı?",
-          en: "Does Lancerix's SHA-256 sealed telemetry report qualify as valid legal evidence in Turkish courts?",
+          tr: "Sözlü sözleşmeyle başlanan yazılım projelerinde hak iddia edilebilir mi?",
+          en: "Can a developer claim payment under an oral software contract?",
         },
         a: {
-          tr: "Evet. 6100 sayılı HMK m. 193 (Delil Sözleşmesi) gereğince tarafların sözleşmede kabul ettiği dijital loglar ve Lancerix doğrulama raporları münhasır delil teşkil eder.",
-          en: "Yes. Under Civil Procedure Law Art. 193 (Evidence Agreement), cryptographic logs and verification records stipulated in the contract constitute binding exclusive evidence.",
+          tr: "Evet. TBK m. 470 uyarınca eser sözleşmeleri şekil şartına bağlı değildir. Hosting devri, WhatsApp yazışmaları, API talimatları ve Git sürüm geçmişi (33 commit, 130 dosya) akdi ilişkinin ve teslimin kesin delilidir.",
+          en: "Yes. Under Code of Obligations Art. 470, contracts for work require no formal written deed. Credential handovers, message logs, API instructions, and Git history (33 commits, 130 files) constitute conclusive proof of performance.",
+        },
+      },
+      {
+        q: {
+          tr: "İşveren işi keyfi feshederse yazılımcının emeği ne olur?",
+          en: "What happens to developer remuneration if the employer arbitrarily terminates?",
+        },
+        a: {
+          tr: "TBK m. 484 gereğince işveren eserin tamamlanmasından önce veya teslim anında sözleşmeyi feshederse, yapılan kısmın bedelini ödemek ve yüklenicinin uğradığı tüm zararı gidermekle yükümlüdür.",
+          en: "Under Code of Obligations Art. 484, an employer terminating arbitrarily must compensate the contractor for work completed and indemnify all damages incurred.",
+        },
+      },
+      {
+        q: {
+          tr: "Hak ediş talep eden yazılımcıya 'benden haraç mı istiyorsun' demek suç mudur?",
+          en: "Is calling a developer's lawful wage demand 'extortion' a criminal offense?",
+        },
+        a: {
+          tr: "Evet. Meşru bir hak ediş talebini suç gibi göstererek 'haraç' isnat etmek TCK m. 267 (İftira) ve TCK m. 125 (Hakaret) suçlarını oluşturur; cezai ve manevi tazminat sorumluluğu doğurur.",
+          en: "Yes. Falsely characterizing a legitimate wage claim as 'extortion' constitutes defamation and false accusation under the Penal Code, triggering criminal liability and moral damages.",
+        },
+      },
+      {
+        q: {
+          tr: "Lancerix delil protokolü bu tür krizleri nasıl kökten çözüyor?",
+          en: "How does the Lancerix evidence protocol fundamentally resolve such crises?",
+        },
+        a: {
+          tr: "HMK m. 193 (Delil Sözleşmesi) uyarınca emanete alınan bütçe, koda bağlanan kabul kriterleri, Git sürüm mühürleri ve SHA-256 telemetri damgası sayesinde işverenin keyfi fesihle emeği gasbetmesi teknik ve hukuki olarak imkansız hale getirilir.",
+          en: "Through CCP Art. 193 evidence agreements, locked escrow, Git commit root seals, and SHA-256 telemetry, arbitrary wage theft is rendered both technically and legally impossible.",
         },
       },
     ],

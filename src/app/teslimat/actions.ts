@@ -4,6 +4,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { probeStagingTarget, calculateDeliveryDocumentSha256 } from "@/lib/delivery/seal";
+import { createDeliverySealCheckout } from "@/lib/polar";
 import type { SealDeliveryActionResult } from "@/lib/delivery/types";
 import type { Json } from "@/lib/supabase/database.types";
 
@@ -104,3 +105,25 @@ export async function sealDeliveryAction(rawInput: unknown): Promise<SealDeliver
     };
   }
 }
+
+export async function getSealCheckoutUrlAction(accessToken: string): Promise<{ url?: string; error?: string }> {
+  try {
+    const admin = createAdminClient();
+    const { data: seal, error } = await admin
+      .from("delivery_seals")
+      .select("access_token, project_name")
+      .eq("access_token", accessToken)
+      .maybeSingle();
+
+    if (error || !seal) {
+      return { error: "Teslimat kaydı bulunamadı." };
+    }
+
+    const checkoutUrl = await createDeliverySealCheckout(seal.access_token, seal.project_name);
+    return { url: checkoutUrl };
+  } catch (err: unknown) {
+    console.error("[getSealCheckoutUrlAction] error:", err);
+    return { error: "Ödeme bağlantısı oluşturulamadı. Lütfen tekrar deneyin." };
+  }
+}
+
