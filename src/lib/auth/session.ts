@@ -20,9 +20,9 @@ export type Session = {
 
 /** Where each role lands after signing in. */
 export const HOME_FOR: Record<UserRole, Route> = {
-  FREELANCER: "/dashboard",
-  CLIENT: "/dashboard",
-  ADMIN: "/dashboard",
+  FREELANCER: "/freelancer",
+  CLIENT: "/client",
+  ADMIN: "/admin",
 };
 
 /**
@@ -71,11 +71,16 @@ export async function requireSession(): Promise<Session> {
   // page names it instead.
   if (!profile) redirect("/login?error=profile_missing");
 
+  const isOwner = Boolean(
+    process.env.ADMIN_DIGEST_EMAIL &&
+      profile.email?.toLowerCase() === process.env.ADMIN_DIGEST_EMAIL.toLowerCase(),
+  );
+
   return {
     userId: user.id,
     email: profile.email,
     fullName: profile.full_name,
-    role: profile.role,
+    role: isOwner ? "ADMIN" : profile.role,
     publicId: profile.public_id,
   };
 }
@@ -103,11 +108,16 @@ export async function optionalSession(): Promise<Session | null> {
 
   if (!profile) return null;
 
+  const isOwner = Boolean(
+    process.env.ADMIN_DIGEST_EMAIL &&
+      profile.email?.toLowerCase() === process.env.ADMIN_DIGEST_EMAIL.toLowerCase(),
+  );
+
   return {
     userId: user.id,
     email: profile.email,
     fullName: profile.full_name,
-    role: profile.role,
+    role: isOwner ? "ADMIN" : profile.role,
     publicId: profile.public_id,
   };
 }

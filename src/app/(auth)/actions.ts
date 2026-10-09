@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { appUrl } from "@/lib/env.server";
-import { safeNextPath } from "@/lib/auth/session";
+import { safeNextPath, HOME_FOR } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { loginSchema, registerSchema } from "@/lib/validations/auth";
 
@@ -23,11 +23,28 @@ export async function login(
 
   const next = safeNextPath(formData.get("next")?.toString());
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { data: signInData, error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) return { error: error.message };
 
+  let destination: Route = "/dashboard";
+  if (!next && signInData.user) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role, email")
+      .eq("id", signInData.user.id)
+      .single();
+    if (profile) {
+      const isOwner = Boolean(
+        process.env.ADMIN_DIGEST_EMAIL &&
+          profile.email?.toLowerCase() === process.env.ADMIN_DIGEST_EMAIL.toLowerCase(),
+      );
+      const role = isOwner ? "ADMIN" : profile.role;
+      destination = HOME_FOR[role] ?? "/dashboard";
+    }
+  }
+
   revalidatePath("/", "layout");
-  redirect((next ?? "/dashboard") as Route);
+  redirect((next ?? destination) as Route);
 }
 
 export async function register(
