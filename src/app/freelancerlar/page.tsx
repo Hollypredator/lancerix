@@ -10,6 +10,7 @@ import {
   PROJECT_CATEGORY_INFO,
   type ProjectCategory,
 } from "@/lib/validations/project-category";
+import { SERVICE_CATALOG, SERVICE_LABEL, serviceCategory } from "@/lib/validations/services";
 
 export const revalidate = 60;
 
@@ -29,9 +30,10 @@ function parseCategory(value: string | undefined): ProjectCategory | null {
     : null;
 }
 
-function href(category: ProjectCategory | null, page: number): Route {
+function href(category: ProjectCategory | null, page: number, service: string | null = null): Route {
   const q = new URLSearchParams();
   if (category) q.set("kategori", category);
+  if (service) q.set("hizmet", service);
   if (page > 1) q.set("sayfa", String(page));
   const s = q.toString();
   return (s ? `/freelancerlar?${s}` : "/freelancerlar") as Route;
@@ -39,13 +41,17 @@ function href(category: ProjectCategory | null, page: number): Route {
 
 export default async function DirectoryPage({
   searchParams,
-}: Readonly<{ searchParams: Promise<{ kategori?: string; sayfa?: string }> }>) {
+}: Readonly<{ searchParams: Promise<{ kategori?: string; hizmet?: string; sayfa?: string }> }>) {
   const sp = await searchParams;
-  const category = parseCategory(sp.kategori);
+  // A known service (the homepage search sends one) decides the category too,
+  // so ?hizmet=logo_tasarim alone lands on Tasarım with Logo selected.
+  const serviceCat = serviceCategory(sp.hizmet);
+  const service = serviceCat ? (sp.hizmet ?? null) : null;
+  const category = serviceCat ?? parseCategory(sp.kategori);
   const page = Math.min(Math.max(Number.parseInt(sp.sayfa ?? "1", 10) || 1, 1), 200);
   const [{ items, hasMore }, featured] = await Promise.all([
-    getDirectory(category, page),
-    page === 1 ? getFeaturedFreelancers(category) : Promise.resolve([]),
+    getDirectory(category, page, service),
+    page === 1 ? getFeaturedFreelancers(category, 6, service) : Promise.resolve([]),
   ]);
 
   return (
@@ -76,6 +82,25 @@ export default async function DirectoryPage({
         ))}
       </nav>
 
+      {category ? (
+        <nav aria-label="Hizmetler" className="-mt-4 flex flex-wrap gap-2">
+          {[null, ...SERVICE_CATALOG[category].items.map((i) => i.value)].map((v) => (
+            <Link
+              key={v ?? "all"}
+              href={href(category, 1, v)}
+              aria-current={v === service ? "page" : undefined}
+              className={
+                v === service
+                  ? "rounded-full bg-foreground px-3 py-1 text-xs font-semibold text-background"
+                  : "rounded-full px-3 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-900"
+              }
+            >
+              {v ? SERVICE_LABEL[v] : `Tüm ${PROJECT_CATEGORY_INFO[category].label}`}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
+
       {featured.length > 0 ? (
         <section aria-label="Öne çıkanlar" className="flex flex-col gap-3">
           <h2 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Öne çıkanlar</h2>
@@ -89,7 +114,7 @@ export default async function DirectoryPage({
 
       {items.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-zinc-300 p-10 text-center text-sm text-zinc-500 dark:border-zinc-700">
-          Bu kategoride henüz profil yok. Freelancer isen{" "}
+          {service ? "Bu hizmette" : "Bu kategoride"} henüz profil yok. Freelancer isen{" "}
           <Link href="/register" className="font-semibold text-brand underline underline-offset-4">
             profilini ilk sen aç
           </Link>
@@ -105,14 +130,14 @@ export default async function DirectoryPage({
 
       <div className="flex justify-between text-sm">
         {page > 1 ? (
-          <Link href={href(category, page - 1)} className="font-semibold text-brand">
+          <Link href={href(category, page - 1, service)} className="font-semibold text-brand">
             &larr; Önceki
           </Link>
         ) : (
           <span />
         )}
         {hasMore ? (
-          <Link href={href(category, page + 1)} className="font-semibold text-brand">
+          <Link href={href(category, page + 1, service)} className="font-semibold text-brand">
             Sonraki &rarr;
           </Link>
         ) : null}

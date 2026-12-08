@@ -13,8 +13,8 @@ export function SiteHeader({
   const home = PUBLIC_ROUTES.home[locale];
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-border glass">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+    <header className="fixed inset-x-0 top-3 z-50 px-3 md:px-6">
+      <div className="glass mx-auto flex h-16 max-w-6xl items-center justify-between rounded-2xl px-4 shadow-lg shadow-foreground/5 md:px-6">
         <Link href={home} className="flex items-center gap-2">
           <Mark className="text-brand size-5" title={BRAND} />
           <span className="font-display text-lg font-extrabold tracking-tight text-foreground">{BRAND}</span>
@@ -31,7 +31,7 @@ export function SiteHeader({
           <Link href="/login" className="hidden text-sm font-medium text-foreground hover:opacity-80 md:block transition-opacity">
             {t.login}
           </Link>
-          <Link href="/register" className="bg-brand text-brand-foreground rounded-xl px-4 py-2 text-sm font-medium shadow-sm hover:opacity-90 transition-opacity active:scale-[0.98]">
+          <Link href="/register" className="rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background shadow-sm transition-transform hover:-translate-y-px active:scale-[0.98]">
             {t.register}
           </Link>
         </div>

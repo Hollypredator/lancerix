@@ -91,6 +91,15 @@ const ALL_SERVICE_VALUES = new Set(
   Object.values(SERVICE_CATALOG).flatMap((group) => group.items.map((item) => item.value)),
 );
 
+/** The category a service value belongs to, or null for an unknown value. */
+export function serviceCategory(value: string | null | undefined): ProjectCategory | null {
+  if (!value) return null;
+  for (const [category, group] of Object.entries(SERVICE_CATALOG) as [ProjectCategory, (typeof SERVICE_CATALOG)[ProjectCategory]][]) {
+    if (group.items.some((i) => i.value === value)) return category;
+  }
+  return null;
+}
+
 export const SERVICE_LABEL: Record<string, string> = Object.fromEntries(
   Object.values(SERVICE_CATALOG).flatMap((group) => group.items.map((item) => [item.value, item.label])),
 );

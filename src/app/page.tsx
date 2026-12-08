@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 
 import { HomeClient } from "@/app/home-client";
-import { FreelancerShowcase } from "@/components/home/freelancer-showcase";
+import { getHomeDirectory } from "@/lib/data/freelancers";
 import { appUrl } from "@/lib/env.server";
 import { resolveVisitorCurrency } from "@/lib/i18n/currency-detect";
 import { HOME_COPY } from "@/lib/i18n/dictionaries/home";
@@ -18,12 +18,15 @@ export const metadata: Metadata = pageMetadata({
 /** The Turkish landing page. Its English twin is src/app/en/page.tsx. */
 export default async function HomePage() {
   const jsonLd = organizationJsonLd(appUrl(), HOME_COPY.tr.metaDescription);
-  const defaultCurrency = resolveVisitorCurrency(await headers());
+  const [defaultCurrency, directory] = await Promise.all([
+    headers().then(resolveVisitorCurrency),
+    getHomeDirectory(),
+  ]);
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <HomeClient locale="tr" currency={defaultCurrency} showcase={<FreelancerShowcase locale="tr" />} />
+      <HomeClient locale="tr" currency={defaultCurrency} directory={directory} />
     </>
   );
 }

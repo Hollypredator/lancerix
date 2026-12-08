@@ -3,6 +3,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { serviceValuesFor } from "@/lib/validations/directory";
 import type { ProjectCategory } from "@/lib/validations/project-category";
+import { SERVICE_CATALOG } from "@/lib/validations/services";
 
 export const DIRECTORY_PAGE_SIZE = 24;
 
@@ -82,15 +83,25 @@ function toFreelancer(r: DirectoryRow): DirectoryFreelancer {
   };
 }
 
-/** One page of listed freelancers (Pro first, then newest). Callable by anon. */
+/** What the directory RPCs filter by: one service wins over its whole category. */
+function servicesFilter(category: ProjectCategory | null, service: string | null): string[] | undefined {
+  if (service) return [service];
+  return category ? serviceValuesFor(category) : undefined;
+}
+
+/**
+ * One page of listed freelancers (Pro first, then newest). Callable by anon.
+ * `service` must already be a catalog value (validate with serviceCategory).
+ */
 export async function getDirectory(
   category: ProjectCategory | null,
   page: number,
+  service: string | null = null,
 ): Promise<{ items: DirectoryFreelancer[]; hasMore: boolean }> {
   const supabase = await createClient();
   const offset = Math.max(page - 1, 0) * DIRECTORY_PAGE_SIZE;
   const { data, error } = await supabase.rpc("public_freelancers", {
-    p_services: category ? serviceValuesFor(category) : undefined,
+    p_services: servicesFilter(category, service),
     p_limit: DIRECTORY_PAGE_SIZE + 1,
     p_offset: offset,
   });
@@ -102,14 +113,90 @@ export async function getDirectory(
   };
 }
 
+/** One reference project as the homepage gallery shows it. */
+export type HomeReference = {
+  key: string;
+  title: string;
+  year: number | null;
+  category: ProjectCategory | null;
+  serviceLabel: string | null;
+  freelancerName: string;
+  publicId: string;
+};
+
+export type HomeDirectory = {
+  /** Listed profiles on the first directory page (24 at most). */
+  freelancerCount: number;
+  /** False when there are more profiles than the first page holds. */
+  countIsExact: boolean;
+  /** Sum of reference projects, only when countIsExact (else it would undercount). */
+  referenceCount: number | null;
+  references: HomeReference[];
+};
+
+const SERVICE_CATEGORY = new Map<string, { category: ProjectCategory; label: string }>(
+  (Object.entries(SERVICE_CATALOG) as [ProjectCategory, (typeof SERVICE_CATALOG)[ProjectCategory]][]).flatMap(
+    ([category, group]) => group.items.map((i) => [i.value, { category, label: i.label }] as const),
+  ),
+);
+
+/**
+ * Real figures and reference projects for the homepage, from the same public
+ * RPCs as /freelancerlar. Featured profiles first, then one reference per
+ * freelancer per round so a single profile cannot fill the gallery. Never
+ * throws: the landing page must render even when the directory read fails.
+ */
+export async function getHomeDirectory(limit = 8): Promise<HomeDirectory> {
+  try {
+    const [featured, page] = await Promise.all([getFeaturedFreelancers(null), getDirectory(null, 1)]);
+    const seen = new Set<string>();
+    const people: DirectoryFreelancer[] = [];
+    for (const f of [...featured, ...page.items]) {
+      if (seen.has(f.publicId)) continue;
+      seen.add(f.publicId);
+      people.push(f);
+    }
+
+    const references: HomeReference[] = [];
+    const rounds = Math.max(0, ...people.map((p) => p.previewReferences.length));
+    for (let round = 0; round < rounds && references.length < limit; round++) {
+      for (const p of people) {
+        const r = p.previewReferences[round];
+        if (!r || references.length >= limit) continue;
+        const service = p.services.map((s) => SERVICE_CATEGORY.get(s)).find(Boolean) ?? null;
+        references.push({
+          key: `${p.publicId}-${round}`,
+          title: r.title,
+          year: r.year,
+          category: service?.category ?? null,
+          serviceLabel: service?.label ?? null,
+          freelancerName: p.fullName,
+          publicId: p.publicId,
+        });
+      }
+    }
+
+    return {
+      freelancerCount: page.items.length,
+      countIsExact: !page.hasMore,
+      referenceCount: page.hasMore ? null : page.items.reduce((n, f) => n + f.referenceCount, 0),
+      references,
+    };
+  } catch (e) {
+    console.error("[FAIL] home directory", e);
+    return { freelancerCount: 0, countIsExact: true, referenceCount: null, references: [] };
+  }
+}
+
 /** Profiles inside an active paid "Öne çıkar" window. */
 export async function getFeaturedFreelancers(
   category: ProjectCategory | null,
   limit = 6,
+  service: string | null = null,
 ): Promise<DirectoryFreelancer[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("public_featured_freelancers", {
-    p_services: category ? serviceValuesFor(category) : undefined,
+    p_services: servicesFilter(category, service),
     p_limit: limit,
   });
   if (error) throw error;
