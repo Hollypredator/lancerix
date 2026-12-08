@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 // are not surfaced here: they are out of scope and not marketed.
 const FREELANCER_NAV: readonly NavItem[] = [
   { href: "/freelancer" as Route, label: "Genel Bakış", icon: "layout-dashboard", section: "ÇALIŞMA ALANI" },
-  { href: "/freelancer/listings" as Route, label: "İlanlarım", icon: "briefcase" },
+  { href: "/freelancer/profile" as Route, label: "Profilim", icon: "briefcase" },
   { href: "/freelancer/requests" as Route, label: "Gelen Talepler", icon: "inbox" },
   { href: "/freelancer/contracts" as Route, label: "Sözleşmeler", icon: "file-text" },
   { href: "/freelancer/pro" as Route, label: "Pro Üyelik", icon: "trending-up", section: "ÜYELİK" },
@@ -28,7 +28,7 @@ const FREELANCER_NAV: readonly NavItem[] = [
 
 const CLIENT_NAV: readonly NavItem[] = [
   { href: "/client" as Route, label: "Genel Bakış", icon: "layout-dashboard", section: "ÇALIŞMA ALANI" },
-  { href: "/ilanlar" as Route, label: "İlanlara Göz At", icon: "search" },
+  { href: "/freelancerlar" as Route, label: "Freelancer Bul", icon: "search" },
   { href: "/client/requests" as Route, label: "Tekliflerim", icon: "user-plus" },
   { href: "/client/company" as Route, label: "Şirket Bilgileri", icon: "building", section: "HESAP" },
   { href: "/client/invoices" as Route, label: "Faturalar", icon: "file-text" },

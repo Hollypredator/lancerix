@@ -1,0 +1,179 @@
+import Link from "next/link";
+import type { Route } from "next";
+
+import { PageHeading, Panel } from "@/components/page-shell";
+import { requireRole } from "@/lib/auth/session";
+import { createClient } from "@/lib/supabase/server";
+import { FREE_REFERENCE_LIMIT, PRO_REFERENCE_LIMIT } from "@/lib/validations/directory";
+
+import { boostProfile, deleteReference, setListed } from "./actions";
+import { ReferenceForm } from "./reference-form";
+
+const BOOST_NOTICE: Record<string, string> = {
+  ok: "Ödeme alındı. Profilin birkaç dakika içinde öne çıkanlarda görünür.",
+  full: "Öne çıkan slotları şu an dolu. Süresi bitince tekrar dene.",
+  unlisted: "Öne çıkarmak için önce profilini yayına al.",
+  error: "Öne çıkarma başlatılamadı. Biraz sonra tekrar dene.",
+  mock: "Test ortamı: ödeme ürünü tanımlı değil, ödeme yapılmadı.",
+};
+
+const LISTED_NOTICE: Record<string, string> = {
+  on: "Profilin yayında. Müşteriler seni freelancer listesinde görebilir.",
+  off: "Profilin yayından kaldırıldı.",
+  incomplete:
+    "Profil yayına alınamadı. Kısa başlık, en az 20 karakterlik tanıtım, bir uzmanlık ve bir referans projesi gerekir.",
+};
+
+export default async function FreelancerProfilePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ boost?: string; listed?: string }>;
+}) {
+  const sp = await searchParams;
+  const notice = (sp.boost && BOOST_NOTICE[sp.boost]) || (sp.listed && LISTED_NOTICE[sp.listed]);
+  const session = await requireRole("FREELANCER");
+  const supabase = await createClient();
+
+  const [{ data: me }, { data: refs }, { data: membership }] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("headline, bio, services, is_listed, featured_until")
+      .eq("id", session.userId)
+      .single(),
+    supabase
+      .from("profile_references")
+      .select("id, title, url, year")
+      .eq("freelancer_id", session.userId)
+      .order("sort", { ascending: true })
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("freelancer_memberships")
+      .select("status, current_period_end")
+      .eq("freelancer_id", session.userId)
+      .maybeSingle(),
+  ]);
+
+  const references = refs ?? [];
+  const isPro =
+    membership?.status === "ACTIVE" ||
+    (membership?.status === "CANCELED" &&
+      membership.current_period_end !== null &&
+      new Date(membership.current_period_end) > new Date());
+  const limit = isPro ? PRO_REFERENCE_LIMIT : FREE_REFERENCE_LIMIT;
+  const featured = me?.featured_until && new Date(me.featured_until) > new Date();
+
+  const checklist = [
+    { ok: (me?.headline ?? "").trim().length >= 2, label: "Kısa bir başlık (Hesap, profil)" },
+    { ok: (me?.bio ?? "").trim().length >= 20, label: "En az 20 karakterlik tanıtım" },
+    { ok: (me?.services ?? []).length >= 1, label: "En az bir uzmanlık alanı" },
+    { ok: references.length >= 1, label: "En az bir referans projesi" },
+  ];
+  const ready = checklist.every((c) => c.ok);
+
+  return (
+    <div className="flex flex-col gap-8">
+      <PageHeading
+        title="Profilim"
+        subtitle="Referans projelerini ekle, profilini yayına al. Müşteriler seni listeden seçip teklif ister."
+      />
+
+      {notice ? (
+        <p className="rounded-xl border border-border bg-muted/40 p-3 text-sm">{notice}</p>
+      ) : null}
+
+      <Panel title="Yayın durumu">
+        <p className="text-sm text-muted-foreground">
+          {me?.is_listed
+            ? featured
+              ? `Yayındasın ve öne çıkıyorsun (${new Date(me.featured_until!).toLocaleDateString("tr-TR")} tarihine kadar).`
+              : "Profilin yayında."
+            : "Profilin henüz yayında değil."}
+        </p>
+        <ul className="mt-3 flex flex-col gap-1.5 text-sm">
+          {checklist.map((c) => (
+            <li key={c.label} className={c.ok ? "text-foreground" : "text-muted-foreground"}>
+              {c.ok ? "Tamam" : "Eksik"}: {c.label}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <form action={setListed}>
+            <input type="hidden" name="listed" value={me?.is_listed ? "false" : "true"} />
+            <button
+              type="submit"
+              disabled={!me?.is_listed && !ready}
+              className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-brand-foreground disabled:opacity-50"
+            >
+              {me?.is_listed ? "Yayından kaldır" : "Profili yayına al"}
+            </button>
+          </form>
+          {me?.is_listed ? (
+            <>
+              <form action={boostProfile}>
+                <button
+                  type="submit"
+                  className="rounded-xl border border-border px-4 py-2 text-sm font-semibold"
+                >
+                  Öne çıkar (7 gün)
+                </button>
+              </form>
+              <Link
+                href={`/freelancerlar/${session.publicId}` as Route}
+                className="rounded-xl border border-border px-4 py-2 text-sm font-semibold"
+              >
+                Herkese açık sayfa
+              </Link>
+            </>
+          ) : null}
+        </div>
+        <p className="mt-3 text-xs text-muted-foreground">
+          Başlık, tanıtım ve uzmanlıkları{" "}
+          <Link href="/profil" className="font-semibold text-brand underline underline-offset-4">
+            Hesap
+          </Link>{" "}
+          sayfasından düzenlersin.
+        </p>
+      </Panel>
+
+      <Panel title={`Referans projeleri (${references.length}/${limit})`}>
+        {references.length > 0 ? (
+          <ul className="mb-6 flex flex-col gap-2">
+            {references.map((r) => (
+              <li
+                key={r.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3"
+              >
+                <div className="text-sm">
+                  <div className="font-semibold">{r.title}</div>
+                  <div className="text-xs text-muted-foreground">
+                    {r.year ?? "Yıl yok"}
+                    {r.url ? ` · ${r.url}` : ""}
+                  </div>
+                </div>
+                <form action={deleteReference}>
+                  <input type="hidden" name="id" value={r.id} />
+                  <button type="submit" className="text-xs font-semibold text-muted-foreground underline">
+                    Sil
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mb-6 text-sm text-muted-foreground">
+            Henüz referans projesi yok. Yaptığın işlerden birini ekleyerek başla.
+          </p>
+        )}
+        {references.length < limit ? (
+          <ReferenceForm />
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            {isPro
+              ? "Referans sınırına ulaştın."
+              : "Ücretsiz pakette 3 referans projesi eklenebilir. Daha fazlası için Pro'ya geç."}
+          </p>
+        )}
+      </Panel>
+    </div>
+  );
+}

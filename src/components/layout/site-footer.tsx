@@ -49,7 +49,7 @@ export function SiteFooter({
                 <Link href={`${home}#nasil`} className="hover:text-foreground transition-colors">{t.howItWorks}</Link>
               </li>
               <li>
-                <Link href={"/ilanlar" as Route} className="hover:text-foreground transition-colors">{locale === "tr" ? "Hizmet İlanları" : "Service Listings"}</Link>
+                <Link href={"/freelancerlar" as Route} className="hover:text-foreground transition-colors">{locale === "tr" ? "Freelancer'lar" : "Freelancers"}</Link>
               </li>
               <li>
                 <Link href={PUBLIC_ROUTES.about[locale]} className="hover:text-foreground transition-colors">{t.about}</Link>

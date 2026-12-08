@@ -13,6 +13,9 @@ import {
 } from "lucide-react";
 
 import { HorizontalAccordion } from "@/components/home/horizontal-accordion";
+import dynamic from "next/dynamic";
+
+import { CategoryMarquee } from "@/components/home/category-marquee";
 import { gsap } from "@/lib/gsap";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -23,36 +26,36 @@ import type { SupportedCurrency } from "@/lib/validations/currency";
 const PLANS = {
   tr: {
     title: "Planlar",
-    body: "Hesap açmak ve ilan yayınlamak ücretsiz. Daha çok ilan ve daha çok görünürlük için iki paket.",
+    body: "Hesap açmak ve profil yayınlamak ücretsiz. Daha çok referans ve daha çok görünürlük için iki paket.",
     popular: "En çok tercih edilen",
-    note: "Fiyatlar USD cinsindendir. Ödeme ekranında bölgenize göre yerel fiyat gösterilir. İlanların iş getireceği garanti edilmez.",
+    note: "Fiyatlar USD cinsindendir. Ödeme ekranında bölgenize göre yerel fiyat gösterilir. Profilin iş getireceği garanti edilmez.",
     tiers: [
       {
         name: "Ücretsiz",
         hint: "Kayıt ol, profilini aç, hemen başla.",
         price: "₺0",
         period: "",
-        features: ["Hesap açmak ücretsiz", "3 yayında ilan", "Teklif talepleri ve otomatik sözleşme", "Hizmet ilanları sayfasında listelenme"],
+        features: ["Hesap açmak ücretsiz", "3 referans projesi", "Teklif talepleri ve sözleşme", "Freelancer listesinde yer alma"],
         cta: "Ücretsiz hesap aç",
         href: "/register",
         featured: false,
       },
       {
         name: "Starter",
-        hint: "İlanını tek seferlik öne çıkar.",
+        hint: "Profilini tek seferlik öne çıkar.",
         price: "$3",
         period: "/ tek seferlik",
-        features: ["İlan başına 7 gün vitrin şeridi", "Kategori başına en çok 6 öne çıkan", "Ücretsiz planın tüm özellikleri"],
+        features: ["7 gün vitrin şeridi", "Aynı anda en çok 12 öne çıkan profil", "Ücretsiz planın tüm özellikleri"],
         cta: "Starter'ı seç",
         href: "/register",
         featured: false,
       },
       {
         name: "Pro",
-        hint: "Daha çok ilan, her zaman görünür.",
+        hint: "Daha çok referans, her zaman görünür.",
         price: "$9",
         period: "/ ay",
-        features: ["20 yayında ilan", "Pro rozeti", "Listede Pro ilanlar önce gösterilir", "İstediğin zaman iptal"],
+        features: ["20 referans projesi", "Pro rozeti", "Listede Pro profiller önce gösterilir", "İstediğin zaman iptal"],
         cta: "Pro'ya geç",
         href: "/register",
         featured: true,
@@ -61,36 +64,36 @@ const PLANS = {
   },
   en: {
     title: "Plans",
-    body: "Opening an account and publishing listings is free. Two paid plans for more listings and more visibility.",
+    body: "Opening an account and publishing a profile is free. Two paid plans for more references and more visibility.",
     popular: "Most popular",
-    note: "Prices are in USD. Checkout shows the local price for your region. Listings are not guaranteed to bring jobs.",
+    note: "Prices are in USD. Checkout shows the local price for your region. A profile is not guaranteed to bring jobs.",
     tiers: [
       {
         name: "Free",
         hint: "Sign up, open your profile, start now.",
         price: "$0",
         period: "",
-        features: ["Free to sign up", "3 live listings", "Quote requests and auto-generated contracts", "Listed on the service listings page"],
+        features: ["Free to sign up", "3 reference projects", "Quote requests and contracts", "Listed in the freelancer directory"],
         cta: "Open a free account",
         href: "/register",
         featured: false,
       },
       {
         name: "Starter",
-        hint: "Feature a listing, one time.",
+        hint: "Feature your profile, one time.",
         price: "$3",
         period: "/ one-time",
-        features: ["7 days in the featured strip per listing", "At most 6 featured per category", "Everything in Free"],
+        features: ["7 days in the featured strip", "At most 12 featured profiles at a time", "Everything in Free"],
         cta: "Choose Starter",
         href: "/register",
         featured: false,
       },
       {
         name: "Pro",
-        hint: "More listings, always visible.",
+        hint: "More references, always visible.",
         price: "$9",
         period: "/ month",
-        features: ["20 live listings", "Pro badge", "Pro listings are shown first", "Cancel any time"],
+        features: ["20 reference projects", "Pro badge", "Pro profiles are shown first", "Cancel any time"],
         cta: "Go Pro",
         href: "/register",
         featured: true,
@@ -98,6 +101,11 @@ const PLANS = {
     ],
   },
 } as const;
+
+// Dynamically import WorldMap to avoid SSR issues with canvas/svg if any
+const WorldMap = dynamic(() => import("@/components/ui/world-map"), {
+  ssr: false,
+});
 
 /** Also used by /report/ornek, so the homepage teaser and the full example
  * page show the same cryptographic summary rather than two invented ones. */
@@ -225,7 +233,22 @@ export function HomeClient({
             </Magnetic>
           </div>
         </div>
+
+        <div className="relative mx-auto mt-14 w-full max-w-5xl">
+          <div className="absolute inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-t from-background to-transparent" />
+          <WorldMap
+            lineColor="oklch(0.55 0.25 260)"
+            dots={[
+              { start: { lat: 39.9255, lng: 32.8662, label: t.cities.ankara }, end: { lat: 51.5074, lng: -0.1278, label: t.cities.london } },
+              { start: { lat: 39.9255, lng: 32.8662, label: t.cities.ankara }, end: { lat: 40.7128, lng: -74.006, label: t.cities.newYork } },
+              { start: { lat: 39.9255, lng: 32.8662, label: t.cities.ankara }, end: { lat: 35.6764, lng: 139.65, label: t.cities.tokyo } },
+              { start: { lat: 39.9255, lng: 32.8662, label: t.cities.ankara }, end: { lat: -33.8688, lng: 151.2093, label: t.cities.sydney } },
+            ]}
+          />
+        </div>
       </section>
+
+      <CategoryMarquee />
 
       {showcase}
 

@@ -20,7 +20,7 @@ export function SiteHeader({
           <span className="font-display text-lg font-extrabold tracking-tight text-foreground">{BRAND}</span>
         </Link>
         <nav className="hidden items-center gap-6 text-sm font-medium text-muted-foreground md:flex">
-          <Link href="/ilanlar" className="hover:text-foreground transition-colors font-semibold text-brand">{locale === "tr" ? "Hizmet İlanları" : "Service Listings"}</Link>
+          <Link href="/freelancerlar" className="hover:text-foreground transition-colors font-semibold text-brand">{locale === "tr" ? "Freelancer'lar" : "Freelancers"}</Link>
           <Link href={`${home}#nasil`} className="hover:text-foreground transition-colors">{t.howItWorks}</Link>
           <Link href={`${home}#fiyat`} className="hover:text-foreground transition-colors">{t.pricing}</Link>
         </nav>

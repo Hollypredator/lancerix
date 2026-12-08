@@ -33,6 +33,7 @@ const PUBLIC_ROUTES = [
   "/en",
   "/profile",
   "/ilanlar",
+  "/freelancerlar",
   "/sartlar",
   "/yol-haritasi",
   "/rehber",

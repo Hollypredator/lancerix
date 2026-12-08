@@ -12,9 +12,9 @@ const NOTICE: Record<string, string> = {
 };
 
 const PERKS = [
-  "Aynı anda 20 yayında ilan (ücretsiz pakette 3)",
-  "İlanlarında ve profilinde \"Pro\" rozeti",
-  "Pro ilanlar listede ücretsiz ilanların önünde gösterilir",
+  "20 referans projesi (ücretsiz pakette 3)",
+  "Profilinde ve kartında \"Pro\" rozeti",
+  "Pro profiller listede ücretsiz profillerin önünde gösterilir",
 ];
 
 export default async function FreelancerProPage({
@@ -42,7 +42,7 @@ export default async function FreelancerProPage({
     <div className="flex flex-col gap-8">
       <PageHeading
         title="Freelancer Pro"
-        subtitle="Daha fazla ilan, daha görünür profil. İş garantisi vermez; seni müşterilerin önüne daha çok çıkarır."
+        subtitle="Daha fazla referans, daha görünür profil. İş garantisi vermez; seni müşterilerin önüne daha çok çıkarır."
       />
 
       {notice ? (

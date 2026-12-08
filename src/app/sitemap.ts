@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { getPublicListings } from "@/lib/data/listings";
+import { getDirectory } from "@/lib/data/freelancers";
 import { appUrl } from "@/lib/env.server";
 import {
   PUBLIC_ROUTES,
@@ -118,25 +118,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ];
     });
 
-  // Listings are Turkish-only and dynamic: the hub plus each published
-  // listing (first pages only, 24 each). A read failure must never take the
-  // whole sitemap down, so it degrades to the hub alone.
+  // The freelancer directory is Turkish-only and dynamic: the hub plus each
+  // listed profile (first pages only, 24 each). A read failure must never take
+  // the whole sitemap down, so it degrades to the hub alone.
   const listingUrls: MetadataRoute.Sitemap = [
-    { url: `${base}/ilanlar`, lastModified: buildTime },
+    { url: `${base}/freelancerlar`, lastModified: buildTime },
   ];
   try {
     for (let page = 1; page <= 10; page++) {
-      const { items, hasMore } = await getPublicListings(null, page);
-      for (const l of items) {
+      const { items, hasMore } = await getDirectory(null, page);
+      for (const f of items) {
         listingUrls.push({
-          url: `${base}/ilanlar/${l.id}`,
-          lastModified: new Date(l.publishedAt),
+          url: `${base}/freelancerlar/${f.publicId}`,
+          lastModified: buildTime,
         });
       }
       if (!hasMore) break;
     }
   } catch (error) {
-    console.error("[sitemap] listings unavailable", error);
+    console.error("[sitemap] freelancer directory unavailable", error);
   }
 
   return [...fromPublicRoutes, ...listingUrls];

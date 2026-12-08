@@ -22,13 +22,13 @@ export default async function ClientOverviewPage() {
     <div className="flex flex-col gap-10">
       <PageHeading
         title="Genel Bakış"
-        subtitle="Teklif istediğin ilanlar ve sözleşmelerin."
+        subtitle="Teklif istediğin freelancer'lar ve sözleşmelerin."
         action={
           <Link
-            href={"/ilanlar" as Route}
+            href={"/freelancerlar" as Route}
             className="inline-flex items-center rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-brand-foreground transition-colors hover:bg-brand/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
-            İlanlara göz at
+            Freelancer bul
           </Link>
         }
       />
@@ -73,11 +73,10 @@ export default async function ClientOverviewPage() {
           <div className="rounded-xl border border-border bg-card px-4 py-3 text-sm">
             <p className="font-medium text-foreground">Henüz sözleşmen yok.</p>
             <p className="mt-1 text-muted-foreground">
-              Bir ilan seç, teklif iste; freelancer talebi kabul edince sözleşme o ilanın paketinden
-              hazırlanır.
+              Bir freelancer seç, teklif iste; fiyat ve kapsam konuşulunca sözleşme hazırlanır.
             </p>
-            <Link href={"/ilanlar" as Route} className={`${linkClass} mt-2 inline-block`}>
-              İlanlara göz at
+            <Link href={"/freelancerlar" as Route} className={`${linkClass} mt-2 inline-block`}>
+              Freelancer bul
             </Link>
           </div>
         )}

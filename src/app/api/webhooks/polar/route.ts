@@ -153,6 +153,7 @@ export async function POST(req: Request) {
   const standaloneOrderId = event.data.metadata?.standalone_order_id;
   const monitoringSubscriptionId = event.data.metadata?.monitoring_subscription_id;
   const listingBoostId = event.data.metadata?.listing_boost_id;
+  const profileBoostId = event.data.metadata?.profile_boost_id;
   const orderId = event.data.id;
 
   // Listing boost: a one-time order. apply_listing_boost flips PENDING -> PAID
@@ -165,6 +166,20 @@ export async function POST(req: Request) {
     });
     if (boostError) {
       console.error("Failed to apply listing boost:", boostError);
+      return new NextResponse("Database error", { status: 500 });
+    }
+    return new NextResponse("Success", { status: 200 });
+  }
+
+  // Profile boost: same one-time rules as the listing boost above, applied to
+  // the freelancer profile (apply_profile_boost, service_role only).
+  if (typeof profileBoostId === "string") {
+    const { error: profileBoostError } = await supabaseFor().rpc("apply_profile_boost", {
+      p_boost_id: profileBoostId,
+      p_provider_reference: orderId,
+    });
+    if (profileBoostError) {
+      console.error("Failed to apply profile boost:", profileBoostError);
       return new NextResponse("Database error", { status: 500 });
     }
     return new NextResponse("Success", { status: 200 });

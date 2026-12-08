@@ -1165,15 +1165,97 @@ export type Database = {
           },
         ]
       }
+      profile_references: {
+        Row: {
+          created_at: string
+          description: string | null
+          freelancer_id: string
+          id: string
+          sort: number
+          title: string
+          url: string | null
+          year: number | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          freelancer_id: string
+          id?: string
+          sort?: number
+          title: string
+          url?: string | null
+          year?: number | null
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          freelancer_id?: string
+          id?: string
+          sort?: number
+          title?: string
+          url?: string | null
+          year?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_references_freelancer_id_fkey"
+            columns: ["freelancer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profile_boosts: {
+        Row: {
+          created_at: string
+          days: number
+          freelancer_id: string
+          id: string
+          paid_at: string | null
+          payment_status: string
+          provider_reference: string | null
+        }
+        Insert: {
+          created_at?: string
+          days?: number
+          freelancer_id: string
+          id?: string
+          paid_at?: string | null
+          payment_status?: string
+          provider_reference?: string | null
+        }
+        Update: {
+          created_at?: string
+          days?: number
+          freelancer_id?: string
+          id?: string
+          paid_at?: string | null
+          payment_status?: string
+          provider_reference?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_boosts_freelancer_id_fkey"
+            columns: ["freelancer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           bio: string | null
           created_at: string
           email: string
+          featured_until: string | null
           full_name: string
           headline: string | null
           iban: string | null
           id: string
+          is_listed: boolean
+          listed_at: string | null
           location: string | null
           public_id: string
           referral_source: string | null
@@ -1191,10 +1273,13 @@ export type Database = {
           bio?: string | null
           created_at?: string
           email: string
+          featured_until?: string | null
           full_name: string
           headline?: string | null
           iban?: string | null
           id: string
+          is_listed?: boolean
+          listed_at?: string | null
           location?: string | null
           public_id: string
           referral_source?: string | null
@@ -1212,10 +1297,13 @@ export type Database = {
           bio?: string | null
           created_at?: string
           email?: string
+          featured_until?: string | null
           full_name?: string
           headline?: string | null
           iban?: string | null
           id?: string
+          is_listed?: boolean
+          listed_at?: string | null
           location?: string | null
           public_id?: string
           referral_source?: string | null
@@ -2566,6 +2654,61 @@ export type Database = {
         Returns: {
           completed: number
           public_id: string
+        }[]
+      }
+      apply_profile_boost: {
+        Args: { p_boost_id: string; p_provider_reference: string }
+        Returns: boolean
+      }
+      create_profile_boost: { Args: never; Returns: string }
+      public_freelancer: {
+        Args: { p_public_id: string }
+        Returns: {
+          bio: string
+          completed_contracts: number
+          featured: boolean
+          full_name: string
+          headline: string
+          is_pro: boolean
+          location: string
+          member_since: string
+          project_references: Json
+          public_id: string
+          services: string[]
+          skills: string[]
+          website_url: string
+        }[]
+      }
+      public_freelancers: {
+        Args: { p_services?: string[]; p_limit?: number; p_offset?: number }
+        Returns: {
+          bio: string
+          completed_contracts: number
+          featured: boolean
+          full_name: string
+          headline: string
+          is_pro: boolean
+          location: string
+          preview_references: Json
+          public_id: string
+          reference_count: number
+          services: string[]
+        }[]
+      }
+      public_featured_freelancers: {
+        Args: { p_services?: string[]; p_limit?: number }
+        Returns: {
+          bio: string
+          completed_contracts: number
+          featured: boolean
+          full_name: string
+          headline: string
+          is_pro: boolean
+          location: string
+          preview_references: Json
+          public_id: string
+          reference_count: number
+          services: string[]
         }[]
       }
       public_featured_listings: {

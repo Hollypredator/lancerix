@@ -121,13 +121,13 @@ export type HomeCopy = {
 
 export const HOME_COPY: Record<Locale, HomeCopy> = {
   tr: {
-    metaTitle: "Lancerix - Freelancer hizmet ilanları pazar yeri",
+    metaTitle: "Lancerix - Freelancer pazar yeri",
     metaDescription:
-      "Freelancer'lar sabit kapsamlı hizmet ilanı yayınlar, müşteriler seçip teklif ister, sözleşme ilan paketinden otomatik hazırlanır. Hesap açmak ücretsiz.",
-    badge: "Freelancer hizmet ilanları pazar yeri",
-    heroTitle: "Hizmetini ilan et, doğru müşteri seni bulsun.",
+      "Freelancer'lar profilini ve referans projelerini yayınlar, müşteri işine uygun olanı seçip teklif ister, sözleşme birlikte hazırlanır. Hesap açmak ücretsiz.",
+    badge: "Freelancer pazar yeri",
+    heroTitle: "Referanslarını göster, doğru müşteri seni seçsin.",
     heroBody:
-      "Kapsamı, fiyatı ve teslim süresi belli hizmet ilanları. Müşteri seçer, teklif ister, sözleşme ilan paketinden hazır gelir.",
+      "Freelancer profil açar ve referans projelerini ekler. Müşteri işine uygun olanı seçer, doğrudan ona teklif ister, sözleşme birlikte hazırlanır.",
     ctaPrimary: "Ücretsiz hesap aç",
     ctaSecondary: "Nasıl çalışır?",
     cities: {
@@ -138,7 +138,7 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
       sydney: "Sidney",
     },
     positioning:
-      "Lancerix, freelancer'ların sabit kapsamlı hizmetlerini yayınladığı bir pazar yeridir. Müşteri ilanları filtreler, birini seçer ve yalnızca o freelancer'dan teklif ister. Sözleşme ilan paketinden otomatik üretilir ve iki taraf imzalar.",
+      "Lancerix, freelancer'ların profillerini ve referans projelerini yayınladığı bir pazar yeridir. Müşteri freelancer'ları filtreler, birini seçer ve yalnızca ondan teklif ister. Fiyat ve kapsam konuşulunca sözleşme hazırlanır, iki taraf imzalar.",
     reportCardId: "LX-ARB-2026 · TAHKİM & TESLİMAT DOSYASI",
     reportCardTitle: "Resmi Teknik Hakemlik & Teslimat Raporu",
     reportCardStatus: "MÜHÜRLENDİ",
@@ -159,20 +159,20 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
       "Her iki tarafın ıslak imza hükmündeki dijital imzalarını, sunucu yanıtlarını ve güvenlik denetimini içeren resmi PDF bilirkişi raporu.",
     stepsEyebrow: "NASIL ÇALIŞIR",
     stepsTitle: "Üç adımda hazır",
-    stepsBody: "İlan aç, teklif al, sözleşmeyi imzala.",
-    stepsBodyMobile: "İlan aç, teklif al, sözleşmeyi imzala.",
+    stepsBody: "Profilini aç, teklif al, sözleşmeyi imzala.",
+    stepsBodyMobile: "Profilini aç, teklif al, sözleşmeyi imzala.",
     steps: [
       {
-        title: "1. İlan aç",
-        body: "Hizmetini, kapsamını, fiyatını ve teslim süresini yaz. İlan yayına girince hizmet ilanları sayfasında listelenir.",
+        title: "1. Profilini aç",
+        body: "Kısa tanıtımını yaz, referans projelerini ekle. Profil yayına girince freelancer listesinde görünür.",
       },
       {
         title: "2. Teklif al",
-        body: "Müşteri ilanını filtreleyip seçer ve yalnızca sana teklif ister. Pazarlık yarışı yok, her talep tek bir freelancer'a gider.",
+        body: "Müşteri profilleri filtreleyip seni seçer ve yalnızca sana teklif ister. Pazarlık yarışı yok, her talep tek bir freelancer'a gider.",
       },
       {
         title: "3. Sözleşmeyi imzala",
-        body: "Sözleşme ilan paketinden otomatik hazırlanır. İki taraf imzalar, iş başlar.",
+        body: "Fiyat ve kapsam konuşulunca sözleşme hazırlanır. İki taraf imzalar, iş başlar.",
       },
     ],
     pricingEyebrow: "ŞEFFAF VE ADİL MODEL",
@@ -326,13 +326,13 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
     closingSecondary: "Giriş yap",
   },
   en: {
-    metaTitle: "Lancerix - Freelancer service listings marketplace",
+    metaTitle: "Lancerix - Freelancer marketplace",
     metaDescription:
-      "Freelancers publish fixed-scope service listings, clients pick one and ask for a quote, and the contract is generated from the listing package. Free to sign up.",
-    badge: "Freelancer service listings marketplace",
-    heroTitle: "List your service and get found by the right client.",
+      "Freelancers publish a profile with reference projects, clients pick the right one and ask for a quote, and the contract is prepared together. Free to sign up.",
+    badge: "Freelancer marketplace",
+    heroTitle: "Show your references and get picked by the right client.",
     heroBody:
-      "Service listings with a set scope, price and delivery time. Clients pick one, ask for a quote, and the contract is generated from the listing package.",
+      "Freelancers open a profile and add reference projects. Clients pick the right one, ask that freelancer for a quote, and the contract is prepared together.",
     ctaPrimary: "Open a free account",
     ctaSecondary: "How it works",
     cities: {
@@ -343,7 +343,7 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
       sydney: "Sydney",
     },
     positioning:
-      "Lancerix is a marketplace where freelancers publish fixed-scope services. Clients filter listings, pick one and ask only that freelancer for a quote. The contract is generated from the listing package and both sides sign.",
+      "Lancerix is a marketplace where freelancers publish a profile and reference projects. Clients filter freelancers, pick one and ask only that freelancer for a quote. Once price and scope are agreed the contract is prepared and both sides sign.",
     reportCardId: "LX-ARB-2026 · ARBITRATION & DELIVERY DOSSIER",
     reportCardTitle: "Official Technical Arbitration & Delivery Record",
     reportCardStatus: "SEALED",
@@ -364,20 +364,20 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
       "Generates an official forensic PDF dossier complete with bilateral cryptographic signatures, server logs, and statutory legal conclusions.",
     stepsEyebrow: "HOW IT WORKS",
     stepsTitle: "Ready in three steps",
-    stepsBody: "Publish a listing, get a quote request, sign the contract.",
-    stepsBodyMobile: "Publish a listing, get a quote request, sign the contract.",
+    stepsBody: "Open a profile, get a quote request, sign the contract.",
+    stepsBodyMobile: "Open a profile, get a quote request, sign the contract.",
     steps: [
       {
-        title: "1. Publish a listing",
-        body: "Write your service, scope, price and delivery time. Once live, it is listed on the service listings page.",
+        title: "1. Open your profile",
+        body: "Write a short intro and add your reference projects. Once live, your profile appears in the freelancer list.",
       },
       {
         title: "2. Get a quote request",
-        body: "A client filters listings, picks one and asks only you for a quote. No bidding, each request goes to one freelancer.",
+        body: "A client filters profiles, picks you and asks only you for a quote. No bidding, each request goes to one freelancer.",
       },
       {
         title: "3. Sign the contract",
-        body: "The contract is generated from your listing package. Both sides sign and the work begins.",
+        body: "Once price and scope are agreed the contract is prepared. Both sides sign and the work begins.",
       },
     ],
     pricingEyebrow: "TRANSPARENT & FAIR PRICING",
