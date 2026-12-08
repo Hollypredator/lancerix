@@ -228,3 +228,82 @@ export async function createMonitoringCheckout(
     throw new Error("Abonelik ödeme linki oluşturulamadı.");
   }
 }
+
+/**
+ * One-time Polar checkout for a listing boost ("Öne çıkar", 7 days).
+ *
+ * Like the subscription checkout: no amount/currency override (regional prices
+ * live on the Polar product) and no fallback product. A missing product id is
+ * a configuration error in production and fails loudly; only outside
+ * production does it return a mock URL so the flow can be walked locally.
+ * The listing_boost_id metadata is what the webhook uses to apply the boost.
+ */
+export async function createListingBoostCheckout(
+  boostId: string,
+  customerIpAddress?: string,
+): Promise<string> {
+  const accessToken = process.env.POLAR_ACCESS_TOKEN;
+  const productId = process.env.POLAR_PRODUCT_LISTING_BOOST;
+  if (!accessToken || !productId) {
+    if (process.env.NODE_ENV === "production") {
+      console.error("POLAR_PRODUCT_LISTING_BOOST or POLAR_ACCESS_TOKEN is not configured.");
+      throw new Error("Öne çıkarma şu an kullanılamıyor.");
+    }
+    console.warn("Polar listing boost product missing. Generating mock checkout URL.");
+    return `/freelancer/listings?boost=mock&boostId=${boostId}`;
+  }
+
+  const polar = new Polar({ accessToken });
+  const appUrl = process.env.APP_URL ?? "https://www.lancerix.com";
+
+  try {
+    const checkout = await polar.checkouts.create({
+      products: [productId],
+      metadata: { listing_boost_id: boostId },
+      successUrl: `${appUrl}/freelancer/listings?boost=ok`,
+      customerIpAddress,
+    });
+    return checkout.url;
+  } catch (err) {
+    console.error("Polar listing boost checkout error:", err);
+    throw new Error("Ödeme linki oluşturulamadı.");
+  }
+}
+
+/**
+ * Polar subscription checkout for Freelancer Pro. Same rules as the other
+ * subscription checkout: regional prices live on the Polar product (no
+ * amount/currency override), no fallback product, and a missing product id
+ * fails loudly in production (mock URL only outside it).
+ */
+export async function createFreelancerProCheckout(
+  membershipId: string,
+  customerIpAddress?: string,
+): Promise<string> {
+  const accessToken = process.env.POLAR_ACCESS_TOKEN;
+  const productId = process.env.POLAR_PRODUCT_FREELANCER_PRO;
+  if (!accessToken || !productId) {
+    if (process.env.NODE_ENV === "production") {
+      console.error("POLAR_PRODUCT_FREELANCER_PRO or POLAR_ACCESS_TOKEN is not configured.");
+      throw new Error("Pro üyelik şu an kullanılamıyor.");
+    }
+    console.warn("Polar Freelancer Pro product missing. Generating mock checkout URL.");
+    return `/freelancer/pro?pro=mock&membershipId=${membershipId}`;
+  }
+
+  const polar = new Polar({ accessToken });
+  const appUrl = process.env.APP_URL ?? "https://www.lancerix.com";
+
+  try {
+    const checkout = await polar.checkouts.create({
+      products: [productId],
+      metadata: { freelancer_membership_id: membershipId },
+      successUrl: `${appUrl}/freelancer/pro?pro=ok`,
+      customerIpAddress,
+    });
+    return checkout.url;
+  } catch (err) {
+    console.error("Polar Freelancer Pro checkout error:", err);
+    throw new Error("Ödeme linki oluşturulamadı.");
+  }
+}

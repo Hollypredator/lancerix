@@ -308,6 +308,13 @@ export function ContractForm({
     clientPublicId: string;
     title: string;
     brief: string;
+    /** Set when the request came from a service listing: its package. */
+    listing: {
+      category: ProjectCategory;
+      amount: string;
+      scopeOfWork: string;
+      deliverables: string[];
+    } | null;
   } | null;
 }>) {
   const [lookup, lookupAction] = useActionState(findCounterparty, LOOKUP_INITIAL);
@@ -316,7 +323,9 @@ export function ContractForm({
 
   const [step, setStep] = useState(0);
   const [productType] = useState<ProductType>("QA_ONLY");
-  const [projectCategory, setProjectCategory] = useState<ProjectCategory>("SOFTWARE");
+  const [projectCategory, setProjectCategory] = useState<ProjectCategory>(
+    fromRequest?.listing?.category ?? "SOFTWARE",
+  );
   const [clientPublicId, setClientPublicId] = useState(fromRequest?.clientPublicId ?? "");
   const [useInvite, setUseInvite] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
@@ -325,10 +334,23 @@ export function ContractForm({
   // The client's brief seeds the scope rather than becoming it. It is their
   // description of the problem, not the text both parties sign, so it starts
   // in the field the freelancer is going to rewrite anyway.
-  const [scopeOfWork, setScopeOfWork] = useState(fromRequest?.brief ?? "");
+  const [scopeOfWork, setScopeOfWork] = useState(
+    fromRequest?.listing?.scopeOfWork ?? fromRequest?.brief ?? "",
+  );
   const [plannedStartDate, setPlannedStartDate] = useState("");
-  const [projectAmount, setProjectAmount] = useState("");
-  const [phases, setPhases] = useState<Phase[]>([]);
+  const [projectAmount, setProjectAmount] = useState(fromRequest?.listing?.amount ?? "");
+  const [phases, setPhases] = useState<Phase[]>(() =>
+    fromRequest?.listing
+      ? [
+          {
+            ...blankPhase(1),
+            title: "Teslim",
+            description: "İlan paketindeki çıktıların teslimi.",
+            items: fromRequest.listing.deliverables.map((t, i) => ({ id: i + 1, title: t })),
+          },
+        ]
+      : [],
+  );
   const [proposedCriteria, setProposedCriteria] = useState<string[]>([]);
   const [restoredAt, setRestoredAt] = useState<number | null>(null);
 

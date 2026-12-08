@@ -39,9 +39,9 @@ export function NeedsActionList({ contracts }: Readonly<{ contracts: ContractRow
 
   return (
     <div className="flex flex-col gap-3">
-      <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">
+      <h2 className="text-sm font-semibold text-foreground">
         Sırada sen varsın{" "}
-        <span className="text-sm font-normal text-zinc-500 dark:text-zinc-400">
+        <span className="font-normal text-muted-foreground">
           ({pending.length})
         </span>
       </h2>
@@ -52,7 +52,7 @@ export function NeedsActionList({ contracts }: Readonly<{ contracts: ContractRow
             <li key={c.id}>
               <Link
                 href={`/contracts/${c.id}`}
-                className={`flex items-center justify-between gap-3 rounded-xl border bg-white/90 px-4 py-3 text-sm shadow-xs backdrop-blur-md transition-all hover:-translate-y-0.5 hover:shadow-md dark:bg-zinc-900/80 ${style.border}`}
+                className={`flex items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 text-sm transition-colors hover:bg-muted/60 focus-visible:bg-muted/60 ${style.border}`}
               >
                 <span className="min-w-0 truncate font-medium text-zinc-950 dark:text-zinc-50">
                   {c.title}

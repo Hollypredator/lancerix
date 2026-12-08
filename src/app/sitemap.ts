@@ -1,7 +1,12 @@
 import type { MetadataRoute } from "next";
 
+import { getPublicListings } from "@/lib/data/listings";
 import { appUrl } from "@/lib/env.server";
-import { PUBLIC_ROUTES, type Locale, type PublicRouteId } from "@/lib/i18n/config";
+import {
+  PUBLIC_ROUTES,
+  type Locale,
+  type PublicRouteId,
+} from "@/lib/i18n/config";
 import { GUIDE_DELIVERY_ACCEPTANCE_COPY } from "@/lib/i18n/dictionaries/guide-teslim-kabul";
 import { GUIDE_MUSTERI_ODEMEZSE_COPY } from "@/lib/i18n/dictionaries/guide-musteri-odemezse";
 import { GUIDE_QA_VERIFICATION_COPY } from "@/lib/i18n/dictionaries/guide-qa-nedir";
@@ -78,12 +83,21 @@ const GUIDE_UPDATED: Partial<Record<PublicRouteId, Record<Locale, string>>> = {
  * /report route, so it is listed by hand rather than earning its own
  * PUBLIC_ROUTES/language-switcher entry for one URL.
  */
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = appUrl();
   const buildTime = new Date();
 
-  const fromPublicRoutes = (Object.entries(PUBLIC_ROUTES) as [PublicRouteId, (typeof PUBLIC_ROUTES)[PublicRouteId]][]).flatMap(
-    ([id, route]) => {
+  // Marketplace-only (2026-12-09): guides, case studies, seal and roadmap
+  // pages keep their URLs but are no longer advertised to crawlers.
+  const INDEXED_ROUTES: readonly PublicRouteId[] = ["home", "terms", "about"];
+  const fromPublicRoutes = (
+    Object.entries(PUBLIC_ROUTES) as [
+      PublicRouteId,
+      (typeof PUBLIC_ROUTES)[PublicRouteId],
+    ][]
+  )
+    .filter(([id]) => INDEXED_ROUTES.includes(id))
+    .flatMap(([id, route]) => {
       const languages = {
         tr: `${base}${route.tr}`,
         en: `${base}${route.en}`,
@@ -102,8 +116,28 @@ export default function sitemap(): MetadataRoute.Sitemap {
           alternates: { languages },
         },
       ];
-    },
-  );
+    });
 
-  return [...fromPublicRoutes, { url: `${base}/report/ornek`, lastModified: buildTime }];
+  // Listings are Turkish-only and dynamic: the hub plus each published
+  // listing (first pages only, 24 each). A read failure must never take the
+  // whole sitemap down, so it degrades to the hub alone.
+  const listingUrls: MetadataRoute.Sitemap = [
+    { url: `${base}/ilanlar`, lastModified: buildTime },
+  ];
+  try {
+    for (let page = 1; page <= 10; page++) {
+      const { items, hasMore } = await getPublicListings(null, page);
+      for (const l of items) {
+        listingUrls.push({
+          url: `${base}/ilanlar/${l.id}`,
+          lastModified: new Date(l.publishedAt),
+        });
+      }
+      if (!hasMore) break;
+    }
+  } catch (error) {
+    console.error("[sitemap] listings unavailable", error);
+  }
+
+  return [...fromPublicRoutes, ...listingUrls];
 }

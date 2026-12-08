@@ -32,6 +32,7 @@ const PUBLIC_ROUTES = [
   "/auth",
   "/en",
   "/profile",
+  "/ilanlar",
   "/sartlar",
   "/yol-haritasi",
   "/rehber",

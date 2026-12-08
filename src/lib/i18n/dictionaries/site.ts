@@ -56,7 +56,7 @@ export const SITE_COPY: Record<Locale, SiteCopy> = {
     },
     footer: {
       tagline:
-        "Yazılım projelerindeki teslimat ve onay süreçlerini güvene alan, şeffaf ve bağımsız kod doğrulama altyapısı.",
+        "Freelancer'ların sabit kapsamlı hizmet ilanlarını yayınladığı, müşterilerin seçip teklif istediği pazar yeri.",
       product: "Ürün",
       legal: "Yasal",
       contact: "İletişim",
@@ -91,7 +91,7 @@ export const SITE_COPY: Record<Locale, SiteCopy> = {
     },
     footer: {
       tagline:
-        "Independent, transparent code verification for the handover and sign-off stages of software projects.",
+        "A marketplace where freelancers publish fixed-scope service listings and clients pick one and ask for a quote.",
       product: "Product",
       legal: "Legal",
       contact: "Contact",

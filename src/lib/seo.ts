@@ -112,6 +112,25 @@ export function organizationJsonLd(origin: string, description: string) {
   };
 }
 
+/**
+ * Marketplace-only (2026-12-09): these pages keep their URLs but are kept out
+ * of search results. `follow` stays on so link equity still flows to the rest.
+ */
+const NOINDEX_ROUTES: ReadonlySet<PublicRouteId> = new Set<PublicRouteId>([
+  "roadmap",
+  "guideDeliveryAcceptance",
+  "guideQaVerification",
+  "trustArchitecture",
+  "guideNoCompanyProtection",
+  "guideClientNonPayment",
+  "casesHub",
+  "caseStudy",
+  "caseStudyFintech",
+  "caseStudyLogistics",
+  "caseStudyEcommerce",
+  "deliverySeal",
+]);
+
 export function pageMetadata({
   id,
   locale,
@@ -132,6 +151,7 @@ export function pageMetadata({
       canonical: path,
       languages: { tr: PUBLIC_ROUTES[id].tr, en: PUBLIC_ROUTES[id].en },
     },
+    ...(NOINDEX_ROUTES.has(id) ? { robots: { index: false, follow: true } } : {}),
     ...socialMetadata({ title, description, path, locale }),
   };
 }

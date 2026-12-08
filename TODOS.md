@@ -494,3 +494,10 @@ bloke etmemesi gerektiği için ertelendi.
 **Priority:** P2
 **Depends on / blocked by:** Kurumsal SMS sağlayıcı hesabı ve onaylı SMS başlığı.
 
+
+## İlan moderasyonu ve spam koruması (freelancer pazar yeri)
+**What:** Herkese açık ilanlar için bildirim (report) ve onay mekanizması, ilan başına günlük yazım limiti, sahte/spam ilan temizliği (admin ekranı).
+**Why:** Keşif açıldığında ilan spamı ve sahte profil gelir; `project_requests`'in eski "keşif yok" kuralı bunu önlüyordu.
+**Pros:** İlk viral paylaşımda marka zararını önler. **Cons:** Admin ekranı ve kurallar eklenir.
+**Context:** `docs/designs/lancerix-freelancer-pazar-yeri-v2.md` eng review (2026-12-08). İlk 20 ilan elle girilir, bu yüzden ilk haftalarda acil değil; gerçek kayıt açılmadan önce gerekli.
+**Depends on:** `service_listings` tablosu.

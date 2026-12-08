@@ -49,31 +49,7 @@ export function SiteFooter({
                 <Link href={`${home}#nasil`} className="hover:text-foreground transition-colors">{t.howItWorks}</Link>
               </li>
               <li>
-                <Link href="/teslimat" className="hover:text-foreground transition-colors font-medium text-emerald-600">{t.deliverySeal}</Link>
-              </li>
-              <li>
-                <Link href={PUBLIC_ROUTES.guideDeliveryAcceptance[locale]} className="hover:text-foreground transition-colors">{t.guide}</Link>
-              </li>
-              <li>
-                <Link href={PUBLIC_ROUTES.guideQaVerification[locale]} className="hover:text-foreground transition-colors">{t.guideQa}</Link>
-              </li>
-              <li>
-                <Link href={PUBLIC_ROUTES.guideNoCompanyProtection[locale]} className="hover:text-foreground transition-colors">{t.guideNoCompany}</Link>
-              </li>
-              <li>
-                <Link href={PUBLIC_ROUTES.guideClientNonPayment[locale]} className="hover:text-foreground transition-colors">{t.guideClientNonPayment}</Link>
-              </li>
-              <li>
-                <Link href={PUBLIC_ROUTES.trustArchitecture[locale]} className="hover:text-foreground transition-colors">{t.trustArchitecture}</Link>
-              </li>
-              <li>
-                <Link href={PUBLIC_ROUTES.roadmap[locale]} className="hover:text-foreground transition-colors">{t.roadmap}</Link>
-              </li>
-              <li>
-                <Link href={PUBLIC_ROUTES.casesHub[locale] as Route} className="hover:text-foreground transition-colors font-medium text-brand">{t.casesHub}</Link>
-              </li>
-              <li>
-                <Link href={PUBLIC_ROUTES.caseStudy[locale] as Route} className="hover:text-foreground transition-colors font-medium text-emerald-600">{t.caseStudy}</Link>
+                <Link href={"/ilanlar" as Route} className="hover:text-foreground transition-colors">{locale === "tr" ? "Hizmet İlanları" : "Service Listings"}</Link>
               </li>
               <li>
                 <Link href={PUBLIC_ROUTES.about[locale]} className="hover:text-foreground transition-colors">{t.about}</Link>

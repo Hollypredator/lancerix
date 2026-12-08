@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 
 import { HomeClient } from "@/app/home-client";
+import { ListingShowcase } from "@/components/home/listing-showcase";
 import { appUrl } from "@/lib/env.server";
 import { resolveVisitorCurrency } from "@/lib/i18n/currency-detect";
 import { HOME_COPY } from "@/lib/i18n/dictionaries/home";
@@ -22,7 +23,7 @@ export default async function EnglishHomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <HomeClient locale="en" currency={defaultCurrency} />
+      <HomeClient locale="en" currency={defaultCurrency} showcase={<ListingShowcase locale="en" />} />
     </>
   );
 }

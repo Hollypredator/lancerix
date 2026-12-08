@@ -121,15 +121,15 @@ export type HomeCopy = {
 
 export const HOME_COPY: Record<Locale, HomeCopy> = {
   tr: {
-    metaTitle: "Lancerix — Kriptografik Teslimat Kanıtı, Teknik Hakemlik & Güvenlik Protokolü",
+    metaTitle: "Lancerix - Freelancer hizmet ilanları pazar yeri",
     metaDescription:
-      "Yazılımcı ve işveren arasındaki teslimat uyuşmazlıklarına son: TBK m. 474 ve HMK m. 193 uyumlu objektif kriterler, canlı çalışma kanıtı (Proof of Delivery) ve SHA-256 mühürlü bilirkişi raporu.",
-    badge: "Kriptografik Teslimat Protokolü & Teknik Hakemlik",
-    heroTitle: "Yazılım teslimatlarında keyfi itirazlara ve haksız fesihlere son.",
+      "Freelancer'lar sabit kapsamlı hizmet ilanı yayınlar, müşteriler seçip teklif ister, sözleşme ilan paketinden otomatik hazırlanır. Hesap açmak ücretsiz.",
+    badge: "Freelancer hizmet ilanları pazar yeri",
+    heroTitle: "Hizmetini ilan et, doğru müşteri seni bulsun.",
     heroBody:
-      "Yazılımcı ile işveren arasındaki sözleşmeyi TBK m. 474 ve HMK m. 193 standartlarında bağlar. Canlı çalışma kanıtı (Proof of Delivery), 7 günlük nöbetçi kontrolü ve tarafsız güvenlik denetimiyle subjektif 'beğenmedim' iddialarını resmi bilirkişi raporuna dönüştürür.",
-    ctaPrimary: "Protokolü Başlat",
-    ctaSecondary: "Nasıl Çalışır?",
+      "Kapsamı, fiyatı ve teslim süresi belli hizmet ilanları. Müşteri seçer, teklif ister, sözleşme ilan paketinden hazır gelir.",
+    ctaPrimary: "Ücretsiz hesap aç",
+    ctaSecondary: "Nasıl çalışır?",
     cities: {
       ankara: "Ankara",
       london: "Londra",
@@ -138,7 +138,7 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
       sydney: "Sidney",
     },
     positioning:
-      "Lancerix; yazılımcı ve işveren arasındaki güven krizini matematiksel ve hukuki kesinlikle çözer. İş başlamadan önce objektif kabul kriterlerini (Specification as Code) dijital imzalarla mühürler, teslim anında canlı ortamın çalıştığını ProofGuard nöbetçisi ile doğrular ve mahkemede/arabuluculukta kesin delil teşkil eden SHA-256 mühürlü tahkim dosyasını üretir.",
+      "Lancerix, freelancer'ların sabit kapsamlı hizmetlerini yayınladığı bir pazar yeridir. Müşteri ilanları filtreler, birini seçer ve yalnızca o freelancer'dan teklif ister. Sözleşme ilan paketinden otomatik üretilir ve iki taraf imzalar.",
     reportCardId: "LX-ARB-2026 · TAHKİM & TESLİMAT DOSYASI",
     reportCardTitle: "Resmi Teknik Hakemlik & Teslimat Raporu",
     reportCardStatus: "MÜHÜRLENDİ",
@@ -157,22 +157,22 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
     immutableTitle: "1-Tıkla Mahkeme & Arabuluculuk Dosyası",
     immutableBody:
       "Her iki tarafın ıslak imza hükmündeki dijital imzalarını, sunucu yanıtlarını ve güvenlik denetimini içeren resmi PDF bilirkişi raporu.",
-    stepsEyebrow: "HAKEMLİK & TESLİMAT PROTOKOLÜ",
-    stepsTitle: "Lancerix Uyuşmazlıkları Nasıl Önler?",
-    stepsBody: "Sürecin nasıl işlediğini görmek için adımların üzerine gelin.",
-    stepsBodyMobile: "Sürecin baştan sona nasıl ilerlediği aşağıda, sırasıyla.",
+    stepsEyebrow: "NASIL ÇALIŞIR",
+    stepsTitle: "Üç adımda hazır",
+    stepsBody: "İlan aç, teklif al, sözleşmeyi imzala.",
+    stepsBodyMobile: "İlan aç, teklif al, sözleşmeyi imzala.",
     steps: [
       {
-        title: "1. Objektif Kriterlerle Sözleşme",
-        body: "İşe başlamadan önce teknik kabul kriterleri (API şemaları, MASAK/AML uyumu, SLA) belirlenir ve iki tarafça dijital olarak imzalanır.",
+        title: "1. İlan aç",
+        body: "Hizmetini, kapsamını, fiyatını ve teslim süresini yaz. İlan yayına girince hizmet ilanları sayfasında listelenir.",
       },
       {
-        title: "2. Teslim & Canlı ProofGuard Denetimi",
-        body: "Yazılımcı teslimatı yaptığında ProofGuard canlı ortamı (staging) otomatik problar, güvenlik hijyenini doğrular ve zaman damgalar.",
+        title: "2. Teklif al",
+        body: "Müşteri ilanını filtreleyip seçer ve yalnızca sana teklif ister. Pazarlık yarışı yok, her talep tek bir freelancer'a gider.",
       },
       {
-        title: "3. Bağlayıcı Hakemlik & Otomatik Kabul",
-        body: "İşveren 7 gün içinde somut teknik log sunmazsa TBK m. 477 uyarınca zımni kabul gerçekleşir; uyuşmazlıkta resmi bilirkişi raporu hazır olur.",
+        title: "3. Sözleşmeyi imzala",
+        body: "Sözleşme ilan paketinden otomatik hazırlanır. İki taraf imzalar, iş başlar.",
       },
     ],
     pricingEyebrow: "ŞEFFAF VE ADİL MODEL",
@@ -321,20 +321,20 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
       cta: "Paneli Aç ve Başlat",
       note: "Hesabınız yoksa önce ücretsiz kayıt olabilirsiniz.",
     },
-    closingTitle: "Yazılım projelerinizi hukuki ve teknik güvence altına alın.",
+    closingTitle: "Bulunmak için profilini bugün aç.",
     closingPrimary: "Hemen Başla",
     closingSecondary: "Giriş yap",
   },
   en: {
-    metaTitle: "Lancerix — Cryptographic Proof of Delivery & Technical Arbitration Protocol",
+    metaTitle: "Lancerix - Freelancer service listings marketplace",
     metaDescription:
-      "End subjective disputes between developers and clients: TBK Art. 474 & evidence agreement standards, live Proof of Delivery (PoD), and SHA-256 sealed expert witness dossiers.",
-    badge: "Proof of Delivery & Technical Arbitration Protocol",
-    heroTitle: "End subjective rejection and bad-faith cancellations in software delivery.",
+      "Freelancers publish fixed-scope service listings, clients pick one and ask for a quote, and the contract is generated from the listing package. Free to sign up.",
+    badge: "Freelancer service listings marketplace",
+    heroTitle: "List your service and get found by the right client.",
     heroBody:
-      "Binds developer-client contracts with cryptographic and legal certainty. Combines live Proof of Delivery, 7-day uptime monitoring, and neutral security hygiene verification into court-ready expert witness dossiers.",
-    ctaPrimary: "Start Delivery Protocol",
-    ctaSecondary: "How It Works",
+      "Service listings with a set scope, price and delivery time. Clients pick one, ask for a quote, and the contract is generated from the listing package.",
+    ctaPrimary: "Open a free account",
+    ctaSecondary: "How it works",
     cities: {
       ankara: "Ankara",
       london: "London",
@@ -343,7 +343,7 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
       sydney: "Sydney",
     },
     positioning:
-      "Lancerix solves the trust crisis in software development. Before work begins, objective acceptance criteria (Specification as Code) are sealed with bilateral digital signatures. Upon delivery, the ProofGuard prober verifies live uptime, and the protocol generates a tamper-proof SHA-256 arbitration dossier admissible in court and mediation.",
+      "Lancerix is a marketplace where freelancers publish fixed-scope services. Clients filter listings, pick one and ask only that freelancer for a quote. The contract is generated from the listing package and both sides sign.",
     reportCardId: "LX-ARB-2026 · ARBITRATION & DELIVERY DOSSIER",
     reportCardTitle: "Official Technical Arbitration & Delivery Record",
     reportCardStatus: "SEALED",
@@ -362,22 +362,22 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
     immutableTitle: "1-Click Court & Mediation PDF Dossier",
     immutableBody:
       "Generates an official forensic PDF dossier complete with bilateral cryptographic signatures, server logs, and statutory legal conclusions.",
-    stepsEyebrow: "ARBITRATION PROTOCOL",
-    stepsTitle: "How Lancerix Protects Your Delivery",
-    stepsBody: "Hover over each step to see what happens under the hood.",
-    stepsBodyMobile: "How the protocol operates from contract to delivery.",
+    stepsEyebrow: "HOW IT WORKS",
+    stepsTitle: "Ready in three steps",
+    stepsBody: "Publish a listing, get a quote request, sign the contract.",
+    stepsBodyMobile: "Publish a listing, get a quote request, sign the contract.",
     steps: [
       {
-        title: "1. Bilateral Objective Contract",
-        body: "Both parties agree upon and digitally sign technical acceptance criteria (API schemas, compliance, performance SLAs) before work begins.",
+        title: "1. Publish a listing",
+        body: "Write your service, scope, price and delivery time. Once live, it is listed on the service listings page.",
       },
       {
-        title: "2. Delivery & Live ProofGuard Prober",
-        body: "When the developer submits the delivery, ProofGuard probes the live target, runs passive hygiene checks, and cryptographically timestamps proof.",
+        title: "2. Get a quote request",
+        body: "A client filters listings, picks one and asks only you for a quote. No bidding, each request goes to one freelancer.",
       },
       {
-        title: "3. Binding Arbitration & Tacit Acceptance",
-        body: "Clients must submit concrete technical logs within 7 days; silence triggers statutory acceptance, producing an authoritative dossier.",
+        title: "3. Sign the contract",
+        body: "The contract is generated from your listing package. Both sides sign and the work begins.",
       },
     ],
     pricingEyebrow: "TRANSPARENT & FAIR PRICING",
@@ -549,7 +549,7 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
       cta: "Open Console & Subscribe",
       note: "No account? You can sign up for free first.",
     },
-    closingTitle: "Protect your software deliverables with cryptographic certainty.",
+    closingTitle: "Open your profile today and get found.",
     closingPrimary: "Get Started Now",
     closingSecondary: "Log In",
   },

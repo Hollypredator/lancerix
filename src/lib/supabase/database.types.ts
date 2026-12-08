@@ -1252,6 +1252,7 @@ export type Database = {
           freelancer_email: string
           freelancer_id: string | null
           id: string
+          listing_id: string | null
           status: Database["public"]["Enums"]["project_request_status"]
           title: string
         }
@@ -1267,6 +1268,7 @@ export type Database = {
           freelancer_email?: string
           freelancer_id?: string | null
           id?: string
+          listing_id?: string | null
           status?: Database["public"]["Enums"]["project_request_status"]
           title: string
         }
@@ -1282,6 +1284,7 @@ export type Database = {
           freelancer_email?: string
           freelancer_id?: string | null
           id?: string
+          listing_id?: string | null
           status?: Database["public"]["Enums"]["project_request_status"]
           title?: string
         }
@@ -1302,6 +1305,164 @@ export type Database = {
           },
           {
             foreignKeyName: "project_requests_freelancer_id_fkey"
+            columns: ["freelancer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_requests_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "service_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_listings: {
+        Row: {
+          category: string
+          created_at: string
+          delivery_days: number
+          description: string
+          excludes: string[]
+          featured_until: string | null
+          freelancer_id: string
+          id: string
+          includes: string[]
+          price_kurus: number
+          published_at: string | null
+          revisions: number
+          status: Database["public"]["Enums"]["listing_status"]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          delivery_days: number
+          description: string
+          excludes?: string[]
+          featured_until?: string | null
+          freelancer_id: string
+          id?: string
+          includes?: string[]
+          price_kurus: number
+          published_at?: string | null
+          revisions?: number
+          status?: Database["public"]["Enums"]["listing_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          delivery_days?: number
+          description?: string
+          excludes?: string[]
+          featured_until?: string | null
+          freelancer_id?: string
+          id?: string
+          includes?: string[]
+          price_kurus?: number
+          published_at?: string | null
+          revisions?: number
+          status?: Database["public"]["Enums"]["listing_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_listings_freelancer_id_fkey"
+            columns: ["freelancer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      freelancer_memberships: {
+        Row: {
+          canceled_at: string | null
+          created_at: string
+          current_period_end: string | null
+          freelancer_id: string
+          id: string
+          provider_reference: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          canceled_at?: string | null
+          created_at?: string
+          current_period_end?: string | null
+          freelancer_id: string
+          id?: string
+          provider_reference?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          canceled_at?: string | null
+          created_at?: string
+          current_period_end?: string | null
+          freelancer_id?: string
+          id?: string
+          provider_reference?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "freelancer_memberships_freelancer_id_fkey"
+            columns: ["freelancer_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      listing_boosts: {
+        Row: {
+          created_at: string
+          days: number
+          freelancer_id: string
+          id: string
+          listing_id: string
+          paid_at: string | null
+          payment_status: string
+          provider_reference: string | null
+        }
+        Insert: {
+          created_at?: string
+          days?: number
+          freelancer_id: string
+          id?: string
+          listing_id: string
+          paid_at?: string | null
+          payment_status?: string
+          provider_reference?: string | null
+        }
+        Update: {
+          created_at?: string
+          days?: number
+          freelancer_id?: string
+          id?: string
+          listing_id?: string
+          paid_at?: string | null
+          payment_status?: string
+          provider_reference?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_boosts_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "service_listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "listing_boosts_freelancer_id_fkey"
             columns: ["freelancer_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -2177,6 +2338,7 @@ export type Database = {
           freelancer_email: string
           freelancer_id: string | null
           id: string
+          listing_id: string | null
           status: Database["public"]["Enums"]["project_request_status"]
           title: string
         }
@@ -2282,6 +2444,7 @@ export type Database = {
           freelancer_email: string
           freelancer_id: string | null
           id: string
+          listing_id: string | null
           status: Database["public"]["Enums"]["project_request_status"]
           title: string
         }
@@ -2299,6 +2462,7 @@ export type Database = {
           p_budget_min_kurus?: number
           p_freelancer_email?: string
           p_freelancer_public_id?: string
+          p_listing_id?: string
           p_title?: string
         }
         Returns: {
@@ -2313,6 +2477,7 @@ export type Database = {
           freelancer_email: string
           freelancer_id: string | null
           id: string
+          listing_id: string | null
           status: Database["public"]["Enums"]["project_request_status"]
           title: string
         }
@@ -2345,6 +2510,7 @@ export type Database = {
           freelancer_email: string
           freelancer_id: string | null
           id: string
+          listing_id: string | null
           status: Database["public"]["Enums"]["project_request_status"]
           title: string
         }
@@ -2389,6 +2555,79 @@ export type Database = {
         }[]
       }
       process_expired_deliveries: { Args: never; Returns: number }
+      apply_listing_boost: {
+        Args: { p_boost_id: string; p_provider_reference: string }
+        Returns: boolean
+      }
+      start_freelancer_membership: { Args: never; Returns: string }
+      create_listing_boost: { Args: { p_listing_id: string }; Returns: string }
+      public_completed_counts: {
+        Args: { p_public_ids: string[] }
+        Returns: {
+          completed: number
+          public_id: string
+        }[]
+      }
+      public_featured_listings: {
+        Args: { p_category?: string; p_limit?: number }
+        Returns: {
+          category: string
+          completed_contracts: number
+          delivery_days: number
+          description: string
+          excludes: string[]
+          freelancer_headline: string
+          freelancer_is_pro: boolean
+          freelancer_name: string
+          freelancer_public_id: string
+          id: string
+          includes: string[]
+          price_kurus: number
+          published_at: string
+          revisions: number
+          title: string
+        }[]
+      }
+      public_listing: {
+        Args: { p_id: string }
+        Returns: {
+          category: string
+          completed_contracts: number
+          delivery_days: number
+          description: string
+          excludes: string[]
+          freelancer_headline: string
+          freelancer_is_pro: boolean
+          freelancer_name: string
+          freelancer_public_id: string
+          id: string
+          includes: string[]
+          price_kurus: number
+          published_at: string
+          revisions: number
+          title: string
+        }[]
+      }
+      public_listings: {
+        Args: { p_category?: string; p_limit?: number; p_offset?: number }
+        Returns: {
+          category: string
+          completed_contracts: number
+          delivery_days: number
+          description: string
+          excludes: string[]
+          freelancer_headline: string
+          freelancer_is_pro: boolean
+          freelancer_name: string
+          freelancer_public_id: string
+          id: string
+          includes: string[]
+          price_kurus: number
+          published_at: string
+          revisions: number
+          title: string
+        }[]
+      }
       public_profile: {
         Args: { p_public_id: string }
         Returns: {
@@ -2902,6 +3141,7 @@ export type Database = {
         | "RELEASED"
         | "DISPUTED"
         | "CANCELLED"
+      listing_status: "DRAFT" | "PUBLISHED" | "PAUSED"
       payout_status: "PENDING" | "PROCESSING" | "PAID" | "FAILED"
       project_category:
         | "SOFTWARE"
@@ -3069,6 +3309,7 @@ export const Constants = {
         "DISPUTED",
         "CANCELLED",
       ],
+      listing_status: ["DRAFT", "PUBLISHED", "PAUSED"],
       payout_status: ["PENDING", "PROCESSING", "PAID", "FAILED"],
       project_category: [
         "SOFTWARE",

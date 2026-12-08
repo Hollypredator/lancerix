@@ -12,6 +12,7 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
+  robots: { index: false, follow: true },
   ...socialMetadata({ title: TITLE, description: DESCRIPTION, path: "/report/ornek" }),
 };
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { Route } from "next";
-import { ShieldCheck } from "lucide-react";
+import { Store } from "lucide-react";
 import Link from "next/link";
 
 import { signOut } from "@/app/(auth)/actions";
@@ -14,34 +14,25 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+// Marketplace-only navigation (docs/designs/lancerix-freelancer-pazar-yeri-v2.md).
+// The seal, tahkim, security and escrow screens still exist at their URLs but
+// are not surfaced here: they are out of scope and not marketed.
 const FREELANCER_NAV: readonly NavItem[] = [
-  { href: "/freelancer" as Route, label: "Projeler & Sözleşmeler", icon: "briefcase", section: "HAKEMLİK & PROTOKOL" },
-  { href: "/teslimat" as Route, label: "Teslimat Mührü (TBK 477)", icon: "shield-check" },
-  { href: "/vaka/85k-kuyumculuk-tahkim" as Route, label: "Örnek Tahkim (85K)", icon: "scroll" },
-  { href: "/freelancer/new" as Route, label: "Yeni Proje / Şartname", icon: "file-text" },
+  { href: "/freelancer" as Route, label: "Genel Bakış", icon: "layout-dashboard", section: "ÇALIŞMA ALANI" },
+  { href: "/freelancer/listings" as Route, label: "İlanlarım", icon: "briefcase" },
   { href: "/freelancer/requests" as Route, label: "Gelen Talepler", icon: "inbox" },
-  { href: "/freelancer/earnings" as Route, label: "Kazanç & Hak Ediş", icon: "wallet" },
-  { href: "/freelancer/invoices" as Route, label: "Makbuzlar", icon: "receipt" },
-  { href: "/dashboard" as Route, label: "Güvenlik Merkezi", icon: "shield-check", section: "GÜVENLİK & PENTEST" },
-  { href: "/targets" as Route, label: "Hedefler & Varlıklar", icon: "globe" },
-  { href: "/scans" as Route, label: "Denetim Taramaları", icon: "terminal" },
-  { href: "/vulnerabilities" as Route, label: "Zafiyetler", icon: "shield-alert" },
-  { href: "/izleme" as Route, label: "Sürekli İzleme", icon: "radar" },
-  { href: "/profil" as Route, label: "Hesap & Ayarlar", icon: "user", section: "HESAP" },
+  { href: "/freelancer/contracts" as Route, label: "Sözleşmeler", icon: "file-text" },
+  { href: "/freelancer/pro" as Route, label: "Pro Üyelik", icon: "trending-up", section: "ÜYELİK" },
+  { href: "/profil" as Route, label: "Hesap & Ayarlar", icon: "user" },
 ];
 
 const CLIENT_NAV: readonly NavItem[] = [
-  { href: "/client" as Route, label: "Sözleşmeler & Ödemeler", icon: "credit-card", section: "HAKEMLİK & ONAY" },
-  { href: "/vaka/85k-kuyumculuk-tahkim" as Route, label: "Örnek Tahkim (85K)", icon: "scroll" },
-  { href: "/client/approvals" as Route, label: "Teslimatlar & Onaylar", icon: "check-circle" },
-  { href: "/client/requests" as Route, label: "Geliştirici Çağır", icon: "user-plus" },
-  { href: "/client/company" as Route, label: "Şirket Bilgileri", icon: "building" },
+  { href: "/client" as Route, label: "Genel Bakış", icon: "layout-dashboard", section: "ÇALIŞMA ALANI" },
+  { href: "/ilanlar" as Route, label: "İlanlara Göz At", icon: "search" },
+  { href: "/client/requests" as Route, label: "Tekliflerim", icon: "user-plus" },
+  { href: "/client/company" as Route, label: "Şirket Bilgileri", icon: "building", section: "HESAP" },
   { href: "/client/invoices" as Route, label: "Faturalar", icon: "file-text" },
-  { href: "/dashboard" as Route, label: "Güvenlik Merkezi", icon: "shield-check", section: "GÜVENLİK & PENTEST" },
-  { href: "/targets" as Route, label: "Hedefler & Varlıklar", icon: "globe" },
-  { href: "/scans" as Route, label: "Denetim Taramaları", icon: "terminal" },
-  { href: "/izleme" as Route, label: "Sürekli İzleme", icon: "radar" },
-  { href: "/profil" as Route, label: "Hesap & Ayarlar", icon: "user", section: "HESAP" },
+  { href: "/profil" as Route, label: "Hesap & Ayarlar", icon: "user" },
 ];
 
 const ADMIN_NAV: readonly NavItem[] = [
@@ -78,7 +69,7 @@ export default async function DashboardLayout({
   const header = (
     <Link href={nav[0]!.href} className="flex items-center gap-2.5">
       <span className="bg-primary text-primary-foreground flex size-8 items-center justify-center rounded-lg shadow-sm">
-        <ShieldCheck className="size-4" aria-hidden />
+        <Store className="size-4" aria-hidden />
       </span>
       <span className="font-display text-base font-extrabold tracking-tight text-foreground">
         Lancerix

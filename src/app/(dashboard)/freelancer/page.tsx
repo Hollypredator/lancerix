@@ -1,195 +1,181 @@
-import { Briefcase, ShieldCheck, Receipt, Wallet } from "lucide-react";
+import type { Route } from "next";
 import Link from "next/link";
 
-import { Money } from "@/components/money";
-import { EmptyState, PageHeading, Stat } from "@/components/page-shell";
-import { QuickActions, type QuickAction } from "@/components/quick-actions";
-import { StatusBadge } from "@/components/status-badge";
 import { NeedsActionList } from "@/components/needs-action-list";
+import { PageHeading } from "@/components/page-shell";
+import { ContractList } from "@/components/panel/contract-list";
 import { requireRole } from "@/lib/auth/session";
 import { listContracts } from "@/lib/data/contracts";
 import { listIncomingRequests } from "@/lib/data/project-requests";
+import { formatKurus } from "@/lib/escrow/money";
+import { createClient } from "@/lib/supabase/server";
 
-const QUICK_ACTIONS: readonly QuickAction[] = [
-  { label: "Projeler", icon: Briefcase, href: "/freelancer", tint: "emerald" },
-  { label: "Teslimat Mührü", icon: ShieldCheck, href: "/teslimat", tint: "sky" },
-  { label: "Kazanç", icon: Wallet, href: "/freelancer/earnings", tint: "amber" },
-  { label: "Makbuzlar", icon: Receipt, href: "/freelancer/invoices", tint: "violet" },
-];
+const FREE_LIVE_LIMIT = 3;
+const PRO_LIVE_LIMIT = 20;
 
-export default async function FreelancerProjectsPage() {
+const LISTING_STATUS = { DRAFT: "Taslak", PUBLISHED: "Yayında", PAUSED: "Durduruldu" } as const;
+
+const linkClass =
+  "text-sm font-semibold text-brand underline-offset-4 hover:underline focus-visible:underline";
+
+export default async function FreelancerOverviewPage() {
   const session = await requireRole("FREELANCER");
-  const [contracts, requests] = await Promise.all([
+  const supabase = await createClient();
+
+  const [contracts, requests, listingsRes, membershipRes] = await Promise.all([
     listContracts("freelancer", session.userId),
     listIncomingRequests(session.userId),
+    supabase
+      .from("service_listings")
+      .select("id, title, price_kurus, delivery_days, status, featured_until")
+      .eq("freelancer_id", session.userId)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("freelancer_memberships")
+      .select("status, current_period_end")
+      .eq("freelancer_id", session.userId)
+      .maybeSingle(),
   ]);
 
-  const openRequests = requests.filter((r) => r.status === "OPEN");
+  const listings = listingsRes.data ?? [];
+  const m = membershipRes.data;
+  const isPro =
+    m?.status === "ACTIVE" ||
+    (m?.status === "CANCELED" && !!m.current_period_end && new Date(m.current_period_end) > new Date());
 
-  const qaContractsCount = contracts.filter((c) => c.product_type === "QA_ONLY").length;
+  const live = listings.filter((l) => l.status === "PUBLISHED").length;
+  const limit = isPro ? PRO_LIVE_LIMIT : FREE_LIVE_LIMIT;
+  const openRequests = requests.filter((r) => r.status === "OPEN").length;
+  const waitingOnMe = contracts.filter((c) => c.needsAction !== null).length;
+  const now = new Date();
+
+  const nothingPending = openRequests === 0 && waitingOnMe === 0 && live > 0;
 
   return (
-    <div className="flex flex-col gap-8">
-      <QuickActions items={QUICK_ACTIONS} />
-
+    <div className="flex flex-col gap-10">
       <PageHeading
-        title="Projeler"
-        subtitle="Teslim ettiğin işler, kabul kriterleri ve sözleşmelerinin durumu"
+        title="Genel Bakış"
+        subtitle="İlanların, gelen talepler ve sözleşmelerin tek yerde."
         action={
           <Link
-            href="/freelancer/new"
-            className="group relative inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-brand-foreground shadow-md shadow-brand/20 transition-all hover:bg-brand/90 hover:shadow-lg hover:shadow-brand/30 active:scale-[0.98]"
+            href={"/freelancer/listings" as Route}
+            className="inline-flex items-center rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-brand-foreground transition-colors hover:bg-brand/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
-            <svg
-              className="size-4 transition-transform group-hover:rotate-90"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-            </svg>
-            Yeni proje
+            Yeni ilan
           </Link>
         }
       />
 
-      {openRequests.length > 0 && (
-        <Link
-          href="/freelancer/requests"
-          className="flex items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-sky-800/60 dark:bg-sky-950/30"
-        >
-          <span className="font-medium text-sky-900 dark:text-sky-100">
-            {openRequests.length} yeni proje talebi
-          </span>
-          <span className="shrink-0 text-xs font-semibold text-sky-700 dark:text-sky-300">
-            İncele →
-          </span>
-        </Link>
-      )}
+      <section aria-labelledby="next-steps" className="flex flex-col gap-3">
+        <h2 id="next-steps" className="text-base font-semibold text-foreground">
+          Sıradaki adımlar
+        </h2>
 
-      <NeedsActionList contracts={contracts} />
+        {openRequests > 0 ? (
+          <Link
+            href={"/freelancer/requests" as Route}
+            className="flex items-center justify-between gap-3 rounded-xl border border-brand/40 bg-brand-muted px-4 py-3 text-sm transition-colors hover:border-brand focus-visible:border-brand"
+          >
+            <span className="font-medium text-foreground">
+              {openRequests} yeni teklif talebi cevap bekliyor
+            </span>
+            <span className="shrink-0 font-semibold text-brand">İncele</span>
+          </Link>
+        ) : null}
 
-      {contracts.length > 0 ? (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Stat
-            label="Toplam Proje"
-            value={contracts.length}
-            hint="Tümü QA Doğrulama — escrow Faz 2'de aktif olacak"
-          />
-          <Stat
-            label="QA Doğrulama"
-            value={qaContractsCount}
-            hint="Kriter bazlı hızlı doğrulama"
-          />
-        </div>
-      ) : null}
+        <NeedsActionList contracts={contracts} />
 
-      {contracts.length === 0 ? (
-        <EmptyState
-          title="Henüz proje yok"
-          description="Bir müşteriyle sözleşme kurduğunda burada görünür. QA kabul kriterlerini tanımlayabilir, aşamalı escrow ödemeleri başlatabilir veya mevcut işin için anında teslimat mührü alabilirsin."
-        >
-          <div className="flex flex-wrap items-center justify-center gap-3 mt-3">
-            <Link
-              href="/freelancer/new"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-brand-foreground shadow-sm hover:opacity-90 transition"
-            >
-              Yeni Proje Başlat &rarr;
-            </Link>
-            <Link
-              href="/teslimat"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 px-4 py-2 text-xs font-semibold text-zinc-800 dark:text-zinc-200 shadow-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 transition"
-            >
-              Hızlı Teslimat Mührü Al &rarr;
+        {live === 0 ? (
+          <div className="rounded-xl border border-border bg-card px-4 py-3 text-sm">
+            <p className="font-medium text-foreground">Yayında ilanın yok, müşteriler seni bulamaz.</p>
+            <p className="mt-1 text-muted-foreground">
+              Sabit kapsam, fiyat ve teslim süresiyle bir ilan aç; teklif istendiğinde sözleşme bu
+              paketten hazırlanır.
+            </p>
+            <Link href={"/freelancer/listings" as Route} className={`${linkClass} mt-2 inline-block`}>
+              İlan aç
             </Link>
           </div>
-        </EmptyState>
-      ) : (
-        <div className="grid gap-5 sm:grid-cols-1 md:grid-cols-2">
-          {contracts.map((contract) => {
-            const isQaOnly = contract.product_type === "QA_ONLY";
-            const total = contract.milestones.reduce(
-              (sum, m) => sum + m.gross_amount_kurus,
-              0,
-            );
+        ) : null}
 
-            return (
-              <div
-                key={contract.id}
-                className="group has-[a:active]:scale-[0.98] has-[a:active]:shadow-xs relative flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200/80 bg-white/90 p-6 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-1 hover:border-brand/40 hover:shadow-xl active:scale-[0.98] dark:border-zinc-800/80 dark:bg-zinc-900/80 dark:hover:border-brand/40 dark:hover:shadow-zinc-950/60"
-              >
-                <Link href={`/contracts/${contract.id}`} className="absolute inset-0 z-0" aria-label={`Sözleşme detayı: ${contract.title}`} />
-                
-                <div className="relative z-10 pointer-events-none">
-                  <div className="flex items-center justify-between gap-2 pb-3 border-b border-zinc-100 dark:border-zinc-800/60">
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                        isQaOnly
-                          ? "border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/40 dark:text-indigo-300"
-                          : "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300"
-                      }`}
-                    >
-                      <span className="size-1.5 rounded-full bg-current" />
-                      {isQaOnly ? "QA Doğrulama" : "Escrow Ödemeli"}
-                    </span>
-                    <span className="tnum text-xs font-mono font-medium text-zinc-500 dark:text-zinc-400">
-                      {contract.reference}
-                    </span>
-                  </div>
+        {nothingPending ? (
+          <p className="text-sm text-muted-foreground">Bekleyen bir iş yok.</p>
+        ) : null}
+      </section>
 
-                  <h3 className="mt-4 text-lg font-bold tracking-tight text-zinc-950 group-hover:text-brand dark:text-zinc-50 transition-colors">
-                    {contract.title}
-                  </h3>
-
-                  <div className="mt-1 flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400 pointer-events-auto">
-                    <svg className="size-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                    </svg>
-                    <div>
-                      {contract.counterpartyPublicId ? (
-                        <Link
-                          href={`/profile/${contract.counterpartyPublicId}`}
-                          className="hover:text-brand hover:underline transition-colors"
-                        >
-                          {contract.counterpartyName}
-                        </Link>
-                      ) : (
-                        contract.counterpartyName
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-6 pt-4 border-t border-zinc-100 dark:border-zinc-800/60 relative z-10 pointer-events-none">
-                  {isQaOnly ? (
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-zinc-600 dark:text-zinc-300">
-                        {contract.criteria.length} Kabul Kriteri
-                      </span>
-                      <span className="font-semibold text-brand flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                        İncele &rarr;
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-between">
-                      <div className="flex flex-wrap gap-1.5">
-                        {contract.milestones.map((m) => (
-                          <StatusBadge key={m.id} status={m.status} />
-                        ))}
-                      </div>
-                      <Money
-                        kurus={total}
-                        className="text-base font-bold text-zinc-950 dark:text-zinc-50"
-                      />
-                    </div>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+      <section aria-labelledby="my-listings" className="flex flex-col gap-3">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 id="my-listings" className="text-base font-semibold text-foreground">
+            İlanların
+            <span className="tnum ml-2 text-sm font-normal text-muted-foreground">
+              {live} / {limit} yayında
+            </span>
+          </h2>
+          <Link href={"/freelancer/listings" as Route} className={linkClass}>
+            Yönet
+          </Link>
         </div>
-      )}
+
+        {listings.length > 0 ? (
+          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+            {listings.slice(0, 5).map((l) => {
+              const featured = l.featured_until && new Date(l.featured_until) > now;
+              return (
+                <li key={l.id} className="flex items-center justify-between gap-4 px-4 py-3">
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium text-foreground">{l.title}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      <span className="tnum">{formatKurus(Number(l.price_kurus))}</span> · {l.delivery_days} gün ·{" "}
+                      {LISTING_STATUS[l.status]}
+                      {featured ? " · Öne çıkan" : ""}
+                    </span>
+                  </span>
+                  {l.status === "PUBLISHED" ? (
+                    <Link href={`/ilanlar/${l.id}` as Route} className={`${linkClass} shrink-0`}>
+                      Görüntüle
+                    </Link>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+
+        <p className="text-sm text-muted-foreground">
+          {isPro ? (
+            <>Pro üyesin: 20 yayında ilan, Pro rozeti ve liste önceliği.</>
+          ) : (
+            <>
+              Ücretsiz pakette {FREE_LIVE_LIMIT} yayında ilan açabilirsin. Pro ile {PRO_LIVE_LIMIT} ilan,
+              rozet ve liste önceliği.{" "}
+              <Link href={"/freelancer/pro" as Route} className={linkClass}>
+                Pro&apos;yu gör
+              </Link>
+            </>
+          )}
+        </p>
+      </section>
+
+      <section aria-labelledby="my-contracts" className="flex flex-col gap-3">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 id="my-contracts" className="text-base font-semibold text-foreground">
+            Sözleşmeler
+          </h2>
+          {contracts.length > 4 ? (
+            <Link href={"/freelancer/contracts" as Route} className={linkClass}>
+              Tümü ({contracts.length})
+            </Link>
+          ) : null}
+        </div>
+        {contracts.length > 0 ? (
+          <ContractList contracts={contracts.slice(0, 4)} />
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Bir müşteri teklif istediğinde talebi sözleşmeye çevirirsin; imzalanan sözleşmeler burada
+            görünür.
+          </p>
+        )}
+      </section>
     </div>
   );
 }

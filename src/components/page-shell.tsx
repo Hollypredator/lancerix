@@ -76,14 +76,9 @@ export function Stat({
   hint?: string;
 }>) {
   return (
-    <div className="fade-in relative overflow-hidden rounded-2xl border border-border glass p-6 shadow-sm">
-      <div className="flex items-center justify-between">
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          {label}
-        </p>
-        <span className="size-2 rounded-full bg-brand animate-pulse" />
-      </div>
-      <p className="font-display tnum mt-3 text-3xl font-extrabold tracking-tight text-foreground">
+    <div className="fade-in rounded-xl border border-border bg-card p-5">
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="tnum mt-2 text-2xl font-bold tracking-tight text-foreground">
         {value}
       </p>
       {hint ? (
@@ -107,7 +102,7 @@ export function Rows({ children }: Readonly<{ children: ReactNode }>) {
  */
 export function Row({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <div className="fade-in group relative overflow-hidden rounded-2xl border border-border glass p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md">
+    <div className="fade-in rounded-xl border border-border bg-card p-5 transition-colors hover:border-brand/40">
       {children}
     </div>
   );
@@ -122,11 +117,11 @@ export function Panel({
   children,
 }: Readonly<{ title?: string; action?: ReactNode; children: ReactNode }>) {
   return (
-    <section className="fade-in relative overflow-hidden rounded-2xl border border-border glass p-6 shadow-sm">
+    <section className="fade-in rounded-xl border border-border bg-card p-6">
       {title || action ? (
         <div className="mb-4 flex items-center justify-between gap-3">
           {title ? (
-            <h2 className="font-display text-base font-bold tracking-tight text-foreground">
+            <h2 className="text-base font-semibold tracking-tight text-foreground">
               {title}
             </h2>
           ) : null}

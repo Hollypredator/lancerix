@@ -1,3 +1,70 @@
+# Lancerix — Freelancer Marketplace (listing → quote request → generated contract)
+
+**Direction (founder decision, 2026-12-08): Lancerix is a freelancer marketing
+platform only** ("reverse Fiverr"): a freelancer publishes fixed-scope service
+listings, a client filters and picks one, asks for a quote, and the contract is
+generated from the listing package and signed by both parties. Design doc:
+`docs/designs/lancerix-freelancer-pazar-yeri-v2.md`. Goal: low-effort recurring
+revenue (freelancer membership), clean exit — not VC growth.
+
+**Scope rule:** every feature is judged by "does a freelancer get found and
+hired?". Delivery seals, objection barrier, tacit acceptance, the security
+scanner and escrow are OUT of scope: not marketed, not extended. Existing code
+for them keeps running; do not build on it and do not market it.
+
+## Marketplace surfaces (the product)
+
+- `service_listings` (migrations `20261208010000`, `20261208020000`): RLS —
+  anyone reads PUBLISHED only, owner (FREELANCER) writes own, admin all; DB
+  trigger caps 5 new/24h and 20 published per freelancer.
+- Public: `/ilanlar` (grid, category filter, 24/page, 60s revalidate) and
+  `/ilanlar/[id]`; reads go through `public_listings()` / `public_listing()` /
+  `public_completed_counts()` (security definer, return `public_id`, never
+  profile uuids, count FULFILLED contracts only). Registered in the middleware
+  public list and `sitemap.ts`.
+- "Teklif iste": `src/app/ilanlar/actions.ts` → `create_project_request(p_listing_id)`.
+  `project_requests` is reused with a `listing_id` column. Rules kept: addressed
+  to exactly one freelancer (the listing owner, resolved in SQL), no bidding,
+  5 requests/24h. Retired at the listing layer only: "no discovery".
+- Freelancer side: `/freelancer/listings` (create, publish/pause),
+  `/freelancer/requests` → `/freelancer/new?request=<id>` where the wizard is
+  pre-filled from the listing package via
+  `src/lib/contracts/templates/service-listing.ts` (versioned text, COPIED into
+  the contract row; eser vs vekalet by category).
+- Tests that guard this: `src/lib/listings/listings-migration.test.ts` (reads
+  the SQL), `src/lib/validations/listing.test.ts`, template test.
+
+- Boost "Öne çıkar" (migration `20261209000000`): one-time Polar product
+  (`POLAR_PRODUCT_LISTING_BOOST`, mirror in `.env.local` AND Vercel), 7 days per
+  listing, max 6 featured per category. `featured_until` is written ONLY by the
+  webhook via `apply_listing_boost` (service_role); a trigger blocks owners.
+  Flow: `boostListing` action → `create_listing_boost` RPC (PENDING row) →
+  `createListingBoostCheckout` (metadata `listing_boost_id`) → `order.paid`
+  webhook. Strip on `/ilanlar` page 1 via `public_featured_listings`, labeled
+  "Öne çıkan". Missing product id fails loudly in production.
+
+- Freelancer Pro (migration `20261209010000`, `/freelancer/pro`): Polar
+  subscription `POLAR_PRODUCT_FREELANCER_PRO` (mirror in Vercel). Own table
+  `freelancer_memberships` (NOT `monitoring_subscriptions`). `is_pro()` reads the
+  live row: ACTIVE, or CANCELED while `current_period_end` is in the future.
+  Sells 20 live listings (free: 3, enforced in `enforce_listing_limits`), a
+  "Pro" badge, Pro listed first in `public_listings`. No job promise in copy.
+  Webhook syncs via metadata `freelancer_membership_id`.
+
+- Panels (2026-12-09, `PRODUCT.md`): role nav in `src/app/(dashboard)/layout.tsx`
+  is marketplace-only (freelancer: Genel Bakış, İlanlarım, Gelen Talepler,
+  Sözleşmeler, Pro; client: Genel Bakış, İlanlara Göz At, Tekliflerim, Şirket,
+  Faturalar). Legacy screens (seal, tahkim, security, escrow earnings) keep
+  their URLs but are not in the nav. Shared list: `components/panel/contract-list.tsx`.
+
+Not built yet: listing moderation (see TODOS.md), search/filters beyond category,
+seeding the first 20 listings.
+TODOS.md), search/filters beyond category, seeding the first 20 listings.
+
+---
+
+# Legacy product notes (pre-2026-12-08 pivot, kept for the dormant code)
+
 # Lancerix — Technical Arbitration & Verification Protocol (Proof of Delivery + Security QA)
 
 Lancerix's core mission (as reunified on 2026-10-06) is to solve the critical
