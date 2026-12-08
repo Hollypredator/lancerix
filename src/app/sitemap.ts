@@ -83,6 +83,10 @@ const GUIDE_UPDATED: Partial<Record<PublicRouteId, Record<Locale, string>>> = {
  * /report route, so it is listed by hand rather than earning its own
  * PUBLIC_ROUTES/language-switcher entry for one URL.
  */
+// The directory read uses the cookie-aware Supabase client, which cannot run at
+// build time; render on request and let the CDN cache it for an hour.
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = appUrl();
   const buildTime = new Date();
