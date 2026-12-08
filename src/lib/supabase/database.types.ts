@@ -1262,6 +1262,7 @@ export type Database = {
           role: Database["public"]["Enums"]["user_role"]
           services: string[]
           skills: string[]
+          starting_price_kurus: number | null
           suspended_at: string | null
           suspended_by: string | null
           suspension_reason: string | null
@@ -1286,6 +1287,7 @@ export type Database = {
           role?: Database["public"]["Enums"]["user_role"]
           services?: string[]
           skills?: string[]
+          starting_price_kurus?: number | null
           suspended_at?: string | null
           suspended_by?: string | null
           suspension_reason?: string | null
@@ -1310,6 +1312,7 @@ export type Database = {
           role?: Database["public"]["Enums"]["user_role"]
           services?: string[]
           skills?: string[]
+          starting_price_kurus?: number | null
           suspended_at?: string | null
           suspended_by?: string | null
           suspension_reason?: string | null
@@ -2677,6 +2680,7 @@ export type Database = {
           services: string[]
           skills: string[]
           website_url: string
+          starting_price_kurus: number
         }[]
       }
       public_freelancers: {
@@ -2693,6 +2697,7 @@ export type Database = {
           public_id: string
           reference_count: number
           services: string[]
+          starting_price_kurus: number
         }[]
       }
       public_featured_freelancers: {
@@ -2709,6 +2714,7 @@ export type Database = {
           public_id: string
           reference_count: number
           services: string[]
+          starting_price_kurus: number
         }[]
       }
       public_featured_listings: {

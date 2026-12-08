@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ProfileRequestForm } from "@/app/freelancerlar/request-form";
 import { optionalSession } from "@/lib/auth/session";
 import { getFreelancerProfile } from "@/lib/data/freelancers";
+import { formatKurus } from "@/lib/escrow/money";
 import { socialMetadata } from "@/lib/seo";
 import { SERVICE_CATALOG } from "@/lib/validations/services";
 
@@ -101,6 +102,13 @@ export default async function FreelancerPage({
 
       <aside className="flex h-fit flex-col gap-4 rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
         <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">Teklif iste</h2>
+        {f.startingPriceKurus ? (
+          <p className="text-sm text-zinc-700 dark:text-zinc-300">
+            Başlangıç fiyatı:{" "}
+            <span className="font-semibold">{formatKurus(f.startingPriceKurus)}</span>
+            <span className="block text-xs text-zinc-500">Teklif değildir, kapsama göre değişir.</span>
+          </p>
+        ) : null}
         <p className="text-xs text-zinc-500">
           Talebin yalnızca {f.fullName} kişisine gider. Fiyat ve süreyi o yanıtlar, sonra sözleşme hazırlanır.
         </p>

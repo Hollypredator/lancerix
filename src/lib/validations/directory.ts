@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { parseTryToKurus } from "@/lib/escrow/money";
+
 import { SERVICE_CATALOG } from "@/lib/validations/services";
 import type { ProjectCategory } from "@/lib/validations/project-category";
 
@@ -52,3 +54,19 @@ export const profileRequestSchema = z.object({
     .min(20, "İhtiyacını en az bir iki cümleyle anlat.")
     .max(4000, "Açıklama çok uzun."),
 });
+
+/** Optional "starting from" price in TRY; empty clears it. Stored as kurus. */
+export const startingPriceSchema = z
+  .string()
+  .transform((v) => v.trim())
+  .transform((v, ctx) => {
+    if (v === "") return null;
+    try {
+      const kurus = parseTryToKurus(v);
+      if (kurus < 100) throw new Error("small");
+      return kurus;
+    } catch {
+      ctx.addIssue({ code: "custom", message: "Fiyatı 2.500,00 gibi yaz." });
+      return z.NEVER;
+    }
+  });

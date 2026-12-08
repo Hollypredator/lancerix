@@ -84,3 +84,13 @@ describe("reference and request validation", () => {
     ).toBe(true);
   });
 });
+
+describe("starting price", () => {
+  it("parses TRY to kurus and treats empty as null", async () => {
+    const { startingPriceSchema } = await import("@/lib/validations/directory");
+    expect(startingPriceSchema.parse("5.000,00")).toBe(500000);
+    expect(startingPriceSchema.parse("")).toBeNull();
+    expect(startingPriceSchema.safeParse("abc").success).toBe(false);
+    expect(startingPriceSchema.safeParse("0,10").success).toBe(false);
+  });
+});

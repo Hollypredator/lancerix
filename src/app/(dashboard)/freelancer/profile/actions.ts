@@ -8,7 +8,7 @@ import { requireRole } from "@/lib/auth/session";
 import { FAIL, firstIssue, OK, toUserMessage, type FormState } from "@/lib/forms";
 import { createProfileBoostCheckout } from "@/lib/polar";
 import { createClient } from "@/lib/supabase/server";
-import { referenceSchema } from "@/lib/validations/directory";
+import { referenceSchema, startingPriceSchema } from "@/lib/validations/directory";
 
 function refresh(publicId?: string) {
   revalidatePath("/freelancer/profile");
@@ -102,4 +102,21 @@ export async function boostProfile(): Promise<void> {
     redirect("/freelancer/profile?boost=error");
   }
   redirect(url as Route);
+}
+
+/** Optional "başlangıç fiyatı" hint on the profile; empty clears it. */
+export async function saveStartingPrice(_prev: FormState, formData: FormData): Promise<FormState> {
+  const session = await requireRole("FREELANCER");
+  const parsed = startingPriceSchema.safeParse(formData.get("price") ?? "");
+  if (!parsed.success) return FAIL(firstIssue(parsed.error));
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("profiles")
+    .update({ starting_price_kurus: parsed.data })
+    .eq("id", session.userId);
+  if (error) return FAIL(toUserMessage(error, "Fiyat kaydedilemedi."));
+
+  refresh(session.publicId);
+  return OK(parsed.data === null ? "Başlangıç fiyatı kaldırıldı." : "Başlangıç fiyatı kaydedildi.");
 }

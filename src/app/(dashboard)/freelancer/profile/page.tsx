@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { FREE_REFERENCE_LIMIT, PRO_REFERENCE_LIMIT } from "@/lib/validations/directory";
 
 import { boostProfile, deleteReference, setListed } from "./actions";
+import { PriceForm } from "./price-form";
 import { ReferenceForm } from "./reference-form";
 
 const BOOST_NOTICE: Record<string, string> = {
@@ -37,7 +38,7 @@ export default async function FreelancerProfilePage({
   const [{ data: me }, { data: refs }, { data: membership }] = await Promise.all([
     supabase
       .from("profiles")
-      .select("headline, bio, services, is_listed, featured_until")
+      .select("headline, bio, services, is_listed, featured_until, starting_price_kurus")
       .eq("id", session.userId)
       .single(),
     supabase
@@ -133,6 +134,22 @@ export default async function FreelancerProfilePage({
           </Link>{" "}
           sayfasından düzenlersin.
         </p>
+      </Panel>
+
+      <Panel title="Başlangıç fiyatı">
+        <p className="mb-4 text-sm text-muted-foreground">
+          İsteğe bağlı. Müşteri profilinde &quot;başlangıç fiyatı&quot; olarak görür; teklif değildir,
+          gerçek fiyat teklif yazışmasında belirlenir.
+        </p>
+        <PriceForm
+          defaultValue={
+            me?.starting_price_kurus
+              ? new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2 }).format(
+                  me.starting_price_kurus / 100,
+                )
+              : ""
+          }
+        />
       </Panel>
 
       <Panel title={`Referans projeleri (${references.length}/${limit})`}>

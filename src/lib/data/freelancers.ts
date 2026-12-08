@@ -26,6 +26,7 @@ export type DirectoryFreelancer = {
   referenceCount: number;
   previewReferences: PreviewReference[];
   completedContracts: number;
+  startingPriceKurus: number | null;
 };
 
 export type FreelancerProfile = {
@@ -42,6 +43,7 @@ export type FreelancerProfile = {
   memberSince: string;
   completedContracts: number;
   references: ProfileReference[];
+  startingPriceKurus: number | null;
 };
 
 type DirectoryRow = {
@@ -56,6 +58,7 @@ type DirectoryRow = {
   reference_count: number;
   preview_references: unknown;
   completed_contracts: number;
+  starting_price_kurus: number | null;
 };
 
 function asArray<T>(value: unknown): T[] {
@@ -75,6 +78,7 @@ function toFreelancer(r: DirectoryRow): DirectoryFreelancer {
     referenceCount: Number(r.reference_count ?? 0),
     previewReferences: asArray<PreviewReference>(r.preview_references),
     completedContracts: Number(r.completed_contracts ?? 0),
+    startingPriceKurus: r.starting_price_kurus == null ? null : Number(r.starting_price_kurus),
   };
 }
 
@@ -134,5 +138,6 @@ export async function getFreelancerProfile(publicId: string): Promise<Freelancer
     memberSince: r.member_since,
     completedContracts: Number(r.completed_contracts ?? 0),
     references: asArray<ProfileReference>(r.project_references),
+    startingPriceKurus: r.starting_price_kurus == null ? null : Number(r.starting_price_kurus),
   };
 }

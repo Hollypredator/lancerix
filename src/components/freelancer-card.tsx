@@ -1,6 +1,7 @@
 import type { Route } from "next";
 import Link from "next/link";
 
+import { formatKurus } from "@/lib/escrow/money";
 import type { DirectoryFreelancer } from "@/lib/data/freelancers";
 import { SERVICE_CATALOG } from "@/lib/validations/services";
 
@@ -25,6 +26,7 @@ export function FreelancerCard({
   referencesLabel = "referans projesi",
   doneLabel = "tamamlanan iş",
   hrefPrefix = "",
+  fromLabel = "başlangıç",
 }: Readonly<{
   f: DirectoryFreelancer;
   proLabel?: string;
@@ -32,6 +34,7 @@ export function FreelancerCard({
   referencesLabel?: string;
   doneLabel?: string;
   hrefPrefix?: string;
+  fromLabel?: string;
 }>) {
   const services = f.services
     .map((s) => SERVICE_LABEL.get(s))
@@ -95,6 +98,11 @@ export function FreelancerCard({
             {f.referenceCount} {referencesLabel}
             {f.completedContracts > 0 ? `, ${f.completedContracts} ${doneLabel}` : ""}
           </span>
+          {f.startingPriceKurus ? (
+            <span className="tnum font-semibold text-foreground">
+              {formatKurus(f.startingPriceKurus)} {fromLabel}
+            </span>
+          ) : null}
           {f.featured ? (
             <span className="bg-brand/10 text-brand rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
               {featuredLabel}
