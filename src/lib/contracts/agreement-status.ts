@@ -25,3 +25,16 @@ export function agreementSide(
   if (contract.client_id === userId) return "client";
   return "observer";
 }
+
+/**
+ * What the contract PDF may carry. An AGREEMENT is a plain signed contract:
+ * it never comes as the expert/arbitration report and never carries the
+ * legal-sounding verification stamp of the older delivery-seal product.
+ */
+export function contractPdfMode(
+  productType: string,
+  requestedType: string | null,
+): { dossier: boolean; verifyStamp: boolean } {
+  if (productType === "AGREEMENT") return { dossier: false, verifyStamp: false };
+  return { dossier: requestedType === "dossier", verifyStamp: true };
+}

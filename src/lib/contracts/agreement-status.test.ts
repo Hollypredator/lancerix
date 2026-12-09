@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { agreementSide, isOfferAwaitingAnswer } from "@/lib/contracts/agreement-status";
+import { agreementSide, contractPdfMode, isOfferAwaitingAnswer } from "@/lib/contracts/agreement-status";
 
 describe("isOfferAwaitingAnswer", () => {
   it("counts offers still waiting on a signature or the freelancer's edit", () => {
@@ -25,5 +25,17 @@ describe("agreementSide", () => {
 
   it("treats anyone else who can open it (an admin) as a read-only observer", () => {
     expect(agreementSide(contract, "admin")).toBe("observer");
+  });
+});
+
+describe("contractPdfMode", () => {
+  it("gives an AGREEMENT only the plain signed text: no expert report, no legal verify stamp", () => {
+    expect(contractPdfMode("AGREEMENT", "dossier")).toEqual({ dossier: false, verifyStamp: false });
+    expect(contractPdfMode("AGREEMENT", null)).toEqual({ dossier: false, verifyStamp: false });
+  });
+
+  it("leaves the older contract types as they were", () => {
+    expect(contractPdfMode("QA_ONLY", "dossier")).toEqual({ dossier: true, verifyStamp: true });
+    expect(contractPdfMode("QA_ONLY", null)).toEqual({ dossier: false, verifyStamp: true });
   });
 });

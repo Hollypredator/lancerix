@@ -33,6 +33,12 @@ const PARTIES = { freelancerName: "Ayşe Yılmaz", clientName: "Mehmet Kaya", co
 const flat = (text: string) => text.replace(/\s+/g, " ");
 
 describe("renderContractDocument for AGREEMENT", () => {
+  it("makes no legal-signature or arbitration claim", () => {
+    const doc = flat(renderContractDocument(agreement(), [], PARTIES, []));
+    expect(doc).toContain("kabul ettiklerini Lancerix üzerinden verdikleri onayla beyan ederler.");
+    expect(doc).not.toMatch(/elektronik imza|hakem|bilirkişi|delil|TBK|HMK/i);
+  });
+
   it("names the category and both parties' Lancerix ids", () => {
     const doc = renderContractDocument(
       agreement(),

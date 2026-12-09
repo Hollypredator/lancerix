@@ -169,6 +169,12 @@ export function AgreementView({
             <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
               Ödeme aranızda, platform dışında yapılır. Lancerix ödemeye taraf değildir ve işlemden ücret almaz.
             </p>
+            <Link
+              href={`/contracts/${contract.id}/record` as Route}
+              className="mt-3 inline-flex text-sm font-medium text-brand hover:underline"
+            >
+              Sözleşme metni ve PDF &rarr;
+            </Link>
           </Panel>
 
           <div id="mesajlar">

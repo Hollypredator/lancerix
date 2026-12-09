@@ -71,7 +71,11 @@ export function renderContractDocument(
     "",
     "İMZALAR",
     "  Hizmeti veren ve hizmeti alan, bu belgenin tamamını okuduklarını ve",
-    "  kabul ettiklerini elektronik imzalarıyla beyan ederler.",
+    // AGREEMENT makes no claim about a legal e-signature; older types keep
+    // their exact text so already-signed hashes still match.
+    contract.product_type === "AGREEMENT"
+      ? "  kabul ettiklerini Lancerix üzerinden verdikleri onayla beyan ederler."
+      : "  kabul ettiklerini elektronik imzalarıyla beyan ederler.",
     "",
   ];
 
