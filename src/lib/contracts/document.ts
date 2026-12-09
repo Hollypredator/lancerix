@@ -44,7 +44,9 @@ export function renderContractDocument(
     "TARAFLAR",
     `  Hizmeti veren : ${parties.freelancerName}`,
     `  Hizmeti alan  : ${parties.clientName}`,
-    parties.company ? billingLine(parties.company) : "  Fatura edilen : —",
+    ...(contract.product_type === "AGREEMENT"
+      ? []
+      : [parties.company ? billingLine(parties.company) : "  Fatura edilen : —"]),
     "",
     "KONU",
     `  ${contract.title}`,
@@ -55,9 +57,11 @@ export function renderContractDocument(
   ];
 
   const body =
-    contract.product_type === "QA_ONLY"
-      ? qaOnlyBody(contract, criteria)
-      : escrowBody(contract, milestones);
+    contract.product_type === "AGREEMENT"
+      ? agreementBody(contract)
+      : contract.product_type === "QA_ONLY"
+        ? qaOnlyBody(contract, criteria)
+        : escrowBody(contract, milestones);
 
   const footer = [
     "",
@@ -112,6 +116,37 @@ function qaOnlyBody(
     "KAYIT",
     wrap(
       `Bu sözleşmeye ilişkin imzalar, teslimler, doğrulama sonuçları, onaylar ve süre aşımıyla oluşan kabuller; zaman damgası ve belge özeti ile birlikte değiştirilemez bir kayıt defterinde tutulur.`,
+    ),
+  ];
+}
+
+/**
+ * AGREEMENT: the marketplace contract. Payment is settled between the parties
+ * outside the platform and Lancerix takes no fee, so the body is the terms
+ * both sides agreed in the offer and nothing else: no fee, withholding,
+ * objection window or milestones.
+ */
+function agreementBody(contract: Contract): string[] {
+  return [
+    "BEDEL VE TESLİM",
+    `  Toplam bedel  : ${formatKurus(contract.project_amount_kurus)}`,
+    `  Teslim tarihi : ${contract.due_date ?? "Belirtilmedi"}`,
+    `  Dahil revizyon: ${contract.revisions_included ?? 0}`,
+    "",
+    "REVİZYON",
+    wrap(
+      `Hizmeti alan, sözleşme imzalandıktan sonra işe en fazla ${contract.revisions_included ?? 0} revizyon isteyebilir. Bu sayının üzerindeki revizyonlar taraflar arasında ayrıca kararlaştırılır.`,
+    ),
+    "",
+    "ÖDEME",
+    ...(contract.payment_note ? [indent(contract.payment_note), ""] : []),
+    wrap(
+      "Ödeme taraflar arasında platform dışında yapılır; Lancerix ödemeye taraf değildir, para tutmaz ve işlemden ücret almaz.",
+    ),
+    "",
+    "KAYIT",
+    wrap(
+      "Bu sözleşmenin imzaları ve kullanılan revizyon hakları zaman damgası ve belge özeti ile birlikte kayıt altında tutulur. Platform bu sözleşmenin tarafı değildir; yalnızca kaydı tutar.",
     ),
   ];
 }
