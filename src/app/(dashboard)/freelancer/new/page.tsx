@@ -1,95 +1,81 @@
-import { ContractForm } from "@/app/(dashboard)/freelancer/new/contract-form";
-import { buildScopeFromListing, kurusToTryInput } from "@/lib/contracts/templates/service-listing";
-import { PageHeading } from "@/components/page-shell";
-import { requireRole } from "@/lib/auth/session";
-import { createClient } from "@/lib/supabase/server";
-import type { ProjectCategory } from "@/lib/validations/project-category";
-import { listPreviousClients } from "@/lib/data/contracts";
-import { getProjectRequest, resolveClientPublicId } from "@/lib/data/project-requests";
+import type { Route } from "next";
+import Link from "next/link";
 
-export default async function NewContractPage({
+import { AgreementForm } from "@/app/(dashboard)/freelancer/new/agreement-form";
+import { EmptyState, PageHeading } from "@/components/page-shell";
+import { requireRole } from "@/lib/auth/session";
+import { resolveOfferableRequest } from "@/lib/data/offerable-request";
+import { getProjectRequest } from "@/lib/data/project-requests";
+import { createClient } from "@/lib/supabase/server";
+import { DEFAULT_REVISIONS } from "@/lib/validations/agreement";
+import { serviceCategory } from "@/lib/validations/services";
+
+/**
+ * The offer form. An offer always answers a quote request addressed to this
+ * freelancer: freelancers no longer invite clients, so without a request there
+ * is nothing to offer on.
+ */
+export default async function NewOfferPage({
   searchParams,
 }: Readonly<{ searchParams: Promise<{ request?: string }> }>) {
   const session = await requireRole("FREELANCER");
   const { request: requestId } = await searchParams;
 
-  const previousClients = await listPreviousClients(session.userId);
+  const request = resolveOfferableRequest(
+    requestId ? await getProjectRequest(requestId) : null,
+    session.userId,
+  );
 
-  // Converting a client's request. Anything other than an OPEN request
-  // addressed to this freelancer is ignored rather than refused: the wizard
-  // still works, it just starts empty, and convert_project_request() is the
-  // authority on whether the link is allowed at submit time anyway.
-  const request = requestId ? await getProjectRequest(requestId) : null;
-  const openForMe =
-    request && request.status === "OPEN" && request.freelancer_id === session.userId
-      ? request
-      : null;
-
-  // A request raised from a listing carries the package: category, price and
-  // a scope text generated from the package terms (copied, never linked).
-  let listingPrefill: {
-    category: ProjectCategory;
-    amount: string;
-    scopeOfWork: string;
-    deliverables: string[];
-  } | null = null;
-  if (openForMe?.listing_id) {
-    const supabase = await createClient();
-    const { data: l } = await supabase
-      .from("service_listings")
-      .select("*")
-      .eq("id", openForMe.listing_id)
-      .eq("freelancer_id", session.userId)
-      .maybeSingle();
-    if (l) {
-      const category = l.category as ProjectCategory;
-      listingPrefill = {
-        category,
-        amount: kurusToTryInput(Number(l.price_kurus)),
-        scopeOfWork: buildScopeFromListing(
-          {
-            title: l.title,
-            category,
-            description: l.description,
-            priceKurus: Number(l.price_kurus),
-            deliveryDays: l.delivery_days,
-            revisions: l.revisions,
-            includes: l.includes,
-            excludes: l.excludes,
-          },
-          openForMe.brief,
-        ),
-        deliverables: l.includes,
-      };
-    }
+  if (!request) {
+    return (
+      <>
+        <PageHeading title="Teklif hazırla" />
+        <EmptyState
+          title="Teklif, sana gelen bir talepten hazırlanır"
+          description="Gelen Talepler'den bir talep seç; başlık ve açıklama teklife hazır gelir."
+        >
+          <Link
+            href={"/freelancer/requests" as Route}
+            className="inline-flex items-center rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-brand-foreground hover:bg-brand/90"
+          >
+            Gelen talepler
+          </Link>
+        </EmptyState>
+      </>
+    );
   }
 
-  const fromRequest = openForMe
-    ? {
-        id: openForMe.id,
-        clientPublicId: await resolveClientPublicId(openForMe.client_id),
-        title: openForMe.title,
-        brief: openForMe.brief,
-        listing: listingPrefill,
-      }
-    : null;
+  const supabase = await createClient();
+  const { data: me } = await supabase
+    .from("profiles")
+    .select("services")
+    .eq("id", session.userId)
+    .maybeSingle();
 
   return (
     <>
       <PageHeading
-        title="Yeni proje"
-        subtitle="Anlaşmayı ve aşamalarını kur"
+        title="Teklif hazırla"
+        subtitle="Fiyatı ve kapsamı yaz, müşteri inceleyip imzalasın. Ödeme aranızda yapılır."
       />
 
-      {/* Keyed by user so two accounts sharing one browser never restore each
-          other's half-written contract, and by request so converting one does
-          not collide with a draft started from scratch. */}
-      <ContractForm
-        draftKey={`lancerix:contract-draft:${session.userId}${
-          fromRequest ? `:request:${fromRequest.id}` : ""
-        }`}
-        previousClients={previousClients}
-        fromRequest={fromRequest}
+      <section className="rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm">
+        <p className="font-medium text-foreground">Talep: {request.title}</p>
+        <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{request.brief}</p>
+      </section>
+
+      <AgreementForm
+        mode="create"
+        requestId={request.id}
+        defaults={{
+          title: request.title,
+          scopeOfWork: request.brief,
+          projectCategory: serviceCategory(me?.services?.[0]) ?? "OTHER",
+          amount: "",
+          dueDate: "",
+          revisionsIncluded: DEFAULT_REVISIONS,
+          paymentNote: "",
+        }}
       />
     </>
   );
