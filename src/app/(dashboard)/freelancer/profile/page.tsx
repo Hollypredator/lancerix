@@ -3,6 +3,7 @@ import type { Route } from "next";
 
 import { PageHeading, Panel } from "@/components/page-shell";
 import { requireRole } from "@/lib/auth/session";
+import { listingChecklist } from "@/lib/directory/listing-checklist";
 import { createClient } from "@/lib/supabase/server";
 import { FREE_REFERENCE_LIMIT, PRO_REFERENCE_LIMIT } from "@/lib/validations/directory";
 
@@ -63,13 +64,14 @@ export default async function FreelancerProfilePage({
   const limit = isPro ? PRO_REFERENCE_LIMIT : FREE_REFERENCE_LIMIT;
   const featured = me?.featured_until && new Date(me.featured_until) > new Date();
 
-  const checklist = [
-    { ok: (me?.headline ?? "").trim().length >= 2, label: "Kısa bir başlık (Hesap, profil)" },
-    { ok: (me?.bio ?? "").trim().length >= 20, label: "En az 20 karakterlik tanıtım" },
-    { ok: (me?.services ?? []).length >= 1, label: "En az bir uzmanlık alanı" },
-    { ok: references.length >= 1, label: "En az bir referans projesi" },
-  ];
-  const ready = checklist.every((c) => c.ok);
+  const { items, readyToList: ready } = listingChecklist({
+    headline: me?.headline ?? null,
+    bio: me?.bio ?? null,
+    services: me?.services ?? null,
+    referenceCount: references.length,
+    isListed: me?.is_listed === true,
+  });
+  const checklist = items.filter((i) => i.key !== "listed");
 
   return (
     <div className="flex flex-col gap-8">

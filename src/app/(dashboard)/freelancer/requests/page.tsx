@@ -15,13 +15,13 @@ export default async function FreelancerRequestsPage() {
     <div className="flex flex-col gap-8">
       <PageHeading
         title="Gelen talepler"
-        subtitle="Müşterilerin seninle başlamak istediği projeler. Kabul kriterleri, kapsam ve fazlar sözleşmeyi kurarken senin elinde."
+        subtitle="Müşterilerin senden teklif istediği işler. Fiyatı ve kapsamı teklifte sen yazarsın."
       />
 
       {requests.length === 0 ? (
         <EmptyState
           title="Gelen talep yok"
-          description="Bir müşteri seni Lancerix ID'nle ya da e-postanla çağırdığında talebi burada görürsün."
+          description="Profilin yayındayken bir müşteri senden teklif istediğinde talep burada görünür."
         />
       ) : (
         <div className="flex flex-col gap-4">
@@ -37,7 +37,7 @@ export default async function FreelancerRequestsPage() {
                     href={`/freelancer/new?request=${request.id}`}
                     className="rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-brand-foreground shadow-md shadow-brand/20 transition-all hover:bg-brand/90 active:scale-[0.98]"
                   >
-                    Sözleşmeye dönüştür →
+                    Teklif hazırla →
                   </Link>
                   <DeclineRequest requestId={request.id} />
                 </div>
@@ -48,7 +48,7 @@ export default async function FreelancerRequestsPage() {
                   href={`/contracts/${request.contract_id}`}
                   className="self-start text-xs font-semibold text-brand underline underline-offset-4"
                 >
-                  Sözleşmeyi gör →
+                  Teklifi gör →
                 </Link>
               ) : null}
             </ProjectRequestCard>
