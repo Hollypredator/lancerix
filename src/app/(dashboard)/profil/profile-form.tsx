@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 
 import {
+  updateAccountName,
   updatePayoutInfo,
   updatePublicProfile,
   type FormState,
@@ -72,6 +73,35 @@ function ServicesPicker({ selected }: Readonly<{ selected: Set<string> }>) {
         );
       })}
     </div>
+  );
+}
+
+/** Hesap bilgileri: name (editable), e-mail and Lancerix ID (read-only). */
+export function AccountForm({
+  fullName,
+  email,
+  publicId,
+}: Readonly<{ fullName: string; email: string; publicId: string }>) {
+  const [state, action] = useActionState(updateAccountName, INITIAL);
+
+  return (
+    <form action={action} className="flex max-w-2xl flex-col gap-5">
+      <Field label="Ad Soyad" htmlFor="fullName" hint="Profilinde ve sözleşmelerde görünen ad.">
+        <TextInput id="fullName" name="fullName" defaultValue={fullName} maxLength={160} required />
+      </Field>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field label="E-posta" htmlFor="email" hint="Giriş için kullanılır, buradan değiştirilemez.">
+          <TextInput id="email" defaultValue={email} disabled />
+        </Field>
+        <Field label="Lancerix ID" htmlFor="publicId">
+          <TextInput id="publicId" defaultValue={publicId} disabled className="font-mono" />
+        </Field>
+      </div>
+      <FormFeedback state={state} />
+      <SubmitButton className="self-start" pendingLabel="Kaydediliyor...">
+        Kaydet
+      </SubmitButton>
+    </form>
   );
 }
 

@@ -1,0 +1,138 @@
+import type { Route } from "next";
+import Link from "next/link";
+
+import { FreelancerAvatar } from "@/components/freelancer-avatar";
+import { EmptyState, PageHeading } from "@/components/page-shell";
+import { requireRole } from "@/lib/auth/session";
+import { listFreelancerProfiles, type ProfileFilter } from "@/lib/data/admin-marketplace";
+import { SERVICE_CATALOG } from "@/lib/validations/services";
+
+import { UnlistForm } from "./unlist-form";
+
+const FILTERS: { key: ProfileFilter; label: string }[] = [
+  { key: "listed", label: "Yayında" },
+  { key: "featured", label: "Öne çıkan" },
+  { key: "unlisted", label: "Yayında değil" },
+  { key: "all", label: "Tümü" },
+];
+
+const SERVICE_LABEL = new Map<string, string>(
+  Object.values(SERVICE_CATALOG).flatMap((c) => c.items.map((i) => [i.value, i.label] as const)),
+);
+
+const dateTr = (iso: string) =>
+  new Date(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" });
+
+/**
+ * Profile moderation. Every listed profile is public, so this is where an
+ * admin checks new ones and takes down anything that does not belong.
+ */
+export default async function AdminProfilesPage({
+  searchParams,
+}: Readonly<{ searchParams: Promise<{ durum?: string }> }>) {
+  await requireRole("ADMIN");
+  const { durum } = await searchParams;
+  const filter: ProfileFilter = FILTERS.some((f) => f.key === durum) ? (durum as ProfileFilter) : "listed";
+  const rows = await listFreelancerProfiles(filter, 200);
+  const now = Date.now();
+
+  return (
+    <>
+      <PageHeading
+        title="Freelancer Profilleri"
+        subtitle="Yayındaki profilleri kontrol et. Uygunsuz bir profili yayından kaldır; tekrarlarsa hesabı Kullanıcılar sayfasından askıya al."
+      />
+
+      <nav className="-mb-px flex items-center gap-1 overflow-x-auto border-b border-border">
+        {FILTERS.map((f) => (
+          <Link
+            key={f.key}
+            href={`/admin/profiles?durum=${f.key}` as Route}
+            className={`border-b-2 px-3 py-2.5 text-sm whitespace-nowrap ${
+              filter === f.key
+                ? "border-foreground font-medium text-foreground"
+                : "border-transparent text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {f.label}
+          </Link>
+        ))}
+      </nav>
+
+      {rows.length === 0 ? (
+        <EmptyState title="Profil yok" description="Bu filtrede gösterilecek freelancer profili yok." />
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {rows.map((p) => {
+            const featured = p.featuredUntil && new Date(p.featuredUntil).getTime() > now;
+            const services = p.services
+              .map((s) => SERVICE_LABEL.get(s))
+              .filter((s): s is string => Boolean(s))
+              .slice(0, 3);
+            return (
+              <li
+                key={p.id}
+                className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-border bg-card p-4"
+              >
+                <div className="flex min-w-0 items-start gap-3">
+                  <FreelancerAvatar name={p.fullName} path={p.avatarPath} size={44} />
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">
+                      {p.fullName}
+                      {p.isListed ? (
+                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
+                          Yayında
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                          Yayında değil
+                        </span>
+                      )}
+                      {featured ? (
+                        <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-semibold text-brand">
+                          Öne çıkan
+                        </span>
+                      ) : null}
+                      {p.suspendedAt ? (
+                        <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-semibold text-rose-800 dark:bg-rose-950/50 dark:text-rose-300">
+                          Askıda
+                        </span>
+                      ) : null}
+                    </div>
+                    <div className="truncate text-xs text-muted-foreground">{p.headline ?? "Başlık yok"}</div>
+                    <div className="mt-1 text-xs text-muted-foreground">
+                      {services.length > 0 ? `${services.join(", ")} · ` : ""}
+                      {p.referenceCount} referans ·{" "}
+                      {p.listedAt ? `yayında: ${dateTr(p.listedAt)}` : `kayıt: ${dateTr(p.createdAt)}`}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-col items-end gap-2">
+                  <div className="flex items-center gap-3 text-xs font-semibold">
+                    {p.isListed ? (
+                      <Link
+                        href={`/freelancerlar/${p.publicId}` as Route}
+                        target="_blank"
+                        className="text-brand underline underline-offset-4"
+                      >
+                        Profili aç
+                      </Link>
+                    ) : null}
+                    <Link
+                      href={`/admin/users/${p.id}` as Route}
+                      className="text-muted-foreground underline underline-offset-4"
+                    >
+                      Hesap
+                    </Link>
+                  </div>
+                  {p.isListed ? <UnlistForm profileId={p.id} /> : null}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
+  );
+}

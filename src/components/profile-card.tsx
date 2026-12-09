@@ -1,20 +1,21 @@
-import { Briefcase, Globe, MapPin } from "lucide-react";
+import { Globe, MapPin } from "lucide-react";
 
 import type { PublicProfile } from "@/lib/data/profile";
 import { ROLE_LABEL } from "@/lib/labels";
 import { SERVICE_CATALOG } from "@/lib/validations/services";
 
 /**
- * A profile as a counterparty sees it.
+ * A profile as a counterparty sees it, outside the freelancer directory: a
+ * client (who a freelancer receives a quote request from) or a freelancer
+ * whose directory profile is not published. Listed freelancers are shown at
+ * /freelancerlar/[publicId] instead.
  *
  * Deliberately the same component on the public page and in the owner's own
  * dashboard: "profilini gör" is only an honest label if it renders the same
  * markup a stranger gets. Anything owner-only (edit form, IBAN state) sits
  * outside this component, not inside it behind a flag.
  */
-export function ProfileCard({
-  profile,
-}: Readonly<{ profile: PublicProfile }>) {
+export function ProfileCard({ profile }: Readonly<{ profile: PublicProfile }>) {
   const memberSince = new Date(profile.created_at).toLocaleDateString("tr-TR", {
     year: "numeric",
     month: "long",
@@ -98,14 +99,24 @@ export function ProfileCard({
         </div>
       </header>
 
-      {profile.services.length > 0 ? (
+      {profile.role === "FREELANCER" ? (
+        <p className="rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+          Bu freelancer&apos;ın profili şu an freelancer listesinde yayında
+          değil. Referans projeleri ve teklif isteme yayındaki profillerde
+          görünür.
+        </p>
+      ) : null}
+
+      {profile.role === "FREELANCER" && profile.services.length > 0 ? (
         <section>
           <h2 className="text-xs font-semibold tracking-wide text-zinc-400 uppercase">
             Hizmetler
           </h2>
           <div className="mt-3 flex flex-col gap-3">
             {Object.values(SERVICE_CATALOG).map((group) => {
-              const picked = group.items.filter((item) => profile.services.includes(item.value));
+              const picked = group.items.filter((item) =>
+                profile.services.includes(item.value),
+              );
               if (picked.length === 0) return null;
 
               return (
@@ -133,7 +144,7 @@ export function ProfileCard({
       {profile.skills.length > 0 ? (
         <section>
           <h2 className="text-xs font-semibold tracking-wide text-zinc-400 uppercase">
-            Uzmanlıklar
+            {profile.role === "CLIENT" ? "Sektör ve alanlar" : "Uzmanlıklar"}
           </h2>
           <ul className="mt-3 flex flex-wrap gap-2">
             {profile.skills.map((skill) => (
@@ -156,25 +167,6 @@ export function ProfileCard({
           <p className="mt-3 max-w-[65ch] text-sm leading-relaxed whitespace-pre-wrap text-zinc-600 dark:text-zinc-300">
             {profile.bio}
           </p>
-        </section>
-      ) : null}
-
-      {profile.companies.length > 0 ? (
-        <section>
-          <h2 className="text-xs font-semibold tracking-wide text-zinc-400 uppercase">
-            Bağlı şirketler
-          </h2>
-          <ul className="mt-3 flex flex-col divide-y divide-zinc-100 dark:divide-zinc-800">
-            {profile.companies.map((company) => (
-              <li
-                key={company.id}
-                className="flex items-center gap-2.5 py-2.5 text-sm text-zinc-700 dark:text-zinc-300"
-              >
-                <Briefcase className="size-4 shrink-0 text-zinc-400" aria-hidden />
-                {company.legal_name}
-              </li>
-            ))}
-          </ul>
         </section>
       ) : null}
 

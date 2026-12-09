@@ -21,6 +21,7 @@ const EVENT_LABEL: Record<string, string> = {
   invoice_amount_set: "Fatura tutarı değişti",
   invoice_status_set: "Fatura durumu değişti",
   user_suspended: "Kullanıcı askıya alındı",
+  profile_unlisted: "Profil yayından kaldırıldı",
   user_unsuspended: "Kullanıcının askısı kaldırıldı",
   user_role_changed: "Kullanıcı rolü değişti",
   user_profile_edited: "Kullanıcı profili düzenlendi",
