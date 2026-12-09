@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { agreementSchema, agreementUpdateSchema, parseTryToKurus } from "@/lib/validations/agreement";
 
@@ -82,5 +82,32 @@ describe("agreementUpdateSchema", () => {
       contractId: "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
     });
     expect(parsed.success).toBe(true);
+  });
+});
+
+describe("agreement due date", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    // 2026-12-09 23:30 in Istanbul (UTC+3), still the 9th there.
+    vi.setSystemTime(new Date("2026-12-09T20:30:00Z"));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const dueError = (dueDate: string) => {
+    const parsed = agreementSchema.safeParse({ ...VALID, dueDate });
+    return parsed.success ? null : parsed.error.issues[0]?.message;
+  };
+
+  it("accepts today and later dates", () => {
+    expect(dueError("2026-12-09")).toBeNull();
+    expect(dueError("2027-01-15")).toBeNull();
+  });
+
+  it("refuses a date in the past", () => {
+    expect(dueError("2026-12-08")).toBe("Teslim tarihi geçmiş bir gün olamaz.");
+  });
+
+  it("refuses a day that does not exist", () => {
+    expect(dueError("2027-02-31")).toBe("Geçerli bir tarih seç.");
   });
 });

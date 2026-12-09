@@ -49,6 +49,8 @@ export async function GET(
             ? session.fullName
             : contract.counterpartyName,
         company: contract.company,
+        freelancerPublicId: contract.freelancerPublicId,
+        clientPublicId: contract.clientPublicId,
       },
       contract.criteria,
     );
@@ -69,6 +71,8 @@ export async function GET(
             ? session.fullName
             : contract.counterpartyName,
         company: contract.company,
+        freelancerPublicId: contract.freelancerPublicId,
+        clientPublicId: contract.clientPublicId,
       },
       contract.criteria,
       contract.milestones,
@@ -97,6 +101,8 @@ export async function GET(
             ? session.fullName
             : contract.counterpartyName,
         company: contract.company,
+        freelancerPublicId: contract.freelancerPublicId,
+        clientPublicId: contract.clientPublicId,
       },
       contract.criteria,
     );

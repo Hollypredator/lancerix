@@ -5,10 +5,14 @@ import { createHash } from "node:crypto";
 import { computeEscrowSplit, formatKurus } from "@/lib/escrow/money";
 import type { AcceptanceCriterion, Contract, Milestone } from "@/lib/data/contracts";
 import { describeCheck } from "@/lib/validations/acceptance-criteria";
+import { projectCategoryLabel } from "@/lib/validations/project-category";
 
 export type DocumentParties = {
   freelancerName: string;
   clientName: string;
+  /** Lancerix public ids, printed for AGREEMENT so the record names accounts, not just names. */
+  freelancerPublicId?: string | null;
+  clientPublicId?: string | null;
   company: {
     legal_name: string;
     vkn: string | null;
@@ -42,8 +46,8 @@ export function renderContractDocument(
     `Referans: ${contract.reference}`,
     "",
     "TARAFLAR",
-    `  Hizmeti veren : ${parties.freelancerName}`,
-    `  Hizmeti alan  : ${parties.clientName}`,
+    `  Hizmeti veren : ${withId(parties.freelancerName, contract, parties.freelancerPublicId)}`,
+    `  Hizmeti alan  : ${withId(parties.clientName, contract, parties.clientPublicId)}`,
     ...(contract.product_type === "AGREEMENT"
       ? []
       : [parties.company ? billingLine(parties.company) : "  Fatura edilen : —"]),
@@ -129,6 +133,7 @@ function qaOnlyBody(
 function agreementBody(contract: Contract): string[] {
   return [
     "BEDEL VE TESLİM",
+    `  Kategori      : ${projectCategoryLabel(contract.project_category)}`,
     `  Toplam bedel  : ${formatKurus(contract.project_amount_kurus)}`,
     `  Teslim tarihi : ${contract.due_date ?? "Belirtilmedi"}`,
     `  Dahil revizyon: ${contract.revisions_included ?? 0}`,
@@ -149,6 +154,11 @@ function agreementBody(contract: Contract): string[] {
       "Bu sözleşmenin imzaları ve kullanılan revizyon hakları zaman damgası ve belge özeti ile birlikte kayıt altında tutulur. Platform bu sözleşmenin tarafı değildir; yalnızca kaydı tutar.",
     ),
   ];
+}
+
+/** AGREEMENT parties carry their Lancerix id; older contract texts stay byte-identical. */
+function withId(name: string, contract: Contract, publicId: string | null | undefined): string {
+  return contract.product_type === "AGREEMENT" && publicId ? `${name} (Lancerix ID: ${publicId})` : name;
 }
 
 /** QA_PLUS_ESCROW: the original milestone/escrow contract body, unchanged. */

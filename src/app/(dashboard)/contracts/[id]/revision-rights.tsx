@@ -19,7 +19,7 @@ export function RevisionRights({
   included,
   used,
   side,
-}: Readonly<{ contractId: string; included: number; used: number; side: "freelancer" | "client" }>) {
+}: Readonly<{ contractId: string; included: number; used: number; side: "freelancer" | "client" | "observer" }>) {
   const [state, formAction] = useActionState(useRevisionRight, INITIAL);
   const left = Math.max(included - used, 0);
 
@@ -39,7 +39,7 @@ export function RevisionRights({
           <TextArea id="revision-note" name="note" required minLength={5} maxLength={1000} rows={3} />
           <FormFeedback state={state} />
           <div>
-            <SubmitButton pendingLabel="Gönderiliyor...">Revizyon iste</SubmitButton>
+            <SubmitButton pendingLabel="Gönderiliyor...">Revizyon hakkı kullan</SubmitButton>
           </div>
         </form>
       ) : null}

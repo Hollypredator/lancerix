@@ -33,6 +33,18 @@ const PARTIES = { freelancerName: "Ayşe Yılmaz", clientName: "Mehmet Kaya", co
 const flat = (text: string) => text.replace(/\s+/g, " ");
 
 describe("renderContractDocument for AGREEMENT", () => {
+  it("names the category and both parties' Lancerix ids", () => {
+    const doc = renderContractDocument(
+      agreement(),
+      [],
+      { ...PARTIES, freelancerPublicId: "LX-F1", clientPublicId: "LX-C1" },
+      [],
+    );
+    expect(doc).toContain("Hizmeti veren : Ayşe Yılmaz (Lancerix ID: LX-F1)");
+    expect(doc).toContain("Hizmeti alan  : Mehmet Kaya (Lancerix ID: LX-C1)");
+    expect(doc).toContain("Kategori      : Yazılım & Web");
+  });
+
   it("states the price, due date, revisions and payment note", () => {
     const doc = renderContractDocument(agreement(), [], PARTIES, []);
     expect(doc).toContain(`Toplam bedel  : ${formatKurus(1500000)}`);

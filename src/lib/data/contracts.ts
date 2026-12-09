@@ -182,7 +182,7 @@ export function contractActionState(
       return { label: "İmzanı bekliyor", urgency: stalenessLevel(c.updated_at ?? c.created_at) };
     }
     if (side === "freelancer" && c.status === "REVISION_REQUESTED") {
-      return { label: "Revizyon istendi", urgency: stalenessLevel(c.updated_at ?? c.created_at) };
+      return { label: "Değişiklik istendi", urgency: stalenessLevel(c.updated_at ?? c.created_at) };
     }
     if (side === "freelancer" && c.status === "REJECTED") {
       return { label: "Teklif reddedildi", urgency: "none" };
@@ -267,6 +267,8 @@ export async function getContract(
       signatures: Signature[];
       criteria: AcceptanceCriterion[];
       qaReviewer: Tables<"qa_reviewers"> | null;
+      freelancerPublicId: string | null;
+      clientPublicId: string | null;
       company: {
         legal_name: string;
         vkn: string | null;
@@ -340,6 +342,8 @@ export async function getContract(
     phases: sortPhases(data.workflow_phases),
     counterpartyName: counterparty.name,
     counterpartyPublicId: counterparty.publicId,
+    freelancerPublicId: names.get(data.freelancer_id)?.publicId ?? null,
+    clientPublicId: data.client_id ? (names.get(data.client_id)?.publicId ?? null) : null,
     // Delivery-state cases (re-teslim/incele) are left out here -- unlike
     // the list page, this page already renders the live delivery panel
     // directly, so it does not read this field for that case.

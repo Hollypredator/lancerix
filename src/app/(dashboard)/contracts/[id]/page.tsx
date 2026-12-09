@@ -31,6 +31,7 @@ import {
   type ProjectCategory,
 } from "@/lib/validations/project-category";
 import { requireSession } from "@/lib/auth/session";
+import { agreementSide } from "@/lib/contracts/agreement-status";
 import { getContract, kurus, type Milestone, type AcceptanceCriterion } from "@/lib/data/contracts";
 import {
   listDeliveries,
@@ -386,7 +387,12 @@ export default async function ContractPage({
   if (contract.product_type === "AGREEMENT") {
     const agreementMessages = await listMessages(contract.id, session.userId);
     return (
-      <AgreementView contract={contract} side={side} userId={session.userId} messages={agreementMessages} />
+      <AgreementView
+        contract={contract}
+        side={agreementSide(contract, session.userId)}
+        userId={session.userId}
+        messages={agreementMessages}
+      />
     );
   }
 

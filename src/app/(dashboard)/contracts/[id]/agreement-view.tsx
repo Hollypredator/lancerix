@@ -9,11 +9,12 @@ import { RevisionRights } from "@/app/(dashboard)/contracts/[id]/revision-rights
 import { SignContract } from "@/app/(dashboard)/contracts/[id]/signing";
 import { Money } from "@/components/money";
 import { PageHeading, Panel } from "@/components/page-shell";
+import type { AgreementSide } from "@/lib/contracts/agreement-status";
 import type { ContractRow, Signature } from "@/lib/data/contracts";
 import type { MessageRow } from "@/lib/data/messages";
 import { PROJECT_CATEGORY_INFO } from "@/lib/validations/project-category";
 
-type Side = "freelancer" | "client";
+type Side = AgreementSide;
 
 const STEPS = ["Teklif gönderildi", "İmza bekliyor", "İmzalandı"] as const;
 
@@ -70,10 +71,16 @@ export function AgreementView({
             <span className="rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground/80">
               {PROJECT_CATEGORY_INFO[contract.project_category].label}
             </span>
-            <ContractStatusBadge status={contract.status} />
+            <ContractStatusBadge status={contract.status} productType="AGREEMENT" />
           </div>
         }
       />
+
+      {side === "observer" ? (
+        <p className="rounded-xl border border-border bg-muted px-4 py-3 text-sm text-muted-foreground">
+          Bu teklifi taraf olarak değil, yönetici olarak görüntülüyorsun. Buradan işlem yapılamaz.
+        </p>
+      ) : null}
 
       {contract.status !== "REJECTED" && contract.status !== "REVISION_REQUESTED" ? (
         <ol aria-label="Teklif durumu" className="flex flex-wrap items-center gap-2 text-sm">
@@ -166,7 +173,11 @@ export function AgreementView({
 
           <div id="mesajlar">
             <Panel title="Mesajlar">
-              <MessageThread contractId={contract.id} messages={messages.filter((m) => !m.phase_id)} />
+              <MessageThread
+                contractId={contract.id}
+                messages={messages.filter((m) => !m.phase_id)}
+                readOnly={side === "observer"}
+              />
             </Panel>
           </div>
         </div>
@@ -183,7 +194,22 @@ export function AgreementView({
             </Panel>
           ) : null}
 
-          {openForSignature || signed ? (
+          {(openForSignature || signed) && side === "observer" ? (
+            <Panel title="İmzalar">
+              <ul className="flex flex-col gap-1.5 text-sm text-foreground">
+                <li>
+                  Freelancer:{" "}
+                  {contract.signatures.some((s) => s.party === "FREELANCER") ? "imzaladı" : "imzalamadı"}
+                </li>
+                <li>
+                  İşveren:{" "}
+                  {contract.signatures.some((s) => s.party === "CLIENT") ? "imzaladı" : "imzalamadı"}
+                </li>
+              </ul>
+            </Panel>
+          ) : null}
+
+          {(openForSignature || signed) && side !== "observer" ? (
             <Panel title="İmzalar">
               <SignContract
                 contractId={contract.id}
@@ -196,7 +222,7 @@ export function AgreementView({
 
           {side === "client" && openForSignature ? (
             <Panel title="Teklife cevap ver">
-              <ContractActions contractId={contract.id} />
+              <ContractActions contractId={contract.id} variant="offer" />
             </Panel>
           ) : null}
         </div>

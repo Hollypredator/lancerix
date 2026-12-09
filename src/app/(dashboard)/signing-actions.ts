@@ -61,6 +61,8 @@ export async function signContract(
           ? session.fullName
           : contract.counterpartyName,
       company: contract.company,
+      freelancerPublicId: contract.freelancerPublicId,
+      clientPublicId: contract.clientPublicId,
     },
     contract.criteria,
   );

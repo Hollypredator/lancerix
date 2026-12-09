@@ -31,7 +31,7 @@ describe("contractActionState for AGREEMENT", () => {
 
   it("tells the freelancer a revision was requested", () => {
     const state = contractActionState(contract({ status: "REVISION_REQUESTED" }), "freelancer", false, null, []);
-    expect(state?.label).toBe("Revizyon istendi");
+    expect(state?.label).toBe("Değişiklik istendi");
   });
 
   it("tells the freelancer the offer was rejected", () => {

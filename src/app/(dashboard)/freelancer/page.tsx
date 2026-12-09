@@ -9,6 +9,7 @@ import { listIncomingRequests } from "@/lib/data/project-requests";
 import { listingChecklist } from "@/lib/directory/listing-checklist";
 import { createClient } from "@/lib/supabase/server";
 import { FREE_REFERENCE_LIMIT, PRO_REFERENCE_LIMIT } from "@/lib/validations/directory";
+import { isOfferAwaitingAnswer } from "@/lib/contracts/agreement-status";
 
 const linkClass =
   "text-sm font-semibold text-brand underline-offset-4 hover:underline focus-visible:underline";
@@ -84,9 +85,7 @@ export default async function FreelancerOverviewPage() {
 
   const openRequests = requests.filter((r) => r.status === "OPEN");
   const agreements = contracts.filter((c) => c.product_type === "AGREEMENT");
-  const pendingOffers = agreements.filter((c) =>
-    ["DRAFT", "PENDING_SIGNATURES", "PENDING_REVIEW", "REVISION_REQUESTED", "REJECTED"].includes(c.status),
-  );
+  const pendingOffers = agreements.filter((c) => isOfferAwaitingAnswer(c.status));
   const activeAgreements = agreements.filter((c) => c.status === "ACTIVE");
   const firstName = session.fullName.split(" ")[0] ?? session.fullName;
 

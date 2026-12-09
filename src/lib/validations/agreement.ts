@@ -54,10 +54,26 @@ const amountSchema = z.string().transform((value, ctx) => {
   return kurus;
 });
 
+/** A YYYY-MM-DD string that names a real calendar day (2027-02-31 does not). */
+function isCalendarDay(v: string): boolean {
+  const d = new Date(`${v}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+}
+
+/** Today in Istanbul as YYYY-MM-DD; both parties are in Turkey. */
+function todayInIstanbul(): string {
+  return new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
+}
+
 const optionalDate = z
   .string()
   .trim()
   .refine((v) => v === "" || /^\d{4}-\d{2}-\d{2}$/.test(v), "Tarihi YYYY-AA-GG biçiminde seç.")
+  .refine((v) => v === "" || !/^\d{4}-\d{2}-\d{2}$/.test(v) || isCalendarDay(v), "Geçerli bir tarih seç.")
+  .refine(
+    (v) => v === "" || !isCalendarDay(v) || v >= todayInIstanbul(),
+    "Teslim tarihi geçmiş bir gün olamaz.",
+  )
   .transform((v) => (v === "" ? null : v));
 
 const paymentNote = z

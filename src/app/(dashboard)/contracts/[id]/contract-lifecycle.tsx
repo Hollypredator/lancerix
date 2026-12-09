@@ -16,10 +16,34 @@ import type { FormState } from "@/lib/forms";
 
 const INITIAL: FormState = { error: null };
 
+/**
+ * An AGREEMENT is still an offer before signing; asking for a change to it is
+ * not the same thing as spending an included revision after signing, so the
+ * two never share a label.
+ */
+const COPY = {
+  contract: {
+    intro: "Sözleşme şartlarını inceledikten sonra revizyon talep edebilir veya reddedebilirsiniz.",
+    revise: "Revizyon İste",
+    reviseTitle: "Revizyon Talep Et",
+    reviseSubmit: "Revizyon Talebi Gönder",
+    reject: "Sözleşmeyi Reddet",
+  },
+  offer: {
+    intro: "Teklifi inceledikten sonra değişiklik isteyebilir veya reddedebilirsin.",
+    revise: "Değişiklik iste",
+    reviseTitle: "Teklifte değişiklik iste",
+    reviseSubmit: "Değişiklik isteğini gönder",
+    reject: "Teklifi reddet",
+  },
+} as const;
+
 /** Client can reject a contract with a reason */
 export function ContractActions({
   contractId,
-}: Readonly<{ contractId: string }>) {
+  variant = "contract",
+}: Readonly<{ contractId: string; variant?: keyof typeof COPY }>) {
+  const copy = COPY[variant];
   const [rejectState, rejectAction] = useActionState(rejectContract, INITIAL);
   const [revisionState, revisionAction] = useActionState(requestRevision, INITIAL);
   const [mode, setMode] = useState<"idle" | "reject" | "revise">("idle");
@@ -28,7 +52,7 @@ export function ContractActions({
     return (
       <div className="flex flex-col gap-3">
         <p className="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-          Sözleşme şartlarını inceledikten sonra revizyon talep edebilir veya reddedebilirsiniz.
+          {copy.intro}
         </p>
         <div className="flex items-center gap-2">
           <button
@@ -37,7 +61,7 @@ export function ContractActions({
             className="inline-flex items-center gap-1.5 rounded-xl border border-orange-200 bg-orange-50 px-4 py-2 text-xs font-semibold text-orange-700 hover:bg-orange-100 active:scale-[0.98] transition-colors dark:border-orange-800/60 dark:bg-orange-950/40 dark:text-orange-300 dark:hover:bg-orange-950/60"
           >
             <PencilLine className="size-3.5" aria-hidden />
-            Revizyon İste
+            {copy.revise}
           </button>
           <button
             type="button"
@@ -57,7 +81,7 @@ export function ContractActions({
       <form action={rejectAction} className="flex flex-col gap-3">
         <input type="hidden" name="contractId" value={contractId} />
         <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">
-          Sözleşmeyi Reddet
+          {copy.reject}
         </p>
         <textarea
           name="reason"
@@ -70,7 +94,7 @@ export function ContractActions({
         <FormFeedback state={rejectState} />
         <div className="flex items-center gap-2">
           <SubmitButton tone="danger" pendingLabel="Reddediliyor...">
-            Sözleşmeyi Reddet
+            {copy.reject}
           </SubmitButton>
           <button
             type="button"
@@ -89,7 +113,7 @@ export function ContractActions({
     <form action={revisionAction} className="flex flex-col gap-3">
       <input type="hidden" name="contractId" value={contractId} />
       <p className="text-xs font-semibold text-orange-700 dark:text-orange-300">
-        Revizyon Talep Et
+        {copy.reviseTitle}
       </p>
       <textarea
         name="note"
@@ -102,7 +126,7 @@ export function ContractActions({
       <FormFeedback state={revisionState} />
       <div className="flex items-center gap-2">
         <SubmitButton pendingLabel="Gönderiliyor...">
-          Revizyon Talebi Gönder
+          {copy.reviseSubmit}
         </SubmitButton>
         <button
           type="button"
