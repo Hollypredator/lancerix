@@ -104,6 +104,26 @@ export type HomeSectionsCopy = {
       contractScopeF: string;
     };
   };
+  categories: {
+    title: string;
+    titleAccent: string;
+    body: string;
+    browse: string;
+    blurbs: Record<"SOFTWARE" | "DESIGN" | "VIDEO" | "CONTENT" | "MARKETING" | "OTHER", string>;
+  };
+  freelancers: {
+    title: string;
+    titleAccent: string;
+    body: string;
+    points: readonly { title: string; body: string }[];
+    cta: string;
+    alt: string;
+  };
+  faq: {
+    title: string;
+    titleAccent: string;
+    items: readonly { q: string; a: string }[];
+  };
   plans: { tag: string; title: string; titleAccent: string; body: string };
   final: {
     title: string;
@@ -246,6 +266,63 @@ export const HOME_SECTIONS: Record<Locale, HomeSectionsCopy> = {
         contractScope: "Online mağaza, 40 ürün",
         contractScopeF: "Sürücü uygulaması, 18 ekran",
       },
+    },
+    categories: {
+      title: "Hangi iş için",
+      titleAccent: "arıyorsun?",
+      body: "Altı alanda freelancer'lar profil açıyor. Bir alan seç, referanslarına bak, işine uyanı bul.",
+      browse: "Freelancer'lara bak",
+      blurbs: {
+        SOFTWARE: "Web sitesi, mobil uygulama, API ve bakım işleri.",
+        DESIGN: "Logo, kurumsal kimlik, arayüz ve sosyal medya görselleri.",
+        VIDEO: "Kurgu, motion grafik, çekim ve seslendirme.",
+        CONTENT: "Metin yazarlığı, blog, çeviri ve teknik doküman.",
+        MARKETING: "Reklam, sosyal medya yönetimi, SEO ve e-posta.",
+        OTHER: "Proje yönetimi, iş danışmanlığı ve veri girişi.",
+      },
+    },
+    freelancers: {
+      title: "Freelancer'san,",
+      titleAccent: "işin konuşsun.",
+      body: "Lancerix'te ilan yazıp fiyat yarıştırmazsın. Profilini ve geçmiş işlerini gösterirsin, müşteri seni seçip doğrudan sana yazar.",
+      points: [
+        { title: "Profilini ücretsiz aç", body: "Başlık, kısa bir tanıtım ve verdiğin hizmetler. Kayıt ve yayın ücretsiz." },
+        { title: "Referans projelerini ekle", body: "Ücretsiz planda 3, Pro'da 20 proje. Müşteri seni bu işlerden tanır." },
+        { title: "Talepler doğrudan sana gelir", body: "Her talep tek bir freelancer'a gider. Açık artırma ya da teklif yarışı yok." },
+        { title: "Teklifini ver, sözleşmeyi imzala", body: "Fiyatı ve kapsamı sen önerirsin, anlaşınca sözleşme birlikte hazırlanır." },
+      ],
+      cta: "Freelancer olarak katıl",
+      alt: "Evinden çalışan bir freelancer, masasında dizüstü bilgisayar ve basılı proje örnekleri",
+    },
+    faq: {
+      title: "Sık sorulan",
+      titleAccent: "sorular",
+      items: [
+        {
+          q: "Lancerix nasıl çalışıyor?",
+          a: "Freelancer'lar profil açıp referans projelerini yayınlar. Sen listeden birini seçer, ona doğrudan teklif talebi gönderirsin. Fiyat ve kapsam teklifle netleşir, anlaşınca sözleşme hazırlanır.",
+        },
+        {
+          q: "Teklif istemek ücretli mi?",
+          a: "Hayır, teklif istemek ücretsiz. Kötüye kullanımı önlemek için 24 saatte en çok 5 talep gönderebilirsin.",
+        },
+        {
+          q: "Neden sabit fiyatlı ilanlar yok?",
+          a: "Her iş farklı olduğu için fiyat senin yazdığın brief'e göre teklifle belirlenir. Bazı freelancer'lar profillerinde bir başlangıç fiyatı paylaşır, bu bir fikir verir ama teklifin yerine geçmez.",
+        },
+        {
+          q: "Aynı talebi birden fazla freelancer'a gönderebilir miyim?",
+          a: "Her talep tek bir freelancer'a gider. Başka biriyle de konuşmak istersen ona ayrı bir talep yazarsın. Böylece freelancer'lar fiyat yarışına girmez, talebin ciddiye alınır.",
+        },
+        {
+          q: "Freelancer olarak ne ödüyorum?",
+          a: "Hesap açmak ve profil yayınlamak ücretsiz, 3 referans projesi eklenebilir. Pro aylık $9 ile 20 referans, Pro rozeti ve listede önce gösterim sağlar. Profilini 7 gün öne çıkarmak tek seferlik $3.",
+        },
+        {
+          q: "Profilim ne zaman listede görünür?",
+          a: "Başlık, en az 20 karakterlik bir tanıtım, bir hizmet ve bir referans projesi eklediğinde profilini yayınlayabilirsin. Son referans projeni silersen profil listeden kalkar.",
+        },
+      ],
     },
     plans: {
       tag: "Planlar",
@@ -390,6 +467,63 @@ export const HOME_SECTIONS: Record<Locale, HomeSectionsCopy> = {
         contractScope: "Online store, 40 products",
         contractScopeF: "Driver app, 18 screens",
       },
+    },
+    categories: {
+      title: "What do you",
+      titleAccent: "need done?",
+      body: "Freelancers list profiles in six areas. Pick one, look at their references and find the right fit.",
+      browse: "Browse freelancers",
+      blurbs: {
+        SOFTWARE: "Websites, mobile apps, APIs and maintenance.",
+        DESIGN: "Logos, brand identity, interfaces and social media visuals.",
+        VIDEO: "Editing, motion graphics, filming and voice-over.",
+        CONTENT: "Copywriting, blogs, translation and technical docs.",
+        MARKETING: "Ads, social media management, SEO and email.",
+        OTHER: "Project management, business consulting and data entry.",
+      },
+    },
+    freelancers: {
+      title: "If you freelance,",
+      titleAccent: "let your work speak.",
+      body: "On Lancerix you don't post listings or compete on price. You show your profile and past work, and a client picks you and writes to you directly.",
+      points: [
+        { title: "Open your profile for free", body: "A headline, a short intro and the services you offer. Signing up and publishing are free." },
+        { title: "Add your reference projects", body: "3 projects on the free plan, 20 on Pro. Clients get to know you through them." },
+        { title: "Requests come straight to you", body: "Each request goes to one freelancer. No auctions, no bidding wars." },
+        { title: "Send a quote, sign the contract", body: "You propose price and scope, and once you agree the contract is prepared together." },
+      ],
+      cta: "Join as a freelancer",
+      alt: "A freelancer working from home, with a laptop and printed project samples on the desk",
+    },
+    faq: {
+      title: "Frequently asked",
+      titleAccent: "questions",
+      items: [
+        {
+          q: "How does Lancerix work?",
+          a: "Freelancers open a profile and publish their reference projects. You pick one from the list and send them a quote request directly. Price and scope are settled in the quote, and a contract is prepared once you agree.",
+        },
+        {
+          q: "Does asking for a quote cost anything?",
+          a: "No, asking for a quote is free. To prevent abuse you can send up to 5 requests per 24 hours.",
+        },
+        {
+          q: "Why are there no fixed-price listings?",
+          a: "Every job is different, so the price comes from a quote based on your brief. Some freelancers share a starting price on their profile. It gives you an idea but does not replace the quote.",
+        },
+        {
+          q: "Can I send the same request to several freelancers?",
+          a: "Each request goes to one freelancer. If you want to talk to someone else too, you write them a separate request. That keeps freelancers out of a price war and your request gets taken seriously.",
+        },
+        {
+          q: "What do I pay as a freelancer?",
+          a: "Opening an account and publishing a profile are free, with up to 3 reference projects. Pro is $9 a month for 20 references, a Pro badge and listing first. Featuring your profile for 7 days is a one-time $3.",
+        },
+        {
+          q: "When does my profile appear in the list?",
+          a: "Once you add a headline, an intro of at least 20 characters, one service and one reference project, you can publish. If you delete your last reference project, the profile leaves the list.",
+        },
+      ],
     },
     plans: {
       tag: "Plans",

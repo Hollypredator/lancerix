@@ -6,7 +6,10 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
 import dynamic from "next/dynamic";
 
+import { CategoryShowcase } from "@/components/home/category-showcase";
 import { CompareTable } from "@/components/home/compare-table";
+import { ForFreelancers } from "@/components/home/for-freelancers";
+import { HomeFaq } from "@/components/home/home-faq";
 import { HeroSearch } from "@/components/home/hero-search";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { ProblemSection } from "@/components/home/problem-section";
@@ -228,11 +231,15 @@ export function HomeClient({
 
       <SolutionBento copy={x.solution} />
 
+      <CategoryShowcase copy={x.categories} />
+
       <ReferenceGallery copy={x.gallery} references={directory.references} />
 
       <CompareTable copy={x.compare} />
 
       <HowItWorks copy={x} />
+
+      <ForFreelancers copy={x.freelancers} />
 
       {/* --- plans ------------------------------------------------------------ */}
       <section id="fiyat" aria-labelledby="planlar" className="scroll-mt-24 border-t border-border bg-card px-6 py-24 md:py-28">
@@ -286,6 +293,8 @@ export function HomeClient({
           <p className="mx-auto mt-6 max-w-xl text-center text-xs text-muted-foreground">{plans.note}</p>
         </div>
       </section>
+
+      <HomeFaq copy={x.faq} />
 
       {/* --- close: one door for each side ------------------------------------ */}
       <section className="px-6 py-24 md:py-28">

@@ -49,19 +49,21 @@ export function SectionTitle({
   accent,
   body,
   id,
-}: Readonly<{ tag?: string; title: string; accent: string; body?: string; id?: string }>) {
+  align = "center",
+}: Readonly<{ tag?: string; title: string; accent: string; body?: string; id?: string; align?: "center" | "left" }>) {
+  const left = align === "left";
   return (
-    <div className="mx-auto max-w-3xl text-center" data-reveal>
+    <div className={left ? "max-w-3xl text-left" : "mx-auto max-w-3xl text-center"} data-reveal>
       {tag ? <PillTag>{tag}</PillTag> : null}
       <h2
         id={id}
-        className="font-display mx-auto mt-4 max-w-[20ch] font-bold tracking-tight text-balance text-foreground"
+        className={`font-display mt-4 max-w-[20ch] ${left ? "" : "mx-auto"} font-bold tracking-tight text-balance text-foreground`}
         style={{ fontSize: "clamp(2rem, 4vw, 3rem)", lineHeight: 1.08 }}
       >
         {title} <span className="text-brand">{accent}</span>
       </h2>
       {body ? (
-        <p className="mx-auto mt-4 max-w-[54ch] text-base leading-relaxed text-muted-foreground md:text-lg">{body}</p>
+        <p className={`mt-4 max-w-[54ch] ${left ? "" : "mx-auto"} text-base leading-relaxed text-muted-foreground md:text-lg`}>{body}</p>
       ) : null}
     </div>
   );
