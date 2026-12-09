@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PageHeading, Rows, Row, EmptyState } from "@/components/page-shell";
 import { QuickActions, type QuickAction } from "@/components/quick-actions";
 import { requireRole } from "@/lib/auth/session";
+import { currentProIds } from "@/lib/data/admin-marketplace";
 import { listProfilesByRole } from "@/lib/data/admin-users";
 
 const TABS = [
@@ -75,7 +76,12 @@ const NEW_MEMBER_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 async function PeopleTab({
   role,
 }: Readonly<{ role: "FREELANCER" | "CLIENT" }>) {
-  const people = await listProfilesByRole(role);
+  const [people, pro] = await Promise.all([
+    listProfilesByRole(role),
+    role === "FREELANCER"
+      ? currentProIds()
+      : Promise.resolve(new Set<string>()),
+  ]);
 
   if (people.length === 0) {
     return (
@@ -102,6 +108,11 @@ async function PeopleTab({
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 truncate text-sm font-medium text-zinc-950 dark:text-zinc-50">
                     {p.full_name}
+                    {pro.has(p.id) ? (
+                      <span className="rounded-full bg-zinc-900 px-1.5 py-0.5 text-[0.65rem] font-semibold text-white dark:bg-zinc-100 dark:text-zinc-900">
+                        Pro
+                      </span>
+                    ) : null}
                     {isNew ? (
                       <span className="rounded-full bg-brand-muted text-brand px-1.5 py-0.5 text-[0.65rem] font-semibold">
                         Yeni
