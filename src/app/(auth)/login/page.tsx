@@ -68,15 +68,16 @@ function LoginForm() {
         </Link>
         <div className="max-w-[34ch]">
           <p className="text-3xl leading-tight font-medium tracking-tight text-zinc-50">
-            Teslim ettin, itiraz gelmedi. Kabul edilmiş sayılır.
+            Doğru freelancer&apos;ı seç, doğrudan ondan teklif iste.
           </p>
           <p className="mt-4 text-sm leading-relaxed text-zinc-400">
-            Sözleşmedeki süre dolduğunda onay kendiliğinden gerçekleşir ve zaman
-            damgasıyla kayda geçer. Beklemek varsayılan değildir.
+            Freelancer&apos;lar profil ve referans projeleriyle listelenir.
+            Müşteri birini seçip teklif ister, anlaşınca sözleşme panelde
+            birlikte hazırlanır.
           </p>
         </div>
         <span className="text-xs text-zinc-600">
-          Sözleşme, aşama ve kabul kaydı
+          Profil, referans, teklif ve sözleşme
         </span>
       </section>
 
@@ -94,7 +95,7 @@ function LoginForm() {
             Giriş yap
           </h1>
           <p className="mt-1 mb-8 text-sm text-zinc-500">
-            Sözleşmelerine, teslimlerine ve makbuzlarına eriş.
+            Profiline, taleplerine ve sözleşmelerine eriş.
           </p>
 
           <Suspense fallback={null}>

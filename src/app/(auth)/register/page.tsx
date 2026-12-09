@@ -14,13 +14,13 @@ const INITIAL: AuthFormState = { error: null };
 const ROLES = [
   {
     value: "FREELANCER",
-    label: "Freelancerım",
-    hint: "İş teslim ediyorum, makbuz kesiyorum",
+    label: "Freelancer'ım",
+    hint: "Profil açıp referans projelerimi yayınlayacağım",
   },
   {
     value: "CLIENT",
-    label: "İşverenim",
-    hint: "İş veriyorum, teslimi QA raporuyla onaylıyorum",
+    label: "İş yaptıracağım",
+    hint: "Freelancer seçip doğrudan ondan teklif isteyeceğim",
   },
 ] as const;
 
@@ -49,15 +49,16 @@ function RegisterForm() {
         </Link>
         <div className="max-w-[34ch]">
           <p className="text-3xl leading-tight font-medium tracking-tight text-zinc-50">
-            Sözleşme imzalanır, aşamalar tek tek kapanır.
+            Referanslarını göster, doğru müşteri seni seçsin.
           </p>
           <p className="mt-4 text-sm leading-relaxed text-zinc-400">
-            Her aşamanın bedeli, kesintisi ve teslim tarihi baştan yazılıdır.
-            Kim neyi ne zaman onayladı, silinemeyen bir defterde durur.
+            Hesap açmak ücretsiz. Freelancer&apos;san profilini ve geçmiş
+            işlerini yayınlarsın. İş yaptıracaksan beğendiğin freelancer&apos;dan
+            doğrudan teklif istersin.
           </p>
         </div>
         <span className="text-xs text-zinc-600">
-          Sözleşme, aşama ve kabul kaydı
+          Profil, referans, teklif ve sözleşme
         </span>
       </section>
 
@@ -75,7 +76,7 @@ function RegisterForm() {
             Hesap oluştur
           </h1>
           <p className="mt-1 mb-8 text-sm text-zinc-500">
-            Freelancer teslim eder, işveren QA raporuyla onaylar.
+            Ücretsiz. Profilini aç ya da işin için freelancer bul.
           </p>
 
           <form action={formAction} className="flex flex-col gap-5">

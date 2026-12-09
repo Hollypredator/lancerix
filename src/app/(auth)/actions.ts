@@ -11,6 +11,30 @@ import { loginSchema, registerSchema } from "@/lib/validations/auth";
 
 export type AuthFormState = { error: string | null };
 
+/**
+ * Supabase Auth answers in English; the forms are Turkish. Known codes get a
+ * Turkish sentence, anything else a generic one (the raw message can leak
+ * details such as rate-limit internals).
+ */
+function authErrorMessage(error: { code?: string; message: string }): string {
+  switch (error.code) {
+    case "invalid_credentials":
+      return "E-posta ya da parola hatalı.";
+    case "email_not_confirmed":
+      return "Giriş yapmadan önce e-posta adresini doğrulaman gerekiyor.";
+    case "user_already_exists":
+    case "email_exists":
+      return "Bu e-posta ile kayıtlı bir hesap zaten var. Giriş yapmayı dene.";
+    case "weak_password":
+      return "Bu parola çok zayıf. Daha uzun ya da tahmini zor bir parola seç.";
+    case "over_request_rate_limit":
+    case "over_email_send_rate_limit":
+      return "Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.";
+    default:
+      return "Bir sorun oluştu, lütfen tekrar dene.";
+  }
+}
+
 export async function login(
   _prev: AuthFormState,
   formData: FormData,
@@ -19,12 +43,12 @@ export async function login(
     email: formData.get("email"),
     password: formData.get("password"),
   });
-  if (!parsed.success) return { error: "Enter a valid email and password." };
+  if (!parsed.success) return { error: "Geçerli bir e-posta ve parola gir." };
 
   const next = safeNextPath(formData.get("next")?.toString());
   const supabase = await createClient();
   const { data: signInData, error } = await supabase.auth.signInWithPassword(parsed.data);
-  if (error) return { error: error.message };
+  if (error) return { error: authErrorMessage(error) };
 
   let destination: Route = "/dashboard";
   if (!next && signInData.user) {
@@ -59,7 +83,7 @@ export async function register(
     referralSource: formData.get("referralSource"),
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Invalid details." };
+    return { error: parsed.error.issues[0]?.message ?? "Bilgileri kontrol edip tekrar dene." };
   }
 
   const next = safeNextPath(formData.get("next")?.toString());
@@ -77,7 +101,7 @@ export async function register(
       data: { full_name: fullName, role, referral_source: referralSource },
     },
   });
-  if (error) return { error: error.message };
+  if (error) return { error: authErrorMessage(error) };
 
   // Supabase returns a session here only when email confirmation is switched
   // off for the project. Branching on it means the app is correct under both

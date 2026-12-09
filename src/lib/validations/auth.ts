@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 export const loginSchema = z.object({
-  email: z.email(),
-  password: z.string().min(8, "Password must be at least 8 characters."),
+  email: z.email("Geçerli bir e-posta adresi gir."),
+  password: z.string().min(8, "Parola en az 8 karakter olmalı."),
 });
 
 /**
@@ -19,7 +19,7 @@ export const REFERRAL_SOURCES = [
 export type ReferralSource = (typeof REFERRAL_SOURCES)[number];
 
 export const registerSchema = loginSchema.extend({
-  fullName: z.string().min(2, "Enter your full name."),
+  fullName: z.string().min(2, "Ad soyadını yaz."),
   role: z.enum(["FREELANCER", "CLIENT"]),
   // Optional: the empty "prefer not to say" option in the form submits "",
   // which is normalized to null rather than rejected.

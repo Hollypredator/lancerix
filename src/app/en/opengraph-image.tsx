@@ -4,7 +4,7 @@ import { OG_IMAGE_SIZE, renderOgImage } from "@/lib/og-image";
 
 export const size = OG_IMAGE_SIZE;
 export const contentType = "image/png";
-export const alt = "Lancerix — Independent Code Verification";
+export const alt = "Lancerix - Freelancer marketplace";
 
 /**
  * Overrides src/app/opengraph-image.tsx for every route under /en -- Next
@@ -13,5 +13,5 @@ export const alt = "Lancerix — Independent Code Verification";
  * card instead of the Turkish default.
  */
 export default function Image() {
-  return new ImageResponse(renderOgImage("Independent Code Verification"), size);
+  return new ImageResponse(renderOgImage("Freelancer marketplace"), size);
 }

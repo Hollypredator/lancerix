@@ -40,9 +40,9 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const DEFAULT_TITLE = "Lancerix — Bağımsız Kod Doğrulama";
+const DEFAULT_TITLE = "Lancerix - Freelancer pazar yeri";
 const DEFAULT_DESCRIPTION =
-  "Bağımsız kod doğrulama: freelancer ve ajans projelerinde teslim ile kabul arasındaki belirsizliği, kabul kriterlerine dayalı, zaman damgalı bir raporla ortadan kaldırıyoruz.";
+  "Freelancer'lar profil ve referans projeleriyle listelenir. İşine uygun olanı seç, doğrudan ondan teklif iste, sözleşmeyi birlikte hazırlayın.";
 
 /**
  * Fallback only -- every real public page overrides this via pageMetadata()
