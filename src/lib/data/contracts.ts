@@ -2,6 +2,7 @@ import "server-only";
 
 import type { Enums, Tables } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
+import { currentSignatures } from "@/lib/contracts/offer-version";
 import { deadlineUrgency, stalenessLevel } from "@/lib/data/urgency";
 
 export type EscrowStatus = Enums<"escrow_status">;
@@ -78,7 +79,7 @@ export async function listContracts(
   );
 
   const [signedContractIds, latestDeliveryByContract] = await Promise.all([
-    mySignedContractIds(supabase, rows.map((c) => c.id), userId),
+    mySignedContractIds(supabase, rows, userId),
     latestDeliveryByContractId(
       supabase,
       rows.filter((c) => c.product_type === "QA_ONLY").map((c) => c.id),
@@ -108,21 +109,26 @@ export async function listContracts(
   });
 }
 
-/** Contract ids among `contractIds` the caller has already signed. */
+/** Contract ids among `contracts` the caller has signed in their current offer version. */
 async function mySignedContractIds(
   supabase: Awaited<ReturnType<typeof createClient>>,
-  contractIds: string[],
+  contracts: ReadonlyArray<{ id: string; offer_version: number }>,
   userId: string,
 ): Promise<Set<string>> {
-  if (contractIds.length === 0) return new Set();
+  if (contracts.length === 0) return new Set();
   const { data, error } = await supabase
     .from("contract_signatures")
-    .select("contract_id")
-    .in("contract_id", contractIds)
+    .select("contract_id, offer_version")
+    .in("contract_id", contracts.map((c) => c.id))
     .eq("signer_id", userId);
 
   if (error) throw error;
-  return new Set((data ?? []).map((s) => s.contract_id));
+  const version = new Map(contracts.map((c) => [c.id, c.offer_version]));
+  return new Set(
+    (data ?? [])
+      .filter((s) => version.get(s.contract_id) === s.offer_version)
+      .map((s) => s.contract_id),
+  );
 }
 
 type LatestDelivery = {
@@ -323,11 +329,12 @@ export async function getContract(
 
   const counterparty = counterpartyName(data, userId, names);
   const milestones = sortMilestones(data.milestones);
+  const signatures = currentSignatures(data.contract_signatures, data.offer_version);
 
   return {
     ...data,
     milestones,
-    signatures: data.contract_signatures,
+    signatures,
     criteria: [...data.acceptance_criteria].sort((a, b) => a.sequence_no - b.sequence_no),
     qaReviewer: data.qa_reviewers,
     phases: sortPhases(data.workflow_phases),
@@ -339,7 +346,7 @@ export async function getContract(
     needsAction: contractActionState(
       data,
       data.freelancer_id === userId ? "freelancer" : "client",
-      data.contract_signatures.some((s) => s.signer_id === userId),
+      signatures.some((s) => s.signer_id === userId),
       null,
       milestones,
     ),

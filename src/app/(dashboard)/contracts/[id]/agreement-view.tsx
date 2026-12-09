@@ -189,6 +189,7 @@ export function AgreementView({
                 contractId={contract.id}
                 alreadySigned={contract.signatures.some((s) => s.signer_id === userId)}
                 otherPartySigned={contract.signatures.some((s) => s.signer_id !== userId)}
+                offerVersion={contract.offer_version}
               />
             </Panel>
           ) : null}

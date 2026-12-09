@@ -44,33 +44,21 @@ export async function createAgreement(_prev: FormState, formData: FormData): Pro
   );
   if (!request) return FAIL("Bu talebe artık teklif verilemiyor.");
 
+  // One transaction in the database: re-checks the request (locked, OPEN,
+  // addressed to this freelancer), inserts the offer and links the request.
+  // Direct inserts of AGREEMENT rows are refused by RLS.
   const supabase = await createClient();
-  const { data: contract, error } = await supabase
-    .from("contracts")
-    .insert({
-      reference: `LX-${Date.now().toString(36).toUpperCase()}`,
-      title: parsed.data.title,
-      scope_of_work: parsed.data.scopeOfWork,
-      client_id: request.client_id,
-      client_email: "",
-      freelancer_id: session.userId,
-      company_id: null,
-      product_type: "AGREEMENT",
-      project_category: parsed.data.projectCategory,
-      project_amount_kurus: parsed.data.amount,
-      due_date: parsed.data.dueDate,
-      payment_note: parsed.data.paymentNote,
-      revisions_included: parsed.data.revisionsIncluded,
-    })
-    .select("id")
-    .single();
-  if (error) return FAIL(toUserMessage(error, "Teklif kaydedilemedi."));
-
-  const { error: linkError } = await supabase.rpc("convert_project_request", {
+  const { data: contract, error } = await supabase.rpc("create_agreement_offer", {
     p_request_id: request.id,
-    p_contract_id: contract.id,
+    p_title: parsed.data.title,
+    p_scope: parsed.data.scopeOfWork,
+    p_amount_kurus: parsed.data.amount,
+    p_project_category: parsed.data.projectCategory,
+    p_due_date: parsed.data.dueDate,
+    p_payment_note: parsed.data.paymentNote,
+    p_revisions_included: parsed.data.revisionsIncluded,
   });
-  if (linkError) return FAIL(toUserMessage(linkError, "Teklif talebe bağlanamadı."));
+  if (error) return FAIL(toUserMessage(error, "Teklif kaydedilemedi."));
 
   // Best-effort: a failed email must not undo a saved offer.
   await notifyOfferReceived({
