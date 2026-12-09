@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { contractPdfMode } from "@/lib/contracts/agreement-status";
 import { requireSession } from "@/lib/auth/session";
 import { renderContractDocument } from "@/lib/contracts/document";
 import { renderContractPdf } from "@/lib/contracts/pdf";
@@ -26,12 +27,12 @@ export async function GET(
     return NextResponse.json({ error: "not found" }, { status: 404 });
   }
 
-  const type = request.nextUrl.searchParams.get("type");
+  const mode = contractPdfMode(contract.product_type, request.nextUrl.searchParams.get("type"));
 
   let document: string;
   let filename = `${contract.reference}.pdf`;
 
-  if (type === "dossier") {
+  if (mode.dossier) {
     const { listDeliveries, listDeliveryEvents } = await import("@/lib/data/deliveries");
     const { renderArbitrationDossier } = await import("@/lib/contracts/dossier");
     const { hashDocument } = await import("@/lib/contracts/document");
@@ -49,6 +50,8 @@ export async function GET(
             ? session.fullName
             : contract.counterpartyName,
         company: contract.company,
+        freelancerPublicId: contract.freelancerPublicId,
+        clientPublicId: contract.clientPublicId,
       },
       contract.criteria,
     );
@@ -69,6 +72,8 @@ export async function GET(
             ? session.fullName
             : contract.counterpartyName,
         company: contract.company,
+        freelancerPublicId: contract.freelancerPublicId,
+        clientPublicId: contract.clientPublicId,
       },
       contract.criteria,
       contract.milestones,
@@ -97,6 +102,8 @@ export async function GET(
             ? session.fullName
             : contract.counterpartyName,
         company: contract.company,
+        freelancerPublicId: contract.freelancerPublicId,
+        clientPublicId: contract.clientPublicId,
       },
       contract.criteria,
     );
@@ -110,8 +117,8 @@ export async function GET(
 
   const pdfBytes = await renderContractPdf(document, {
     reference: contract.reference,
-    title: type === "dossier" ? `${contract.title} — Bilirkişi Raporu` : contract.title,
-    verifyUrl: `${verifyBaseUrl}/verify/${contract.reference}`,
+    title: mode.dossier ? `${contract.title} — Bilirkişi Raporu` : contract.title,
+    verifyUrl: mode.verifyStamp ? `${verifyBaseUrl}/verify/${contract.reference}` : undefined,
   });
 
   return new NextResponse(Buffer.from(pdfBytes), {

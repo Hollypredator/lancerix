@@ -5,10 +5,14 @@ import { createHash } from "node:crypto";
 import { computeEscrowSplit, formatKurus } from "@/lib/escrow/money";
 import type { AcceptanceCriterion, Contract, Milestone } from "@/lib/data/contracts";
 import { describeCheck } from "@/lib/validations/acceptance-criteria";
+import { projectCategoryLabel } from "@/lib/validations/project-category";
 
 export type DocumentParties = {
   freelancerName: string;
   clientName: string;
+  /** Lancerix public ids, printed for AGREEMENT so the record names accounts, not just names. */
+  freelancerPublicId?: string | null;
+  clientPublicId?: string | null;
   company: {
     legal_name: string;
     vkn: string | null;
@@ -42,9 +46,11 @@ export function renderContractDocument(
     `Referans: ${contract.reference}`,
     "",
     "TARAFLAR",
-    `  Hizmeti veren : ${parties.freelancerName}`,
-    `  Hizmeti alan  : ${parties.clientName}`,
-    parties.company ? billingLine(parties.company) : "  Fatura edilen : —",
+    `  Hizmeti veren : ${withId(parties.freelancerName, contract, parties.freelancerPublicId)}`,
+    `  Hizmeti alan  : ${withId(parties.clientName, contract, parties.clientPublicId)}`,
+    ...(contract.product_type === "AGREEMENT"
+      ? []
+      : [parties.company ? billingLine(parties.company) : "  Fatura edilen : —"]),
     "",
     "KONU",
     `  ${contract.title}`,
@@ -55,15 +61,21 @@ export function renderContractDocument(
   ];
 
   const body =
-    contract.product_type === "QA_ONLY"
-      ? qaOnlyBody(contract, criteria)
-      : escrowBody(contract, milestones);
+    contract.product_type === "AGREEMENT"
+      ? agreementBody(contract)
+      : contract.product_type === "QA_ONLY"
+        ? qaOnlyBody(contract, criteria)
+        : escrowBody(contract, milestones);
 
   const footer = [
     "",
     "İMZALAR",
     "  Hizmeti veren ve hizmeti alan, bu belgenin tamamını okuduklarını ve",
-    "  kabul ettiklerini elektronik imzalarıyla beyan ederler.",
+    // AGREEMENT makes no claim about a legal e-signature; older types keep
+    // their exact text so already-signed hashes still match.
+    contract.product_type === "AGREEMENT"
+      ? "  kabul ettiklerini Lancerix üzerinden verdikleri onayla beyan ederler."
+      : "  kabul ettiklerini elektronik imzalarıyla beyan ederler.",
     "",
   ];
 
@@ -114,6 +126,43 @@ function qaOnlyBody(
       `Bu sözleşmeye ilişkin imzalar, teslimler, doğrulama sonuçları, onaylar ve süre aşımıyla oluşan kabuller; zaman damgası ve belge özeti ile birlikte değiştirilemez bir kayıt defterinde tutulur.`,
     ),
   ];
+}
+
+/**
+ * AGREEMENT: the marketplace contract. Payment is settled between the parties
+ * outside the platform and Lancerix takes no fee, so the body is the terms
+ * both sides agreed in the offer and nothing else: no fee, withholding,
+ * objection window or milestones.
+ */
+function agreementBody(contract: Contract): string[] {
+  return [
+    "BEDEL VE TESLİM",
+    `  Kategori      : ${projectCategoryLabel(contract.project_category)}`,
+    `  Toplam bedel  : ${formatKurus(contract.project_amount_kurus)}`,
+    `  Teslim tarihi : ${contract.due_date ?? "Belirtilmedi"}`,
+    `  Dahil revizyon: ${contract.revisions_included ?? 0}`,
+    "",
+    "REVİZYON",
+    wrap(
+      `Hizmeti alan, sözleşme imzalandıktan sonra işe en fazla ${contract.revisions_included ?? 0} revizyon isteyebilir. Bu sayının üzerindeki revizyonlar taraflar arasında ayrıca kararlaştırılır.`,
+    ),
+    "",
+    "ÖDEME",
+    ...(contract.payment_note ? [indent(contract.payment_note), ""] : []),
+    wrap(
+      "Ödeme taraflar arasında platform dışında yapılır; Lancerix ödemeye taraf değildir, para tutmaz ve işlemden ücret almaz.",
+    ),
+    "",
+    "KAYIT",
+    wrap(
+      "Bu sözleşmenin imzaları ve kullanılan revizyon hakları zaman damgası ve belge özeti ile birlikte kayıt altında tutulur. Platform bu sözleşmenin tarafı değildir; yalnızca kaydı tutar.",
+    ),
+  ];
+}
+
+/** AGREEMENT parties carry their Lancerix id; older contract texts stay byte-identical. */
+function withId(name: string, contract: Contract, publicId: string | null | undefined): string {
+  return contract.product_type === "AGREEMENT" && publicId ? `${name} (Lancerix ID: ${publicId})` : name;
 }
 
 /** QA_PLUS_ESCROW: the original milestone/escrow contract body, unchanged. */

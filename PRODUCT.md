@@ -8,17 +8,17 @@ web
 
 ## Users
 
-- **Freelancer** (primary, pays): Turkish-speaking independent worker (design, software, video, marketing...) who wants to be found and hired for fixed-scope services. Opens the panel to publish listings, see incoming quote requests, turn a request into a signed contract, and manage Pro/boost.
-- **Client** (secondary): a person or small company who browses listings, asks one freelancer for a quote, and follows the resulting contracts.
+- **Freelancer** (primary, pays for Pro): Turkish-speaking independent worker (design, software, video, marketing...) who wants to be found and hired. Opens the panel to complete a profile with reference projects, answer quote requests with offers, and follow signed agreements.
+- **Client** (secondary, never pays): a person or small company who browses the directory, asks a freelancer for a quote, reviews the offer and signs it.
 - **Admin**: the founder; operates moderation and users.
 
 ## Product Purpose
 
-Lancerix is a freelancer marketing platform only ("reverse Fiverr"): a freelancer publishes fixed-scope service listings, a client filters and picks one and asks for a quote, a contract is generated from the listing package, both parties sign. Success = a freelancer gets found and hired. Revenue is a low-effort freelancer membership (Pro) plus one-time listing boosts; clean exit, not VC growth.
+Lancerix is a freelancer marketing platform only ("reverse Fiverr"): a freelancer completes a profile and adds reference projects, a client filters the directory, picks a freelancer and asks for a quote, the freelancer answers with an offer (scope, total price, due date, included revisions, payment note), the client may ask for changes, and both sign. **Payment happens between the parties outside the platform; Lancerix takes no fee on work and holds no money** (founder, 2026-12-09). After signing, the platform only counts the included revisions the client uses. Success = a freelancer gets found and hired. Revenue is a low-effort freelancer membership (Pro) plus one-time profile boosts; clean exit, not VC growth.
 
 ## Positioning
 
-The contract is generated from the listing package, so "found" becomes "hired" in one flow; a request is addressed to exactly one freelancer (no bidding, no auction).
+A quote request becomes a signed agreement in one flow: the offer is the contract text. No escrow, no commission.
 
 ## Operating Context
 
@@ -26,8 +26,9 @@ Direction decided by the founder on 2026-12-08 (docs/designs/lancerix-freelancer
 
 ## Capabilities and Constraints
 
-- Listings (`/freelancer/listings`), public grid `/ilanlar`, quote request, request inbox `/freelancer/requests`, contract wizard prefilled from the listing, contracts list.
-- Freelancer Pro ($9/mo): 20 live listings (free: 3), "Pro" badge, listed first. Boost ($3 one-time, 7 days): featured strip, max 6 per category. No job-guarantee claims anywhere.
+- Profile + reference projects (`/freelancer/profile`), public directory `/freelancerlar`, quote request from a profile, request inbox `/freelancer/requests`, offer form `/freelancer/new?request=<id>`, AGREEMENT contract view `/contracts/[id]` (sign, ask for changes, reject, revision rights), contract lists for both roles.
+- Freelancer Pro: more reference projects (free 3, Pro 20), "Pro" badge, listed first. Boost (one-time, 7 days): featured strip. No job-guarantee claims anywhere.
+- Escrow earnings, receipts, payout settings, priced listings, delivery approvals and platform invoices are out of scope; their URLs redirect to the overviews (`src/lib/legacy-panel-redirects.ts`).
 - Money is integer kurus; Turkish UI copy; TR is source of truth.
 - Dashboard role nav lives in `src/app/(dashboard)/layout.tsx`; shell primitives in `src/components/page-shell.tsx` and `dashboard-nav.tsx`.
 

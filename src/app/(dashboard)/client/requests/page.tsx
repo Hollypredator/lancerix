@@ -1,3 +1,4 @@
+import type { Route } from "next";
 import Link from "next/link";
 
 import { EmptyState, PageHeading } from "@/components/page-shell";
@@ -5,8 +6,11 @@ import { ProjectRequestCard } from "@/components/project-request-card";
 import { requireRole } from "@/lib/auth/session";
 import { listOutgoingRequests } from "@/lib/data/project-requests";
 
-import { ProjectRequestForm } from "./request-form";
-
+/**
+ * The quote requests this client sent. A request is sent from a freelancer's
+ * profile ("Teklif iste"), so this page only follows them; the old "invite
+ * your developer" form is gone (ProjectRequestForm stays in the repo, unused).
+ */
 export default async function ClientRequestsPage() {
   const session = await requireRole("CLIENT");
   const requests = await listOutgoingRequests(session.userId);
@@ -14,43 +18,48 @@ export default async function ClientRequestsPage() {
   return (
     <div className="flex flex-col gap-8">
       <PageHeading
-        title="Geliştirici çağır"
-        subtitle="Birlikte çalıştığın geliştiriciyi Lancerix'e çağır. Talebi o sözleşmeye dönüştürür; kapsamı ve fazları yazan taraf o olur."
+        title="Tekliflerim"
+        subtitle="Freelancer'lardan istediğin teklifler ve durumları."
       />
 
-      <ProjectRequestForm />
-
-      <div className="flex flex-col gap-4">
-        <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">
-          Gönderdiğin talepler
-        </h2>
-
-        {requests.length === 0 ? (
-          <EmptyState
-            title="Henüz talep göndermedin"
-            description="Yukarıdaki formla geliştiricini çağırdığında talebin durumu burada görünür."
-          />
-        ) : (
-          <div className="flex flex-col gap-4">
-            {requests.map((request) => (
-              <ProjectRequestCard
-                key={request.id}
-                request={request}
-                counterpartyLabel="Geliştirici"
-              >
-                {request.status === "CONVERTED" && request.contract_id ? (
+      {requests.length === 0 ? (
+        <EmptyState
+          title="Henüz teklif istemedin"
+          description="Bir freelancer'ın profilinde 'Teklif iste' dediğinde talebin burada görünür."
+        >
+          <Link
+            href={"/freelancerlar" as Route}
+            className="inline-flex items-center rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-brand-foreground hover:bg-brand/90"
+          >
+            Freelancer bul
+          </Link>
+        </EmptyState>
+      ) : (
+        <div className="flex flex-col gap-4">
+          {requests.map((request) => (
+            <ProjectRequestCard key={request.id} request={request} counterpartyLabel="Freelancer">
+              <div className="flex flex-wrap gap-4">
+                {request.counterpartyPublicId ? (
                   <Link
-                    href={`/contracts/${request.contract_id}`}
-                    className="self-start text-xs font-semibold text-brand underline underline-offset-4"
+                    href={`/freelancerlar/${request.counterpartyPublicId}` as Route}
+                    className="text-xs font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground"
                   >
-                    Sözleşmeyi gör →
+                    Profili gör
                   </Link>
                 ) : null}
-              </ProjectRequestCard>
-            ))}
-          </div>
-        )}
-      </div>
+                {request.status === "CONVERTED" && request.contract_id ? (
+                  <Link
+                    href={`/contracts/${request.contract_id}` as Route}
+                    className="text-xs font-semibold text-brand underline underline-offset-4"
+                  >
+                    Teklifi aç →
+                  </Link>
+                ) : null}
+              </div>
+            </ProjectRequestCard>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -130,6 +130,74 @@ export async function notifyContractInvite({
   });
 }
 
+/**
+ * A freelancer sent (or, after a revision request or rejection, re-sent) an
+ * offer on the client's quote request. The client signing it is what turns
+ * the request into a hire, so they hear about it right away.
+ */
+export async function notifyOfferReceived({
+  toUserId,
+  contractId,
+  contractTitle,
+  freelancerName,
+  revised,
+}: Readonly<{
+  toUserId: string;
+  contractId: string;
+  contractTitle: string;
+  freelancerName: string;
+  revised: boolean;
+}>): Promise<SendResult> {
+  const to = await addressOf(toUserId);
+  if (!to) return { ok: false, reason: "no address on file for that account" };
+
+  return sendEmail({
+    to,
+    subject: revised ? `Teklif güncellendi: ${contractTitle}` : `Yeni teklif: ${contractTitle}`,
+    body: [
+      revised
+        ? `${freelancerName} teklifini güncelledi.`
+        : `${freelancerName} talebine bir teklif gönderdi.`,
+      "",
+      `Teklif: ${contractTitle}`,
+      `İncele ve imzala: ${appUrlFor(`/contracts/${contractId}`)}`,
+      "",
+      "Ödeme aranızda, platform dışında yapılır; Lancerix ücret almaz.",
+    ].join("\n"),
+  });
+}
+
+/** The client spent one of the agreement's included revisions. */
+export async function notifyRevisionRequested({
+  toUserId,
+  contractId,
+  contractTitle,
+  clientName,
+  used,
+  included,
+}: Readonly<{
+  toUserId: string;
+  contractId: string;
+  contractTitle: string;
+  clientName: string;
+  used: number;
+  included: number;
+}>): Promise<SendResult> {
+  const to = await addressOf(toUserId);
+  if (!to) return { ok: false, reason: "no address on file for that account" };
+
+  return sendEmail({
+    to,
+    subject: `Revizyon isteği: ${contractTitle}`,
+    body: [
+      `${clientName} bir revizyon istedi (${used}/${included}).`,
+      "",
+      `Sözleşme: ${contractTitle}`,
+      `Notu oku: ${appUrlFor(`/contracts/${contractId}#mesajlar`)}`,
+    ].join("\n"),
+  });
+}
+
 export async function notifySignatureRequested({
   toUserId,
   fallbackEmail,

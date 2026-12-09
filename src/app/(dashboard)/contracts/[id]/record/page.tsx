@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Download, ShieldCheck, CheckCircle2, AlertTriangle, FileCode, Clock, ExternalLink } from "lucide-react";
 
+import { AgreementRecord } from "@/app/(dashboard)/contracts/[id]/record/agreement-record";
 import { PageHeading, Panel } from "@/components/page-shell";
 import { StatusBadge } from "@/components/status-badge";
 import { requireSession } from "@/lib/auth/session";
@@ -59,10 +60,25 @@ export default async function ContractRecordPage({
           ? session.fullName
           : contract.counterpartyName,
       company: contract.company,
+      freelancerPublicId: contract.freelancerPublicId,
+      clientPublicId: contract.clientPublicId,
     },
     contract.criteria,
   );
   const currentHash = hashDocument(document);
+
+  if (contract.product_type === "AGREEMENT") {
+    return (
+      <AgreementRecord
+        contractId={contract.id}
+        reference={contract.reference}
+        title={contract.title}
+        document={document}
+        currentHash={currentHash}
+        signatures={contract.signatures}
+      />
+    );
+  }
 
   const supabase = await createClient();
   const [deliveries, { data: ledger }] = await Promise.all([

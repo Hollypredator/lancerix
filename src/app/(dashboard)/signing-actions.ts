@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 
 import { requireSession } from "@/lib/auth/session";
 import { hashDocument, renderContractDocument } from "@/lib/contracts/document";
+import { isStaleOffer } from "@/lib/contracts/offer-version";
 import { TERMS_VERSION } from "@/lib/contracts/terms";
 import { getContract } from "@/lib/data/contracts";
 import { FAIL, OK, toUserMessage, type FormState } from "@/lib/forms";
@@ -43,6 +44,9 @@ export async function signContract(
   if (contract.freelancer_id !== session.userId && contract.client_id !== session.userId) {
     return FAIL("Bu sözleşmeyi imzalama yetkiniz yok.");
   }
+  if (isStaleOffer(contract.product_type, formData.get("offerVersion"), contract.offer_version)) {
+    return FAIL("Teklif sen sayfayı açtıktan sonra değişti. Sayfayı yenileyip güncel şartları oku.");
+  }
 
   const document = renderContractDocument(
     contract,
@@ -57,6 +61,8 @@ export async function signContract(
           ? session.fullName
           : contract.counterpartyName,
       company: contract.company,
+      freelancerPublicId: contract.freelancerPublicId,
+      clientPublicId: contract.clientPublicId,
     },
     contract.criteria,
   );

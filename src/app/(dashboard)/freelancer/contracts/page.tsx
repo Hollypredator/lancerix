@@ -14,13 +14,13 @@ export default async function FreelancerContractsPage() {
     <div className="flex flex-col gap-8">
       <PageHeading
         title="Sözleşmeler"
-        subtitle="Müşterilerle imzaladığın ve hazırlamakta olduğun sözleşmeler."
+        subtitle="Gönderdiğin teklifler ve imzalanan sözleşmeler."
         action={
           <Link
-            href={"/freelancer/new" as Route}
+            href={"/freelancer/requests" as Route}
             className="inline-flex items-center rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-brand-foreground transition-colors hover:bg-brand/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
-            Yeni sözleşme
+            Gelen talepler
           </Link>
         }
       />
@@ -28,8 +28,7 @@ export default async function FreelancerContractsPage() {
         <ContractList contracts={contracts} />
       ) : (
         <p className="text-sm text-muted-foreground">
-          Henüz sözleşmen yok. Gelen bir teklif talebini sözleşmeye çevirdiğinde ya da kendin
-          hazırladığında burada listelenir.
+          Henüz teklifin yok. Gelen bir talebe teklif verdiğinde burada listelenir.
         </p>
       )}
     </div>

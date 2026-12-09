@@ -29,11 +29,14 @@ export function MessageThread({
   messages,
   phaseId = null,
   compact = false,
+  readOnly = false,
 }: Readonly<{
   contractId: string;
   messages: MessageRow[];
   phaseId?: string | null;
   compact?: boolean;
+  /** Someone who is not a party (an admin) reads the thread but cannot post. */
+  readOnly?: boolean;
 }>) {
   const [state, action] = useActionState(postMessage, INITIAL);
   const formRef = useRef<HTMLFormElement>(null);
@@ -86,26 +89,28 @@ export function MessageThread({
         </ol>
       )}
 
-      <form ref={formRef} action={action} className="flex flex-col gap-2">
-        <input type="hidden" name="contractId" value={contractId} />
-        {phaseId ? <input type="hidden" name="phaseId" value={phaseId} /> : null}
-        <textarea
-          name="body"
-          rows={compact ? 2 : 3}
-          required
-          maxLength={4000}
-          placeholder={
-            phaseId
-              ? "Bu faz hakkında bir not veya soru yaz..."
-              : "Bir soru sor veya düzeltme notu yaz..."
-          }
-          className="focus:border-brand focus:ring-brand/20 w-full rounded-xl border border-zinc-200/80 bg-white px-3.5 py-2.5 text-sm text-zinc-950 shadow-xs focus:ring-2 focus:outline-none dark:border-zinc-800/80 dark:bg-zinc-900 dark:text-zinc-50"
-        />
-        <FormFeedback state={state} />
-        <SubmitButton className="self-end" pendingLabel="Gönderiliyor...">
-          Gönder
-        </SubmitButton>
-      </form>
+      {readOnly ? null : (
+        <form ref={formRef} action={action} className="flex flex-col gap-2">
+          <input type="hidden" name="contractId" value={contractId} />
+          {phaseId ? <input type="hidden" name="phaseId" value={phaseId} /> : null}
+          <textarea
+            name="body"
+            rows={compact ? 2 : 3}
+            required
+            maxLength={4000}
+            placeholder={
+              phaseId
+                ? "Bu faz hakkında bir not veya soru yaz..."
+                : "Bir soru sor veya düzeltme notu yaz..."
+            }
+            className="focus:border-brand focus:ring-brand/20 w-full rounded-xl border border-zinc-200/80 bg-white px-3.5 py-2.5 text-sm text-zinc-950 shadow-xs focus:ring-2 focus:outline-none dark:border-zinc-800/80 dark:bg-zinc-900 dark:text-zinc-50"
+          />
+          <FormFeedback state={state} />
+          <SubmitButton className="self-end" pendingLabel="Gönderiliyor...">
+            Gönder
+          </SubmitButton>
+        </form>
+        )}
     </div>
   );
 }

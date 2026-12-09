@@ -1,21 +1,46 @@
 import type { Route } from "next";
 import Link from "next/link";
 
-import { NeedsActionList } from "@/components/needs-action-list";
+import { Money } from "@/components/money";
 import { PageHeading } from "@/components/page-shell";
-import { ContractList } from "@/components/panel/contract-list";
 import { requireRole } from "@/lib/auth/session";
 import { listContracts } from "@/lib/data/contracts";
 import { listIncomingRequests } from "@/lib/data/project-requests";
-import { formatKurus } from "@/lib/escrow/money";
+import { listingChecklist } from "@/lib/directory/listing-checklist";
 import { createClient } from "@/lib/supabase/server";
-
-const FREE_REF_LIMIT = 3;
-const PRO_REF_LIMIT = 20;
+import { FREE_REFERENCE_LIMIT, PRO_REFERENCE_LIMIT } from "@/lib/validations/directory";
+import { isOfferAwaitingAnswer } from "@/lib/contracts/agreement-status";
 
 const linkClass =
   "text-sm font-semibold text-brand underline-offset-4 hover:underline focus-visible:underline";
+const primaryButton =
+  "inline-flex items-center rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-brand-foreground transition-colors hover:bg-brand/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+const rowLink =
+  "flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-muted/60 focus-visible:bg-muted/60";
 
+function daysAgo(iso: string): string {
+  const days = Math.floor((Date.now() - Date.parse(iso)) / 86_400_000);
+  if (days <= 0) return "bugün";
+  if (days === 1) return "dün";
+  return `${days} gün önce`;
+}
+
+function SectionTitle({ id, children, action }: Readonly<{ id: string; children: React.ReactNode; action?: React.ReactNode }>) {
+  return (
+    <div className="flex items-baseline justify-between gap-3">
+      <h2 id={id} className="text-base font-semibold text-foreground">
+        {children}
+      </h2>
+      {action}
+    </div>
+  );
+}
+
+/**
+ * The freelancer's day in one screen: is my profile findable, who asked me
+ * for an offer, which offers wait on the client, which agreements are live.
+ * Every number here is a real count; nothing is estimated or invented.
+ */
 export default async function FreelancerOverviewPage() {
   const session = await requireRole("FREELANCER");
   const supabase = await createClient();
@@ -25,7 +50,7 @@ export default async function FreelancerOverviewPage() {
     listIncomingRequests(session.userId),
     supabase
       .from("profiles")
-      .select("is_listed, featured_until")
+      .select("headline, bio, services, is_listed, featured_until")
       .eq("id", session.userId)
       .single(),
     supabase
@@ -39,121 +64,207 @@ export default async function FreelancerOverviewPage() {
       .maybeSingle(),
   ]);
 
-  const listed = profileRes.data?.is_listed === true;
-  const featured =
-    !!profileRes.data?.featured_until && new Date(profileRes.data.featured_until) > new Date();
+  const profile = profileRes.data;
+  const listed = profile?.is_listed === true;
+  const featuredUntil =
+    profile?.featured_until && new Date(profile.featured_until) > new Date() ? new Date(profile.featured_until) : null;
   const refCount = refsRes.count ?? 0;
   const m = membershipRes.data;
   const isPro =
     m?.status === "ACTIVE" ||
     (m?.status === "CANCELED" && !!m.current_period_end && new Date(m.current_period_end) > new Date());
+  const refLimit = isPro ? PRO_REFERENCE_LIMIT : FREE_REFERENCE_LIMIT;
 
-  const limit = isPro ? PRO_REF_LIMIT : FREE_REF_LIMIT;
-  const openRequests = requests.filter((r) => r.status === "OPEN").length;
-  const waitingOnMe = contracts.filter((c) => c.needsAction !== null).length;
+  const checklist = listingChecklist({
+    headline: profile?.headline ?? null,
+    bio: profile?.bio ?? null,
+    services: profile?.services ?? null,
+    referenceCount: refCount,
+    isListed: listed,
+  });
 
-  const nothingPending = openRequests === 0 && waitingOnMe === 0 && listed;
+  const openRequests = requests.filter((r) => r.status === "OPEN");
+  const agreements = contracts.filter((c) => c.product_type === "AGREEMENT");
+  const pendingOffers = agreements.filter((c) => isOfferAwaitingAnswer(c.status));
+  const activeAgreements = agreements.filter((c) => c.status === "ACTIVE");
+  const firstName = session.fullName.split(" ")[0] ?? session.fullName;
 
   return (
     <div className="flex flex-col gap-10">
       <PageHeading
-        title="Genel Bakış"
-        subtitle="Profilin, gelen talepler ve sözleşmelerin tek yerde."
+        title={`Merhaba, ${firstName}`}
+        subtitle="Profilin, gelen talepler ve tekliflerin tek yerde."
         action={
-          <Link
-            href={"/freelancer/profile" as Route}
-            className="inline-flex items-center rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-brand-foreground transition-colors hover:bg-brand/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-          >
-            Profilim
-          </Link>
+          listed ? (
+            <Link href={`/freelancerlar/${session.publicId}` as Route} className={primaryButton}>
+              Profilimi gör
+            </Link>
+          ) : (
+            <Link href={"/freelancer/profile" as Route} className={primaryButton}>
+              Profili tamamla
+            </Link>
+          )
         }
       />
 
-      <section aria-labelledby="next-steps" className="flex flex-col gap-3">
-        <h2 id="next-steps" className="text-base font-semibold text-foreground">
-          Sıradaki adımlar
-        </h2>
-
-        {openRequests > 0 ? (
-          <Link
-            href={"/freelancer/requests" as Route}
-            className="flex items-center justify-between gap-3 rounded-xl border border-brand/40 bg-brand-muted px-4 py-3 text-sm transition-colors hover:border-brand focus-visible:border-brand"
-          >
-            <span className="font-medium text-foreground">
-              {openRequests} yeni teklif talebi cevap bekliyor
-            </span>
-            <span className="shrink-0 font-semibold text-brand">İncele</span>
-          </Link>
-        ) : null}
-
-        <NeedsActionList contracts={contracts} />
-
-        {!listed ? (
-          <div className="rounded-xl border border-border bg-card px-4 py-3 text-sm">
-            <p className="font-medium text-foreground">Profilin yayında değil, müşteriler seni bulamaz.</p>
-            <p className="mt-1 text-muted-foreground">
-              Referans projelerini ekle ve profilini yayına al; müşteriler seni listeden seçip teklif ister.
-            </p>
-            <Link href={"/freelancer/profile" as Route} className={`${linkClass} mt-2 inline-block`}>
-              Profili tamamla
+      <section aria-labelledby="profile-status" className="rounded-xl border border-border bg-card p-5">
+        <SectionTitle
+          id="profile-status"
+          action={
+            <Link href={"/freelancer/profile" as Route} className={linkClass}>
+              Yönet
             </Link>
-          </div>
-        ) : null}
+          }
+        >
+          Profil durumu
+        </SectionTitle>
 
-        {nothingPending ? (
-          <p className="text-sm text-muted-foreground">Bekleyen bir iş yok.</p>
-        ) : null}
-      </section>
-
-      <section aria-labelledby="my-profile" className="flex flex-col gap-3">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 id="my-profile" className="text-base font-semibold text-foreground">
-            Profilin
-            <span className="tnum ml-2 text-sm font-normal text-muted-foreground">
-              {refCount} / {limit} referans projesi
+        {listed ? (
+          <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-foreground">
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <span aria-hidden className="size-2 rounded-full bg-emerald-500" />
+              Yayında
             </span>
-          </h2>
-          <Link href={"/freelancer/profile" as Route} className={linkClass}>
-            Yönet
-          </Link>
-        </div>
+            {featuredUntil ? (
+              <span className="text-muted-foreground">
+                · Öne çıkıyor ({featuredUntil.toLocaleDateString("tr-TR")} tarihine kadar)
+              </span>
+            ) : null}
+            {isPro ? <span className="rounded-full bg-brand/10 px-2 py-0.5 text-xs font-semibold text-brand">Pro</span> : null}
+          </p>
+        ) : (
+          <>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Profilin yayında değil; müşteriler seni listede göremez.
+              {checklist.readyToList ? " Her şey hazır, yayına alabilirsin." : " Eksikleri tamamla:"}
+            </p>
+            <ul className="mt-3 grid gap-1.5 text-sm sm:grid-cols-2">
+              {checklist.items.map((i) => (
+                <li key={i.key} className={i.ok ? "text-foreground" : "text-muted-foreground"}>
+                  <span aria-hidden className={i.ok ? "text-emerald-600" : ""}>
+                    {i.ok ? "✓" : "○"}
+                  </span>{" "}
+                  <span className="sr-only">{i.ok ? "Tamam: " : "Eksik: "}</span>
+                  {i.label}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
 
-        <p className="text-sm text-muted-foreground">
-          {listed ? (featured ? "Yayındasın ve öne çıkıyorsun." : "Profilin yayında.") : "Profilin henüz yayında değil."}
-        </p>
-
-        <p className="text-sm text-muted-foreground">
-          {isPro ? (
-            <>Pro üyesin: 20 referans projesi, Pro rozeti ve liste önceliği.</>
-          ) : (
+        <p className="tnum mt-4 text-sm text-muted-foreground">
+          Referans projeleri: {refCount} / {refLimit}
+          {!isPro ? (
             <>
-              Ücretsiz pakette {FREE_REF_LIMIT} referans projesi ekleyebilirsin. Pro ile {PRO_REF_LIMIT}{" "}
-              referans, rozet ve liste önceliği.{" "}
+              {" · "}
               <Link href={"/freelancer/pro" as Route} className={linkClass}>
                 Pro&apos;yu gör
               </Link>
             </>
-          )}
+          ) : null}
         </p>
       </section>
 
-      <section aria-labelledby="my-contracts" className="flex flex-col gap-3">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 id="my-contracts" className="text-base font-semibold text-foreground">
-            Sözleşmeler
-          </h2>
-          {contracts.length > 4 ? (
-            <Link href={"/freelancer/contracts" as Route} className={linkClass}>
-              Tümü ({contracts.length})
-            </Link>
-          ) : null}
-        </div>
-        {contracts.length > 0 ? (
-          <ContractList contracts={contracts.slice(0, 4)} />
+      <section aria-labelledby="open-requests" className="flex flex-col gap-3">
+        <SectionTitle
+          id="open-requests"
+          action={
+            requests.length > 0 ? (
+              <Link href={"/freelancer/requests" as Route} className={linkClass}>
+                Tümü
+              </Link>
+            ) : undefined
+          }
+        >
+          Teklif bekleyen talepler
+          {openRequests.length > 0 ? <span className="tnum ml-2 text-sm font-normal text-muted-foreground">({openRequests.length})</span> : null}
+        </SectionTitle>
+        {openRequests.length > 0 ? (
+          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+            {openRequests.slice(0, 3).map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-medium text-foreground">{r.title}</span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {r.counterpartyPublicId ?? r.counterpartyName} · {daysAgo(r.created_at)}
+                  </span>
+                </span>
+                <Link href={`/freelancer/new?request=${r.id}` as Route} className={primaryButton}>
+                  Teklif hazırla
+                </Link>
+              </li>
+            ))}
+          </ul>
         ) : (
           <p className="text-sm text-muted-foreground">
-            Bir müşteri teklif istediğinde talebi sözleşmeye çevirirsin; imzalanan sözleşmeler burada
-            görünür.
+            {listed
+              ? "Şu an cevap bekleyen bir talep yok. Bir müşteri senden teklif istediğinde burada görünür."
+              : "Profilin yayına girince müşteriler senden teklif isteyebilir."}
+          </p>
+        )}
+      </section>
+
+      {pendingOffers.length > 0 ? (
+        <section aria-labelledby="pending-offers" className="flex flex-col gap-3">
+          <SectionTitle id="pending-offers">Cevap bekleyen tekliflerin</SectionTitle>
+          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+            {pendingOffers.map((c) => (
+              <li key={c.id}>
+                <Link href={`/contracts/${c.id}` as Route} className={rowLink}>
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium text-foreground">{c.title}</span>
+                    <span className="block truncate text-xs text-muted-foreground">{c.counterpartyName}</span>
+                  </span>
+                  <span className="shrink-0 text-right text-xs">
+                    <span className="tnum block text-sm font-semibold text-foreground">
+                      <Money kurus={c.project_amount_kurus} />
+                    </span>
+                    <span className={c.needsAction ? "font-semibold text-brand" : "text-muted-foreground"}>
+                      {c.needsAction?.label ?? "Müşterinin imzası bekleniyor"}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section aria-labelledby="active-agreements" className="flex flex-col gap-3">
+        <SectionTitle
+          id="active-agreements"
+          action={
+            contracts.length > 0 ? (
+              <Link href={"/freelancer/contracts" as Route} className={linkClass}>
+                Tüm sözleşmeler
+              </Link>
+            ) : undefined
+          }
+        >
+          Aktif sözleşmeler
+        </SectionTitle>
+        {activeAgreements.length > 0 ? (
+          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+            {activeAgreements.map((c) => (
+              <li key={c.id}>
+                <Link href={`/contracts/${c.id}` as Route} className={rowLink}>
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium text-foreground">{c.title}</span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {c.counterpartyName}
+                      {c.due_date ? ` · teslim ${c.due_date}` : ""}
+                    </span>
+                  </span>
+                  <span className="tnum shrink-0 text-xs text-muted-foreground">
+                    Revizyon {c.revisions_used}/{c.revisions_included ?? 0}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Müşteri teklifini imzaladığında sözleşme burada görünür.
           </p>
         )}
       </section>

@@ -24,6 +24,7 @@ export function SignContract({
   otherPartySigned,
   criteriaMissing = false,
   qaTierMissing = false,
+  offerVersion,
 }: Readonly<{
   contractId: string;
   alreadySigned: boolean;
@@ -32,6 +33,8 @@ export function SignContract({
   criteriaMissing?: boolean;
   /** QA_ONLY with no QA package chosen yet -- the client has to pick one first. */
   qaTierMissing?: boolean;
+  /** AGREEMENT only: the offer version this page shows, checked on submit. */
+  offerVersion?: number;
 }>) {
   const [state, action] = useActionState(signContract, INITIAL);
   const [accepted, setAccepted] = useState(false);
@@ -73,6 +76,9 @@ export function SignContract({
   return (
     <form action={action} className="flex flex-col gap-3">
       <input type="hidden" name="contractId" value={contractId} />
+      {offerVersion !== undefined && (
+        <input type="hidden" name="offerVersion" value={offerVersion} />
+      )}
 
       <p className="max-w-[58ch] text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
         İmzalamak; adını, zamanı, IP adresini ve sözleşme metninin birebir

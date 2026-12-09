@@ -22,6 +22,8 @@ import {
 import { Money } from "@/components/money";
 import { PageHeading, Panel } from "@/components/page-shell";
 import { StatusBadge } from "@/components/status-badge";
+import { AgreementView } from "@/app/(dashboard)/contracts/[id]/agreement-view";
+import { ContractStatusBadge } from "@/app/(dashboard)/contracts/[id]/contract-status-badge";
 import { MessageThread } from "@/app/(dashboard)/contracts/[id]/message-thread";
 import { WorkflowDiagram } from "@/components/workflow-diagram";
 import {
@@ -29,6 +31,7 @@ import {
   type ProjectCategory,
 } from "@/lib/validations/project-category";
 import { requireSession } from "@/lib/auth/session";
+import { agreementSide } from "@/lib/contracts/agreement-status";
 import { getContract, kurus, type Milestone, type AcceptanceCriterion } from "@/lib/data/contracts";
 import {
   listDeliveries,
@@ -354,28 +357,6 @@ function DeliveryPanel({
   );
 }
 
-/* ─────────── Contract Status Badge ─────────── */
-function ContractStatusBadge({ status }: Readonly<{ status: string }>) {
-  const config: Record<string, { label: string; color: string }> = {
-    DRAFT: { label: "Taslak", color: "bg-muted/80 text-foreground/80 dark:bg-zinc-800 dark:text-muted-foreground" },
-    PENDING_SIGNATURES: { label: "İmza Bekliyor", color: "bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60" },
-    PENDING_REVIEW: { label: "İnceleme Bekliyor", color: "bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800/60" },
-    REVISION_REQUESTED: { label: "Revizyon İstendi", color: "bg-orange-50 text-orange-700 border border-orange-200 dark:bg-orange-950/40 dark:text-orange-300 dark:border-orange-800/60" },
-    REJECTED: { label: "Reddedildi", color: "bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800/60" },
-    ACTIVE: { label: "Aktif", color: "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60" },
-    TERMINATED: { label: "Sonlandırıldı", color: "bg-muted/80 text-muted-foreground dark:bg-zinc-800 dark:text-muted-foreground" },
-    FULFILLED: { label: "Tamamlandı", color: "bg-brand/10 text-brand" },
-  };
-
-  const c = config[status] ?? { label: status, color: "bg-muted/80 text-foreground/80" };
-
-  return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${c.color}`}>
-      {c.label}
-    </span>
-  );
-}
-
 // 2026-09-07: submitQaDelivery (qa-actions.ts) is a Server Action invoked
 // from this page, and its after() callback runs processTier2Order() -- an
 // interactive tool-call loop that can take well past a minute (see the same
@@ -402,6 +383,18 @@ export default async function ContractPage({
 
   const side: Side =
     contract.freelancer_id === session.userId ? "freelancer" : "client";
+
+  if (contract.product_type === "AGREEMENT") {
+    const agreementMessages = await listMessages(contract.id, session.userId);
+    return (
+      <AgreementView
+        contract={contract}
+        side={agreementSide(contract, session.userId)}
+        userId={session.userId}
+        messages={agreementMessages}
+      />
+    );
+  }
 
   const isQaOnly = contract.product_type === "QA_ONLY";
   const signedByBoth = contract.status === "ACTIVE";
