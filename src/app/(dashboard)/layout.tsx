@@ -30,9 +30,8 @@ const CLIENT_NAV: readonly NavItem[] = [
   { href: "/client" as Route, label: "Genel Bakış", icon: "layout-dashboard", section: "ÇALIŞMA ALANI" },
   { href: "/freelancerlar" as Route, label: "Freelancer Bul", icon: "search" },
   { href: "/client/requests" as Route, label: "Tekliflerim", icon: "user-plus" },
-  { href: "/client/company" as Route, label: "Şirket Bilgileri", icon: "building", section: "HESAP" },
-  { href: "/client/invoices" as Route, label: "Faturalar", icon: "file-text" },
-  { href: "/profil" as Route, label: "Hesap & Ayarlar", icon: "user" },
+  { href: "/client/contracts" as Route, label: "Sözleşmeler", icon: "file-text" },
+  { href: "/profil" as Route, label: "Hesap & Ayarlar", icon: "user", section: "HESAP" },
 ];
 
 const ADMIN_NAV: readonly NavItem[] = [
