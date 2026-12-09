@@ -70,8 +70,19 @@ for them keeps running; do not build on it and do not market it.
 - Tests: `src/lib/directory/freelancer-profiles.test.ts` plus the older listing,
   boost and Pro tests.
 
-Not built yet: profile moderation (see TODOS.md), reference images (needs Supabase
-Storage), search/filters beyond category, seeding the first 20 profiles.
+- Profile media (migration `20261210020000_profile_media_links.sql`): profile
+  photo (`avatar_path`), cover (`cover_path`), one image per reference
+  (`image_path` + `image_frame` none/phone/desktop, rendered as CSS mockups by
+  `src/components/device-frame.tsx`), `social_links` jsonb (Behance, Dribbble...,
+  max 8, platform detected by host) and `intro_video_id` (YouTube id only,
+  embedded via youtube-nocookie; we never host video). Uploads go through
+  `src/lib/profile-media-server.ts`: magic-byte check, sharp converts to WebP and
+  resizes, stored in the public bucket `profile-media` under `<public_id>/`
+  (never the uuid). Storage RLS and a trigger keep each user in their own folder.
+  Edited on `/freelancer/profile`.
+
+Not built yet: profile moderation (see TODOS.md), search/filters beyond category,
+seeding the first 20 profiles.
 
 ---
 

@@ -1,22 +1,18 @@
 import type { Route } from "next";
+import Image from "next/image";
 import Link from "next/link";
 
 import { formatKurus } from "@/lib/escrow/money";
+import { FreelancerAvatar } from "@/components/freelancer-avatar";
 import type { DirectoryFreelancer } from "@/lib/data/freelancers";
+import { mediaUrl } from "@/lib/profile-media";
 import { SERVICE_CATALOG } from "@/lib/validations/services";
 
 const SERVICE_LABEL = new Map<string, string>(
-  Object.values(SERVICE_CATALOG).flatMap((c) => c.items.map((i) => [i.value, i.label] as const)),
+  Object.values(SERVICE_CATALOG).flatMap((c) =>
+    c.items.map((i) => [i.value, i.label] as const),
+  ),
 );
-
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toLocaleUpperCase("tr-TR"))
-    .join("");
-}
 
 /** One freelancer in the directory grid. Shared by /freelancerlar and the homepage. */
 export function FreelancerCard({
@@ -40,6 +36,10 @@ export function FreelancerCard({
     .map((s) => SERVICE_LABEL.get(s))
     .filter((s): s is string => Boolean(s))
     .slice(0, 3);
+  const covers = f.previewReferences.flatMap((r) => {
+    const src = mediaUrl(r.image_path);
+    return src ? [{ src, title: r.title }] : [];
+  });
 
   return (
     <li>
@@ -51,12 +51,7 @@ export function FreelancerCard({
         }
       >
         <div className="flex items-center gap-3">
-          <span
-            aria-hidden
-            className="bg-brand/10 text-brand flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-bold"
-          >
-            {initials(f.fullName)}
-          </span>
+          <FreelancerAvatar name={f.fullName} path={f.avatarPath} size={44} />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
               <span className="truncate">{f.fullName}</span>
@@ -75,19 +70,46 @@ export function FreelancerCard({
         {services.length > 0 ? (
           <ul className="flex flex-wrap gap-1.5">
             {services.map((s) => (
-              <li key={s} className="rounded-full border border-border px-2.5 py-0.5 text-[11px] text-muted-foreground">
+              <li
+                key={s}
+                className="rounded-full border border-border px-2.5 py-0.5 text-[11px] text-muted-foreground"
+              >
                 {s}
               </li>
             ))}
           </ul>
         ) : null}
 
+        {covers.length > 0 ? (
+          <div className="grid grid-cols-3 gap-1.5">
+            {covers.map((c) => (
+              <div
+                key={c.src}
+                className="relative aspect-[4/3] overflow-hidden rounded-lg bg-muted"
+              >
+                <Image
+                  src={c.src}
+                  alt={c.title}
+                  fill
+                  sizes="(min-width: 1024px) 120px, 30vw"
+                  className="object-cover object-top"
+                />
+              </div>
+            ))}
+          </div>
+        ) : null}
+
         {f.previewReferences.length > 0 ? (
           <ul className="flex flex-col gap-1 text-xs text-foreground/90">
             {f.previewReferences.map((r) => (
-              <li key={r.title} className="truncate border-l-2 border-brand/40 pl-2">
+              <li
+                key={r.title}
+                className="truncate border-l-2 border-brand/40 pl-2"
+              >
                 {r.title}
-                {r.year ? <span className="text-muted-foreground">, {r.year}</span> : null}
+                {r.year ? (
+                  <span className="text-muted-foreground">, {r.year}</span>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -96,7 +118,9 @@ export function FreelancerCard({
         <div className="mt-auto flex items-center justify-between pt-1 text-xs text-muted-foreground">
           <span>
             {f.referenceCount} {referencesLabel}
-            {f.completedContracts > 0 ? `, ${f.completedContracts} ${doneLabel}` : ""}
+            {f.completedContracts > 0
+              ? `, ${f.completedContracts} ${doneLabel}`
+              : ""}
           </span>
           {f.startingPriceKurus ? (
             <span className="tnum font-semibold text-foreground">
