@@ -161,13 +161,29 @@ async function latestDeliveryByContractId(
  * `product_type` never overlap two of these cases at once, so the first
  * match wins.
  */
-function contractActionState(
+export function contractActionState(
   c: Contract,
   side: "freelancer" | "client",
   hasSigned: boolean,
   latestDelivery: LatestDelivery | null,
   milestones: Milestone[],
 ): ContractActionState {
+  // AGREEMENT: payment, delivery and start dates live outside the platform,
+  // so the only things waiting on someone are a signature and a reply to the
+  // client's revision request or rejection.
+  if (c.product_type === "AGREEMENT") {
+    if (["DRAFT", "PENDING_SIGNATURES", "PENDING_REVIEW"].includes(c.status) && !hasSigned) {
+      return { label: "İmzanı bekliyor", urgency: stalenessLevel(c.updated_at ?? c.created_at) };
+    }
+    if (side === "freelancer" && c.status === "REVISION_REQUESTED") {
+      return { label: "Revizyon istendi", urgency: stalenessLevel(c.updated_at ?? c.created_at) };
+    }
+    if (side === "freelancer" && c.status === "REJECTED") {
+      return { label: "Teklif reddedildi", urgency: "none" };
+    }
+    return null;
+  }
+
   if ((c.status === "DRAFT" || c.status === "PENDING_SIGNATURES") && !hasSigned) {
     return { label: "İmzanı bekliyor", urgency: stalenessLevel(c.created_at) };
   }
