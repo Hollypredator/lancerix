@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import type { Route } from "next";
+import { notFound, redirect } from "next/navigation";
 
 import { ProfileCard } from "@/components/profile-card";
+import { getFreelancerProfile } from "@/lib/data/freelancers";
 import { getPublicProfile } from "@/lib/data/profile";
 import { socialMetadata } from "@/lib/seo";
 
@@ -25,7 +27,8 @@ export async function generateMetadata({
  * Reads through public_profile(), a security-definer function returning named
  * columns, so this unauthenticated route needs no service-role key and cannot
  * widen to email/tckn/iban by accident. Renders the same ProfileCard the
- * owner previews in their dashboard.
+ * owner previews in their dashboard. A freelancer with a published
+ * directory profile is sent there: that is their real public page.
  */
 export default async function ProfilePage({
   params,
@@ -34,6 +37,12 @@ export default async function ProfilePage({
   const profile = await getPublicProfile(publicId);
 
   if (!profile) notFound();
+  if (
+    profile.role === "FREELANCER" &&
+    (await getFreelancerProfile(profile.public_id))
+  ) {
+    redirect(`/freelancerlar/${profile.public_id}` as Route);
+  }
 
   return (
     <div className="fade-in rounded-2xl border border-zinc-200/80 bg-white/90 p-6 shadow-sm backdrop-blur-md sm:p-10 dark:border-zinc-800/80 dark:bg-zinc-900/80">

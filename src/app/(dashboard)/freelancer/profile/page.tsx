@@ -1,13 +1,30 @@
 import Link from "next/link";
 import type { Route } from "next";
 
+import { FreelancerAvatar } from "@/components/freelancer-avatar";
 import { PageHeading, Panel } from "@/components/page-shell";
 import { requireRole } from "@/lib/auth/session";
 import { listingChecklist } from "@/lib/directory/listing-checklist";
+import {
+  IMAGE_FRAMES,
+  asImageFrame,
+  mediaUrl,
+  parseSocialLinks,
+  SOCIAL_KINDS,
+} from "@/lib/profile-media";
 import { createClient } from "@/lib/supabase/server";
-import { FREE_REFERENCE_LIMIT, PRO_REFERENCE_LIMIT } from "@/lib/validations/directory";
+import {
+  FREE_REFERENCE_LIMIT,
+  PRO_REFERENCE_LIMIT,
+} from "@/lib/validations/directory";
 
-import { boostProfile, deleteReference, setListed } from "./actions";
+import {
+  boostProfile,
+  deleteReference,
+  removeProfilePhoto,
+  setListed,
+} from "./actions";
+import { IntroVideoForm, PhotoForm, SocialLinksForm } from "./media-forms";
 import { PriceForm } from "./price-form";
 import { ReferenceForm } from "./reference-form";
 
@@ -32,28 +49,33 @@ export default async function FreelancerProfilePage({
   searchParams: Promise<{ boost?: string; listed?: string }>;
 }) {
   const sp = await searchParams;
-  const notice = (sp.boost && BOOST_NOTICE[sp.boost]) || (sp.listed && LISTED_NOTICE[sp.listed]);
+  const notice =
+    (sp.boost && BOOST_NOTICE[sp.boost]) ||
+    (sp.listed && LISTED_NOTICE[sp.listed]);
   const session = await requireRole("FREELANCER");
   const supabase = await createClient();
 
-  const [{ data: me }, { data: refs }, { data: membership }] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select("headline, bio, services, is_listed, featured_until, starting_price_kurus")
-      .eq("id", session.userId)
-      .single(),
-    supabase
-      .from("profile_references")
-      .select("id, title, url, year")
-      .eq("freelancer_id", session.userId)
-      .order("sort", { ascending: true })
-      .order("created_at", { ascending: true }),
-    supabase
-      .from("freelancer_memberships")
-      .select("status, current_period_end")
-      .eq("freelancer_id", session.userId)
-      .maybeSingle(),
-  ]);
+  const [{ data: me }, { data: refs }, { data: membership }] =
+    await Promise.all([
+      supabase
+        .from("profiles")
+        .select(
+          "full_name, headline, bio, services, is_listed, featured_until, starting_price_kurus, avatar_path, cover_path, intro_video_id, social_links",
+        )
+        .eq("id", session.userId)
+        .single(),
+      supabase
+        .from("profile_references")
+        .select("id, title, url, year, image_path, image_frame")
+        .eq("freelancer_id", session.userId)
+        .order("sort", { ascending: true })
+        .order("created_at", { ascending: true }),
+      supabase
+        .from("freelancer_memberships")
+        .select("status, current_period_end")
+        .eq("freelancer_id", session.userId)
+        .maybeSingle(),
+    ]);
 
   const references = refs ?? [];
   const isPro =
@@ -62,7 +84,8 @@ export default async function FreelancerProfilePage({
       membership.current_period_end !== null &&
       new Date(membership.current_period_end) > new Date());
   const limit = isPro ? PRO_REFERENCE_LIMIT : FREE_REFERENCE_LIMIT;
-  const featured = me?.featured_until && new Date(me.featured_until) > new Date();
+  const featured =
+    me?.featured_until && new Date(me.featured_until) > new Date();
 
   const { items, readyToList: ready } = listingChecklist({
     headline: me?.headline ?? null,
@@ -72,6 +95,7 @@ export default async function FreelancerProfilePage({
     isListed: me?.is_listed === true,
   });
   const checklist = items.filter((i) => i.key !== "listed");
+  const socialLinks = parseSocialLinks(me?.social_links);
 
   return (
     <div className="flex flex-col gap-8">
@@ -81,7 +105,9 @@ export default async function FreelancerProfilePage({
       />
 
       {notice ? (
-        <p className="rounded-xl border border-border bg-muted/40 p-3 text-sm">{notice}</p>
+        <p className="rounded-xl border border-border bg-muted/40 p-3 text-sm">
+          {notice}
+        </p>
       ) : null}
 
       <Panel title="Yayın durumu">
@@ -94,14 +120,21 @@ export default async function FreelancerProfilePage({
         </p>
         <ul className="mt-3 flex flex-col gap-1.5 text-sm">
           {checklist.map((c) => (
-            <li key={c.label} className={c.ok ? "text-foreground" : "text-muted-foreground"}>
+            <li
+              key={c.label}
+              className={c.ok ? "text-foreground" : "text-muted-foreground"}
+            >
               {c.ok ? "Tamam" : "Eksik"}: {c.label}
             </li>
           ))}
         </ul>
         <div className="mt-4 flex flex-wrap gap-3">
           <form action={setListed}>
-            <input type="hidden" name="listed" value={me?.is_listed ? "false" : "true"} />
+            <input
+              type="hidden"
+              name="listed"
+              value={me?.is_listed ? "false" : "true"}
+            />
             <button
               type="submit"
               disabled={!me?.is_listed && !ready}
@@ -131,24 +164,113 @@ export default async function FreelancerProfilePage({
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
           Başlık, tanıtım ve uzmanlıkları{" "}
-          <Link href="/profil" className="font-semibold text-brand underline underline-offset-4">
+          <Link
+            href="/profil"
+            className="font-semibold text-brand underline underline-offset-4"
+          >
             Hesap
           </Link>{" "}
           sayfasından düzenlersin.
         </p>
       </Panel>
 
+      <Panel title="Profil ve kapak fotoğrafı">
+        <div className="flex flex-col gap-8">
+          <div className="flex flex-wrap items-start gap-6">
+            <div className="flex flex-col items-center gap-2">
+              <FreelancerAvatar
+                name={me?.full_name ?? ""}
+                path={me?.avatar_path}
+                size={88}
+              />
+              {me?.avatar_path ? (
+                <form action={removeProfilePhoto}>
+                  <input type="hidden" name="kind" value="avatar" />
+                  <button
+                    type="submit"
+                    className="text-xs font-semibold text-muted-foreground underline"
+                  >
+                    Kaldır
+                  </button>
+                </form>
+              ) : null}
+            </div>
+            <PhotoForm kind="avatar" />
+          </div>
+
+          <div className="flex flex-col gap-3 border-t border-border pt-6">
+            <div className="text-sm font-medium">Kapak fotoğrafı</div>
+            {mediaUrl(me?.cover_path) ? (
+              <div className="flex flex-col gap-2">
+                {/* eslint-disable-next-line @next/next/no-img-element -- panel preview */}
+                <img
+                  src={mediaUrl(me?.cover_path)!}
+                  alt=""
+                  className="aspect-[3/1] w-full max-w-xl rounded-xl object-cover"
+                />
+                <form action={removeProfilePhoto}>
+                  <input type="hidden" name="kind" value="cover" />
+                  <button
+                    type="submit"
+                    className="text-xs font-semibold text-muted-foreground underline"
+                  >
+                    Kapağı kaldır
+                  </button>
+                </form>
+              </div>
+            ) : null}
+            <PhotoForm kind="cover" />
+          </div>
+        </div>
+      </Panel>
+
+      <Panel title="Tanıtım videosu">
+        <p className="mb-4 text-sm text-muted-foreground">
+          İsteğe bağlı. Kendini anlattığın bir YouTube videosu profilinde
+          gösterilir; video YouTube&apos;da kalır.
+        </p>
+        <IntroVideoForm
+          defaultValue={
+            me?.intro_video_id
+              ? `https://www.youtube.com/watch?v=${me.intro_video_id}`
+              : ""
+          }
+        />
+      </Panel>
+
+      <Panel title="Bağlantılar">
+        <p className="mb-4 text-sm text-muted-foreground">
+          Portfolyonun olduğu yerler: Behance, Dribbble, Instagram, LinkedIn...
+          Profilinde tanıtımının altında görünür.
+        </p>
+        {socialLinks.length > 0 ? (
+          <ul className="mb-4 flex flex-wrap gap-2">
+            {socialLinks.map((l) => (
+              <li
+                key={l.url}
+                className="rounded-full border border-border px-3 py-1 text-xs"
+              >
+                {SOCIAL_KINDS[l.kind].label}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <SocialLinksForm
+          defaultValue={socialLinks.map((l) => l.url).join("\n")}
+        />
+      </Panel>
+
       <Panel title="Başlangıç fiyatı">
         <p className="mb-4 text-sm text-muted-foreground">
-          İsteğe bağlı. Müşteri profilinde &quot;başlangıç fiyatı&quot; olarak görür; teklif değildir,
-          gerçek fiyat teklif yazışmasında belirlenir.
+          İsteğe bağlı. Müşteri profilinde &quot;başlangıç fiyatı&quot; olarak
+          görür; teklif değildir, gerçek fiyat teklif yazışmasında belirlenir.
         </p>
         <PriceForm
           defaultValue={
             me?.starting_price_kurus
-              ? new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2 }).format(
-                  me.starting_price_kurus / 100,
-                )
+              ? new Intl.NumberFormat("tr-TR", {
+                  minimumFractionDigits: 2,
+                }).format(me.starting_price_kurus / 100)
               : ""
           }
         />
@@ -162,16 +284,32 @@ export default async function FreelancerProfilePage({
                 key={r.id}
                 className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3"
               >
-                <div className="text-sm">
-                  <div className="font-semibold">{r.title}</div>
-                  <div className="text-xs text-muted-foreground">
-                    {r.year ?? "Yıl yok"}
-                    {r.url ? ` · ${r.url}` : ""}
+                <div className="flex min-w-0 items-center gap-3 text-sm">
+                  {mediaUrl(r.image_path) ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- small panel thumbnail
+                    <img
+                      src={mediaUrl(r.image_path)!}
+                      alt=""
+                      className="h-12 w-16 shrink-0 rounded-md object-cover"
+                    />
+                  ) : null}
+                  <div className="min-w-0">
+                    <div className="font-semibold">{r.title}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {r.year ?? "Yıl yok"}
+                      {r.image_path && asImageFrame(r.image_frame) !== "none"
+                        ? ` · ${IMAGE_FRAMES[asImageFrame(r.image_frame)]}`
+                        : ""}
+                      {r.url ? ` · ${r.url}` : ""}
+                    </div>
                   </div>
                 </div>
                 <form action={deleteReference}>
                   <input type="hidden" name="id" value={r.id} />
-                  <button type="submit" className="text-xs font-semibold text-muted-foreground underline">
+                  <button
+                    type="submit"
+                    className="text-xs font-semibold text-muted-foreground underline"
+                  >
                     Sil
                   </button>
                 </form>
@@ -180,7 +318,8 @@ export default async function FreelancerProfilePage({
           </ul>
         ) : (
           <p className="mb-6 text-sm text-muted-foreground">
-            Henüz referans projesi yok. Yaptığın işlerden birini ekleyerek başla.
+            Henüz referans projesi yok. Yaptığın işlerden birini ekleyerek
+            başla.
           </p>
         )}
         {references.length < limit ? (

@@ -55,7 +55,7 @@ export async function getMyProfile(userId: string) {
   const { data, error } = await supabase
     .from("profiles")
     .select(
-      "full_name, public_id, role, headline, bio, skills, services, location, website_url, tckn, iban, created_at",
+      "full_name, public_id, role, headline, bio, skills, services, location, website_url, tckn, iban, created_at, is_listed",
     )
     .eq("id", userId)
     .single();

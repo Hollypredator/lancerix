@@ -18,39 +18,96 @@ export const metadata: Metadata = {
 // The seal, tahkim, security and escrow screens still exist at their URLs but
 // are not surfaced here: they are out of scope and not marketed.
 const FREELANCER_NAV: readonly NavItem[] = [
-  { href: "/freelancer" as Route, label: "Genel Bakış", icon: "layout-dashboard", section: "ÇALIŞMA ALANI" },
-  { href: "/freelancer/profile" as Route, label: "Profilim", icon: "briefcase" },
-  { href: "/freelancer/requests" as Route, label: "Gelen Talepler", icon: "inbox" },
-  { href: "/freelancer/contracts" as Route, label: "Sözleşmeler", icon: "file-text" },
-  { href: "/freelancer/pro" as Route, label: "Pro Üyelik", icon: "trending-up", section: "ÜYELİK" },
+  {
+    href: "/freelancer" as Route,
+    label: "Genel Bakış",
+    icon: "layout-dashboard",
+    section: "ÇALIŞMA ALANI",
+  },
+  {
+    href: "/freelancer/profile" as Route,
+    label: "Profilim",
+    icon: "briefcase",
+  },
+  {
+    href: "/freelancer/requests" as Route,
+    label: "Gelen Talepler",
+    icon: "inbox",
+  },
+  {
+    href: "/freelancer/contracts" as Route,
+    label: "Sözleşmeler",
+    icon: "file-text",
+  },
+  {
+    href: "/freelancer/pro" as Route,
+    label: "Pro Üyelik",
+    icon: "trending-up",
+    section: "ÜYELİK",
+  },
   { href: "/profil" as Route, label: "Hesap & Ayarlar", icon: "user" },
 ];
 
 const CLIENT_NAV: readonly NavItem[] = [
-  { href: "/client" as Route, label: "Genel Bakış", icon: "layout-dashboard", section: "ÇALIŞMA ALANI" },
+  {
+    href: "/client" as Route,
+    label: "Genel Bakış",
+    icon: "layout-dashboard",
+    section: "ÇALIŞMA ALANI",
+  },
   { href: "/freelancerlar" as Route, label: "Freelancer Bul", icon: "search" },
-  { href: "/client/requests" as Route, label: "Tekliflerim", icon: "user-plus" },
-  { href: "/client/contracts" as Route, label: "Sözleşmeler", icon: "file-text" },
-  { href: "/profil" as Route, label: "Hesap & Ayarlar", icon: "user", section: "HESAP" },
+  {
+    href: "/client/requests" as Route,
+    label: "Tekliflerim",
+    icon: "user-plus",
+  },
+  {
+    href: "/client/contracts" as Route,
+    label: "Sözleşmeler",
+    icon: "file-text",
+  },
+  {
+    href: "/profil" as Route,
+    label: "Hesap & Ayarlar",
+    icon: "user",
+    section: "HESAP",
+  },
 ];
 
+// Marketplace administration only. The legacy QA, seal, dispute, invoice and
+// security admin screens redirect to /admin (src/lib/legacy-panel-redirects.ts).
 const ADMIN_NAV: readonly NavItem[] = [
-  { href: "/admin" as Route, label: "Yönetici Masası", icon: "layout-dashboard", section: "YÖNETİM" },
-  { href: "/admin/analytics" as Route, label: "Analytics", icon: "trending-up" },
-  { href: "/admin/disputes" as Route, label: "Uyuşmazlıklar & İtirazlar", icon: "alert-triangle" },
-  { href: "/admin/qa-queue" as Route, label: "QA Kuyruğu", icon: "list-checks" },
+  {
+    href: "/admin" as Route,
+    label: "Yönetici Masası",
+    icon: "layout-dashboard",
+    section: "YÖNETİM",
+  },
+  {
+    href: "/admin/profiles" as Route,
+    label: "Freelancer Profilleri",
+    icon: "briefcase",
+  },
+  {
+    href: "/admin/requests" as Route,
+    label: "Talepler & Sözleşmeler",
+    icon: "inbox",
+  },
   { href: "/admin/users" as Route, label: "Kullanıcılar", icon: "contact" },
-  { href: "/admin/seals" as Route, label: "Teslimat Mühürleri", icon: "scale" },
-  { href: "/teslimat" as Route, label: "Teslimat Mührü Sihirbazı", icon: "shield-check" },
-  { href: "/freelancer" as Route, label: "Geliştirici Projeleri", icon: "briefcase", section: "HAKEMLİK & PROTOKOL" },
-  { href: "/client" as Route, label: "İşveren Masası", icon: "credit-card" },
-  { href: "/dashboard" as Route, label: "Güvenlik Merkezi", icon: "shield-check", section: "GÜVENLİK & PENTEST" },
-  { href: "/targets" as Route, label: "Hedefler & Varlıklar", icon: "globe" },
-  { href: "/scans" as Route, label: "Denetim Taramaları", icon: "terminal" },
-  { href: "/vulnerabilities" as Route, label: "Zafiyetler", icon: "shield-alert" },
-  { href: "/compliance" as Route, label: "SOC 2 & Uyumluluk", icon: "list-checks" },
-  { href: "/site-kontrol" as Route, label: "Site Kontrolü", icon: "shield" },
-  { href: "/profil" as Route, label: "Hesap & Ayarlar", icon: "user", section: "HESAP" },
+  { href: "/admin/search" as Route, label: "Arama", icon: "search" },
+  { href: "/admin/audit" as Route, label: "Kayıt Defteri", icon: "scroll" },
+  {
+    href: "/freelancerlar" as Route,
+    label: "Freelancer Listesi",
+    icon: "globe",
+    section: "PAZAR YERİ",
+  },
+  {
+    href: "/profil" as Route,
+    label: "Hesap & Ayarlar",
+    icon: "user",
+    section: "HESAP",
+  },
 ];
 
 const NAV: Record<UserRole, readonly NavItem[]> = {
@@ -99,7 +156,12 @@ export default async function DashboardLayout({
 
   return (
     <div className="min-h-[100dvh] bg-background md:flex">
-      <Sidebar items={nav} header={header} footer={footer} signOutAction={signOut} />
+      <Sidebar
+        items={nav}
+        header={header}
+        footer={footer}
+        signOutAction={signOut}
+      />
 
       <main className="mx-auto flex w-full min-w-0 max-w-5xl flex-1 flex-col gap-8 px-4 py-8 pb-28 sm:px-6 sm:py-12 md:pb-12">
         {children}

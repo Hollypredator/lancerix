@@ -1,5 +1,6 @@
 import "server-only";
 
+import { parseSocialLinks, type SocialLink } from "@/lib/profile-media";
 import { createClient } from "@/lib/supabase/server";
 import { serviceValuesFor } from "@/lib/validations/directory";
 import type { ProjectCategory } from "@/lib/validations/project-category";
@@ -7,12 +8,19 @@ import { SERVICE_CATALOG } from "@/lib/validations/services";
 
 export const DIRECTORY_PAGE_SIZE = 24;
 
-export type PreviewReference = { title: string; year: number | null };
+export type PreviewReference = {
+  title: string;
+  year: number | null;
+  image_path?: string | null;
+  image_frame?: string | null;
+};
 export type ProfileReference = {
   title: string;
   description: string | null;
   url: string | null;
   year: number | null;
+  image_path?: string | null;
+  image_frame?: string | null;
 };
 
 export type DirectoryFreelancer = {
@@ -28,6 +36,7 @@ export type DirectoryFreelancer = {
   previewReferences: PreviewReference[];
   completedContracts: number;
   startingPriceKurus: number | null;
+  avatarPath: string | null;
 };
 
 export type FreelancerProfile = {
@@ -45,6 +54,10 @@ export type FreelancerProfile = {
   completedContracts: number;
   references: ProfileReference[];
   startingPriceKurus: number | null;
+  avatarPath: string | null;
+  coverPath: string | null;
+  introVideoId: string | null;
+  socialLinks: SocialLink[];
 };
 
 type DirectoryRow = {
@@ -60,6 +73,7 @@ type DirectoryRow = {
   preview_references: unknown;
   completed_contracts: number;
   starting_price_kurus: number | null;
+  avatar_path: string | null;
 };
 
 function asArray<T>(value: unknown): T[] {
@@ -79,12 +93,17 @@ function toFreelancer(r: DirectoryRow): DirectoryFreelancer {
     referenceCount: Number(r.reference_count ?? 0),
     previewReferences: asArray<PreviewReference>(r.preview_references),
     completedContracts: Number(r.completed_contracts ?? 0),
-    startingPriceKurus: r.starting_price_kurus == null ? null : Number(r.starting_price_kurus),
+    startingPriceKurus:
+      r.starting_price_kurus == null ? null : Number(r.starting_price_kurus),
+    avatarPath: r.avatar_path ?? null,
   };
 }
 
 /** What the directory RPCs filter by: one service wins over its whole category. */
-function servicesFilter(category: ProjectCategory | null, service: string | null): string[] | undefined {
+function servicesFilter(
+  category: ProjectCategory | null,
+  service: string | null,
+): string[] | undefined {
   if (service) return [service];
   return category ? serviceValuesFor(category) : undefined;
 }
@@ -134,9 +153,17 @@ export type HomeDirectory = {
   references: HomeReference[];
 };
 
-const SERVICE_CATEGORY = new Map<string, { category: ProjectCategory; label: string }>(
-  (Object.entries(SERVICE_CATALOG) as [ProjectCategory, (typeof SERVICE_CATALOG)[ProjectCategory]][]).flatMap(
-    ([category, group]) => group.items.map((i) => [i.value, { category, label: i.label }] as const),
+const SERVICE_CATEGORY = new Map<
+  string,
+  { category: ProjectCategory; label: string }
+>(
+  (
+    Object.entries(SERVICE_CATALOG) as [
+      ProjectCategory,
+      (typeof SERVICE_CATALOG)[ProjectCategory],
+    ][]
+  ).flatMap(([category, group]) =>
+    group.items.map((i) => [i.value, { category, label: i.label }] as const),
   ),
 );
 
@@ -148,7 +175,10 @@ const SERVICE_CATEGORY = new Map<string, { category: ProjectCategory; label: str
  */
 export async function getHomeDirectory(limit = 8): Promise<HomeDirectory> {
   try {
-    const [featured, page] = await Promise.all([getFeaturedFreelancers(null), getDirectory(null, 1)]);
+    const [featured, page] = await Promise.all([
+      getFeaturedFreelancers(null),
+      getDirectory(null, 1),
+    ]);
     const seen = new Set<string>();
     const people: DirectoryFreelancer[] = [];
     for (const f of [...featured, ...page.items]) {
@@ -158,12 +188,16 @@ export async function getHomeDirectory(limit = 8): Promise<HomeDirectory> {
     }
 
     const references: HomeReference[] = [];
-    const rounds = Math.max(0, ...people.map((p) => p.previewReferences.length));
+    const rounds = Math.max(
+      0,
+      ...people.map((p) => p.previewReferences.length),
+    );
     for (let round = 0; round < rounds && references.length < limit; round++) {
       for (const p of people) {
         const r = p.previewReferences[round];
         if (!r || references.length >= limit) continue;
-        const service = p.services.map((s) => SERVICE_CATEGORY.get(s)).find(Boolean) ?? null;
+        const service =
+          p.services.map((s) => SERVICE_CATEGORY.get(s)).find(Boolean) ?? null;
         references.push({
           key: `${p.publicId}-${round}`,
           title: r.title,
@@ -179,12 +213,19 @@ export async function getHomeDirectory(limit = 8): Promise<HomeDirectory> {
     return {
       freelancerCount: page.items.length,
       countIsExact: !page.hasMore,
-      referenceCount: page.hasMore ? null : page.items.reduce((n, f) => n + f.referenceCount, 0),
+      referenceCount: page.hasMore
+        ? null
+        : page.items.reduce((n, f) => n + f.referenceCount, 0),
       references,
     };
   } catch (e) {
     console.error("[FAIL] home directory", e);
-    return { freelancerCount: 0, countIsExact: true, referenceCount: null, references: [] };
+    return {
+      freelancerCount: 0,
+      countIsExact: true,
+      referenceCount: null,
+      references: [],
+    };
   }
 }
 
@@ -204,10 +245,14 @@ export async function getFeaturedFreelancers(
 }
 
 /** One listed freelancer with every reference project, or null. */
-export async function getFreelancerProfile(publicId: string): Promise<FreelancerProfile | null> {
+export async function getFreelancerProfile(
+  publicId: string,
+): Promise<FreelancerProfile | null> {
   if (!/^[A-Za-z0-9]{4,32}$/.test(publicId)) return null;
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("public_freelancer", { p_public_id: publicId });
+  const { data, error } = await supabase.rpc("public_freelancer", {
+    p_public_id: publicId,
+  });
   if (error) throw error;
   const r = (data ?? [])[0];
   if (!r) return null;
@@ -225,6 +270,11 @@ export async function getFreelancerProfile(publicId: string): Promise<Freelancer
     memberSince: r.member_since,
     completedContracts: Number(r.completed_contracts ?? 0),
     references: asArray<ProfileReference>(r.project_references),
-    startingPriceKurus: r.starting_price_kurus == null ? null : Number(r.starting_price_kurus),
+    startingPriceKurus:
+      r.starting_price_kurus == null ? null : Number(r.starting_price_kurus),
+    avatarPath: r.avatar_path ?? null,
+    coverPath: r.cover_path ?? null,
+    introVideoId: r.intro_video_id ?? null,
+    socialLinks: parseSocialLinks(r.social_links),
   };
 }

@@ -16,4 +16,19 @@ export const LEGACY_PANEL_REDIRECTS = [
     destination: "/client",
     permanent: true,
   })),
+  // Admin screens of the pre-marketplace product (QA queue, reviewers,
+  // seals, disputes, platform invoices, monitoring-MRR analytics). Not
+  // permanent: their code stays and could come back.
+  ...[
+    "qa-queue",
+    "reviewers",
+    "seals",
+    "disputes",
+    "invoices",
+    "analytics",
+  ].map((p) => ({
+    source: `/admin/${p}`,
+    destination: "/admin",
+    permanent: false,
+  })),
 ];

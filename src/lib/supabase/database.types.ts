@@ -1189,6 +1189,8 @@ export type Database = {
           description: string | null
           freelancer_id: string
           id: string
+          image_frame: string
+          image_path: string | null
           sort: number
           title: string
           url: string | null
@@ -1199,6 +1201,8 @@ export type Database = {
           description?: string | null
           freelancer_id: string
           id?: string
+          image_frame?: string
+          image_path?: string | null
           sort?: number
           title: string
           url?: string | null
@@ -1209,6 +1213,8 @@ export type Database = {
           description?: string | null
           freelancer_id?: string
           id?: string
+          image_frame?: string
+          image_path?: string | null
           sort?: number
           title?: string
           url?: string | null
@@ -1281,6 +1287,10 @@ export type Database = {
           services: string[]
           skills: string[]
           starting_price_kurus: number | null
+          avatar_path: string | null
+          cover_path: string | null
+          intro_video_id: string | null
+          social_links: Json
           suspended_at: string | null
           suspended_by: string | null
           suspension_reason: string | null
@@ -1306,6 +1316,10 @@ export type Database = {
           services?: string[]
           skills?: string[]
           starting_price_kurus?: number | null
+          avatar_path?: string | null
+          cover_path?: string | null
+          intro_video_id?: string | null
+          social_links?: Json
           suspended_at?: string | null
           suspended_by?: string | null
           suspension_reason?: string | null
@@ -1331,6 +1345,10 @@ export type Database = {
           services?: string[]
           skills?: string[]
           starting_price_kurus?: number | null
+          avatar_path?: string | null
+          cover_path?: string | null
+          intro_video_id?: string | null
+          social_links?: Json
           suspended_at?: string | null
           suspended_by?: string | null
           suspension_reason?: string | null
@@ -2692,6 +2710,7 @@ export type Database = {
         Returns: boolean
       }
       create_profile_boost: { Args: never; Returns: string }
+      my_public_id: { Args: never; Returns: string }
       public_freelancer: {
         Args: { p_public_id: string }
         Returns: {
@@ -2709,6 +2728,10 @@ export type Database = {
           skills: string[]
           website_url: string
           starting_price_kurus: number
+          avatar_path: string
+          social_links: Json
+          cover_path: string
+          intro_video_id: string
         }[]
       }
       public_freelancers: {
@@ -2726,6 +2749,7 @@ export type Database = {
           reference_count: number
           services: string[]
           starting_price_kurus: number
+          avatar_path: string
         }[]
       }
       public_featured_freelancers: {
@@ -2743,6 +2767,7 @@ export type Database = {
           reference_count: number
           services: string[]
           starting_price_kurus: number
+          avatar_path: string
         }[]
       }
       public_featured_listings: {

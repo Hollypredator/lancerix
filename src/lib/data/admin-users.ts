@@ -97,18 +97,40 @@ export type AdminUserNote = Tables<"admin_user_notes"> & {
   author: Pick<Profile, "full_name"> | null;
 };
 
+export type AdminReference = {
+  id: string;
+  title: string;
+  description: string | null;
+  url: string | null;
+  year: number | null;
+  image_path: string | null;
+  image_frame: string;
+};
+
+export type AdminContractRow = Pick<
+  Contract,
+  "id" | "title" | "created_at" | "status" | "reference" | "product_type"
+>;
+
 export type ProfileDetail = Profile & {
-  companies: Company[];
-  contractsAsFreelancer: Pick<Contract, "id" | "title" | "created_at">[];
-  contractsAsClient: Pick<Contract, "id" | "title" | "created_at">[];
+  contractsAsFreelancer: AdminContractRow[];
+  contractsAsClient: AdminContractRow[];
   requestsAsFreelancer: ProjectRequestRow[];
   requestsAsClient: ProjectRequestRow[];
-  reviewer: QaReviewer | null;
+  references: AdminReference[];
+  membership: { status: string; current_period_end: string | null } | null;
+  boosts: { paid: number; lastPaidAt: string | null };
   notes: AdminUserNote[];
 };
 
-/** One profile's full picture -- who they are, what they own, what they are party to. */
-export async function getProfileDetail(profileId: string): Promise<ProfileDetail | null> {
+/**
+ * One profile's full picture in the marketplace model: the public profile and
+ * its reference projects, Pro and boosts, the quote requests and contracts it
+ * is party to, and the admin's notes.
+ */
+export async function getProfileDetail(
+  profileId: string,
+): Promise<ProfileDetail | null> {
   const supabase = await createClient();
 
   const { data: profile, error } = await supabase
@@ -119,34 +141,47 @@ export async function getProfileDetail(profileId: string): Promise<ProfileDetail
   if (error) throw error;
   if (!profile) return null;
 
-  // requestsAsFreelancer/requestsAsClient reuse the same queries the
-  // freelancer- and client-facing /requests pages call on themselves
-  // (src/lib/data/project-requests.ts) rather than a third copy of the
-  // project_requests query -- 2026-09-06 review flagged the admin surface as
-  // simply not knowing this table existed yet, not needing its own version
-  // of it. RLS's admin branch (20260906000000) is what lets these two calls
-  // see rows belonging to profileId instead of the admin's own auth.uid().
+  const contractCols = "id, title, created_at, status, reference, product_type";
+  // listIncomingRequests/listOutgoingRequests are the same reads the
+  // freelancer and client /requests pages use; RLS's admin branch
+  // (20260906000000) lets them see profileId's rows.
   const [
-    companiesRes,
     asFreelancerRes,
     asClientRes,
-    reviewerRes,
+    referencesRes,
+    membershipRes,
+    boostsRes,
     notesRes,
     requestsAsFreelancer,
     requestsAsClient,
   ] = await Promise.all([
-    supabase.from("companies").select("*").eq("owner_id", profileId),
     supabase
       .from("contracts")
-      .select("id, title, created_at")
+      .select(contractCols)
       .eq("freelancer_id", profileId)
       .order("created_at", { ascending: false }),
     supabase
       .from("contracts")
-      .select("id, title, created_at")
+      .select(contractCols)
       .eq("client_id", profileId)
       .order("created_at", { ascending: false }),
-    supabase.from("qa_reviewers").select("*").eq("profile_id", profileId).maybeSingle(),
+    supabase
+      .from("profile_references")
+      .select("id, title, description, url, year, image_path, image_frame")
+      .eq("freelancer_id", profileId)
+      .order("sort", { ascending: true })
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("freelancer_memberships")
+      .select("status, current_period_end")
+      .eq("freelancer_id", profileId)
+      .maybeSingle(),
+    supabase
+      .from("profile_boosts")
+      .select("paid_at")
+      .eq("freelancer_id", profileId)
+      .eq("payment_status", "PAID")
+      .order("paid_at", { ascending: false }),
     supabase
       .from("admin_user_notes")
       .select("*, author:profiles!admin_user_notes_author_id_fkey(full_name)")
@@ -156,20 +191,27 @@ export async function getProfileDetail(profileId: string): Promise<ProfileDetail
     listOutgoingRequests(profileId),
   ]);
 
-  if (companiesRes.error) throw companiesRes.error;
-  if (asFreelancerRes.error) throw asFreelancerRes.error;
-  if (asClientRes.error) throw asClientRes.error;
-  if (reviewerRes.error) throw reviewerRes.error;
-  if (notesRes.error) throw notesRes.error;
+  for (const res of [
+    asFreelancerRes,
+    asClientRes,
+    referencesRes,
+    membershipRes,
+    boostsRes,
+    notesRes,
+  ]) {
+    if (res.error) throw res.error;
+  }
+  const boosts = boostsRes.data ?? [];
 
   return {
     ...profile,
-    companies: companiesRes.data ?? [],
     contractsAsFreelancer: asFreelancerRes.data ?? [],
     contractsAsClient: asClientRes.data ?? [],
     requestsAsFreelancer,
     requestsAsClient,
-    reviewer: reviewerRes.data,
+    references: referencesRes.data ?? [],
+    membership: membershipRes.data ?? null,
+    boosts: { paid: boosts.length, lastPaidAt: boosts[0]?.paid_at ?? null },
     notes: (notesRes.data ?? []) as AdminUserNote[],
   };
 }
