@@ -1,7 +1,13 @@
 import type { NextConfig } from "next";
 
+import { LEGACY_PANEL_REDIRECTS } from "./src/lib/legacy-panel-redirects";
+
 const nextConfig: NextConfig = {
   typedRoutes: true,
+  // Out-of-scope panel pages (see src/lib/legacy-panel-redirects.ts).
+  async redirects() {
+    return LEGACY_PANEL_REDIRECTS;
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: "4mb",

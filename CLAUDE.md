@@ -48,7 +48,25 @@ for them keeps running; do not build on it and do not market it.
   must not be extended.
 - Panels (`PRODUCT.md`): nav in `src/app/(dashboard)/layout.tsx` (freelancer: Genel
   Bakış, Profilim, Gelen Talepler, Sözleşmeler, Pro; client: Genel Bakış, Freelancer
-  Bul, Tekliflerim, Şirket, Faturalar).
+  Bul, Tekliflerim, Sözleşmeler).
+- AGREEMENT contracts (migration `20261210000000_agreement_contracts.sql`): the
+  marketplace contract. **Payment is off-platform; Lancerix takes no fee.** An
+  offer is a `contracts` row with `product_type='AGREEMENT'`, `due_date`,
+  `payment_note`, `revisions_included` (0-10) and `revisions_used`, created only
+  from an OPEN request addressed to the freelancer (`createAgreement` in
+  `src/app/(dashboard)/agreement-actions.ts`; freelancers no longer invite
+  clients). The client asks for changes (`request_revision`) or rejects; the
+  freelancer edits via `update_agreement_terms` (`/contracts/[id]/duzenle`).
+  After both sign, the client spends included revisions with
+  `use_revision_right` (row lock + table check). `/contracts/[id]` renders
+  `agreement-view.tsx` for AGREEMENT and the legacy page for everything else;
+  the signed text is `agreementBody` in `src/lib/contracts/document.ts`.
+- Out-of-scope panel pages (freelancer earnings/invoices/settings/listings,
+  client approvals/company/invoices) redirect permanently through
+  `src/lib/legacy-panel-redirects.ts` (wired in `next.config.ts`); their files stay.
+- `database.types.ts`: a full `supabase gen types` with CLI v2.75 rewrites the
+  file and drops tables the dormant code uses; patch new columns/RPCs by hand
+  until a deliberate full regen.
 - Tests: `src/lib/directory/freelancer-profiles.test.ts` plus the older listing,
   boost and Pro tests.
 
