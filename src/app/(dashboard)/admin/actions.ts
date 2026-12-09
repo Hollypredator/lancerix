@@ -80,6 +80,47 @@ export async function unsuspendUser(
   return OK("Askı kaldırıldı.");
 }
 
+const unlistSchema = z.object({
+  profileId: z.string().uuid(),
+  reason: z.string().trim().min(3, "Kısa bir gerekçe yaz.").max(500, "Gerekçe çok uzun."),
+});
+
+/**
+ * Takes a freelancer profile out of the public directory (moderation). The
+ * owner can publish it again after fixing it; a repeat offender is suspended
+ * instead, which also hides them from every directory read.
+ */
+export async function unlistProfile(_prev: FormState, formData: FormData): Promise<FormState> {
+  const session = await requireRole("ADMIN");
+  const parsed = unlistSchema.safeParse({
+    profileId: formData.get("profileId") ?? "",
+    reason: formData.get("reason") ?? "",
+  });
+  if (!parsed.success) return FAIL(firstIssue(parsed.error));
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ is_listed: false })
+    .eq("id", parsed.data.profileId)
+    .eq("role", "FREELANCER")
+    .select("public_id")
+    .maybeSingle();
+  if (error) return FAIL(toUserMessage(error, "Profil yayından kaldırılamadı."));
+  if (!data) return FAIL("Profil bulunamadı.");
+
+  await logAdminEvent(session.userId, "profile_unlisted", "profile", parsed.data.profileId, {
+    reason: parsed.data.reason,
+  });
+
+  revalidatePath("/admin/profiles");
+  revalidatePath("/admin");
+  revalidatePath("/freelancerlar");
+  revalidatePath(`/freelancerlar/${data.public_id}`);
+  revalidatePath("/");
+  return OK("Profil yayından kaldırıldı.");
+}
+
 const roleChangeSchema = z.object({
   profileId: z.string().uuid(),
   role: z.enum(["FREELANCER", "CLIENT", "ADMIN"]),

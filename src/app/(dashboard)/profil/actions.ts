@@ -3,7 +3,15 @@
 import { revalidatePath } from "next/cache";
 
 import { requireSession } from "@/lib/auth/session";
-import { FAIL, firstIssue, OK, toUserMessage, type FormState } from "@/lib/forms";
+import {
+  FAIL,
+  firstIssue,
+  OK,
+  toUserMessage,
+  type FormState,
+} from "@/lib/forms";
+import { z } from "zod";
+
 import { createClient } from "@/lib/supabase/server";
 import { profileSchema, publicProfileSchema } from "@/lib/validations/profile";
 
@@ -53,7 +61,34 @@ export async function updatePublicProfile(
   return OK("Profilin güncellendi.");
 }
 
+const accountNameSchema = z
+  .string()
+  .trim()
+  .min(2, "Adını ve soyadını yaz.")
+  .max(160, "Ad çok uzun.");
+
+/** Hesap bilgileri: the display name, the only account field a user edits here. */
+export async function updateAccountName(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const session = await requireSession();
+  const parsed = accountNameSchema.safeParse(formData.get("fullName") ?? "");
+  if (!parsed.success) return FAIL(firstIssue(parsed.error));
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("profiles")
+    .update({ full_name: parsed.data })
+    .eq("id", session.userId);
+  if (error) return FAIL(toUserMessage(error, "Ad kaydedilemedi."));
+
+  revalidatePath("/", "layout");
+  return OK("Adın güncellendi.");
+}
+
 /**
+ * DORMANT (payment is off-platform since 2026-12-10, not shown anywhere).
  * The Faturalandırma tab: TCKN + IBAN, and the name a payout is made out to.
  *
  * Never shown to a counterparty -- profileSchema deliberately stays out of
@@ -85,7 +120,10 @@ export async function updatePayoutInfo(
     })
     .eq("id", session.userId);
 
-  if (error) return FAIL(toUserMessage(error, "Faturalandırma bilgileri kaydedilemedi."));
+  if (error)
+    return FAIL(
+      toUserMessage(error, "Faturalandırma bilgileri kaydedilemedi."),
+    );
 
   revalidatePath("/profil");
   return OK("Faturalandırma bilgilerin kaydedildi.");

@@ -1,159 +1,229 @@
 import type { Route } from "next";
 import Link from "next/link";
-import { CheckCircle2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
 
-import { PageHeading, Stat } from "@/components/page-shell";
+import { PageHeading, Panel, Stat } from "@/components/page-shell";
 import { requireRole } from "@/lib/auth/session";
 import {
-  getDashboardCounts,
-  stalenessLevel,
-  type DashboardSection,
-} from "@/lib/data/admin-dashboard";
-import { getBusinessMetrics } from "@/lib/data/admin-metrics";
-import { formatKurus } from "@/lib/escrow/money";
+  FEATURED_SLOTS,
+  getMarketplaceOverview,
+  listRecentSignups,
+  listRequests,
+  STALE_REQUEST_DAYS,
+} from "@/lib/data/admin-marketplace";
+import { ROLE_LABEL } from "@/lib/labels";
 
-const CARD_TONE = {
-  none: "border-zinc-200/80 dark:border-zinc-800/80",
-  amber: "border-amber-300 dark:border-amber-800",
-  red: "border-rose-300 dark:border-rose-800",
-} as const;
+import { REQUEST_STATUS_LABEL } from "./requests/labels";
 
-const BADGE_TONE = {
-  none: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200",
-  amber: "bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300",
-  red: "bg-rose-100 text-rose-800 dark:bg-rose-950/50 dark:text-rose-300",
-} as const;
+const dateTr = (iso: string) =>
+  new Date(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
 
-/**
- * One dashboard card. Staleness coloring is opt-in per card (pass
- * `staleness={false}` for unclaimed invites, which TODOS.md's 2026-09-03
- * decision deliberately leaves un-thresholded -- no deadline exists for an
- * invite, so there is nothing honest to turn red about).
- */
-function Card({
-  title,
+/** A "needs a look" line; only rendered when its count is above zero. */
+function Attention({
   href,
-  section,
-  staleness = true,
-}: Readonly<{
-  title: string;
-  href: Route;
-  section: DashboardSection;
-  staleness?: boolean;
-}>) {
-  const level = section.ok && staleness ? stalenessLevel(section.oldestAt) : "none";
-
+  children,
+}: Readonly<{ href: Route; children: React.ReactNode }>) {
   return (
-    <Link
-      href={href}
-      className={`flex flex-col gap-2 rounded-2xl border bg-white/90 p-5 shadow-sm backdrop-blur-md transition-colors hover:bg-zinc-50/80 dark:bg-zinc-900/80 dark:hover:bg-zinc-900 ${CARD_TONE[level]}`}
-    >
-      <p className="text-sm font-medium text-zinc-600 dark:text-zinc-400">{title}</p>
-      {section.ok ? (
-        <div className="flex items-center gap-2">
-          <span className="tnum text-2xl font-bold text-zinc-950 dark:text-zinc-50">
-            {section.count}
-          </span>
-          {level !== "none" ? (
-            <span className={`rounded-full px-2 py-0.5 text-[0.65rem] font-semibold ${BADGE_TONE[level]}`}>
-              {level === "red" ? "7+ gündür bekliyor" : "3+ gündür bekliyor"}
-            </span>
-          ) : null}
-        </div>
-      ) : (
-        <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-semibold text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
-          — yüklenemedi
-        </span>
-      )}
-    </Link>
+    <li>
+      <Link
+        href={href}
+        className="flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50/60 px-4 py-3 text-sm text-amber-900 hover:bg-amber-50 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200"
+      >
+        <AlertTriangle className="size-4 shrink-0" aria-hidden />
+        {children}
+      </Link>
+    </li>
   );
 }
 
+/**
+ * The marketplace at a glance: who signed up, which profiles are public,
+ * which quote requests are waiting and how many became contracts. Payment is
+ * off-platform, so Lancerix's own revenue is Pro memberships and boosts.
+ */
 export default async function AdminHomePage() {
   await requireRole("ADMIN");
-  const [data, metrics] = await Promise.all([
-    getDashboardCounts(),
-    getBusinessMetrics(),
+  const [m, signups, requests] = await Promise.all([
+    getMarketplaceOverview(),
+    listRecentSignups(6),
+    listRequests("all", 6),
   ]);
 
-  const totalRevenueKurus = metrics.revenue.qaFeesKurus + metrics.revenue.platformFeesKurus;
-  const totalUsers = metrics.users.freelancers + metrics.users.clients;
-
-  const allClear =
-    data.qaQueue.ok &&
-    data.pendingOrders.ok &&
-    data.pendingInvoices.ok &&
-    data.disputes.ok &&
-    data.unclaimedInvites.ok &&
-    data.qaQueue.count === 0 &&
-    data.pendingOrders.count === 0 &&
-    data.pendingInvoices.count === 0 &&
-    data.disputes.count === 0 &&
-    data.unclaimedInvites.count === 0;
+  const attention = [
+    m.requests.staleOpen > 0 ? (
+      <Attention key="stale" href={"/admin/requests?durum=stale" as Route}>
+        {m.requests.staleOpen} talep {STALE_REQUEST_DAYS}+ gündür freelancer
+        yanıtı bekliyor
+      </Attention>
+    ) : null,
+    m.profiles.newlyListed7Days > 0 ? (
+      <Attention key="new" href={"/admin/profiles?durum=listed" as Route}>
+        Son 7 günde {m.profiles.newlyListed7Days} profil yayına alındı, göz at
+      </Attention>
+    ) : null,
+  ].filter(Boolean);
 
   return (
     <>
       <PageHeading
-        title="Panel"
-        subtitle="Dikkat gerektiren her şey tek bakışta -- kalanı ilgili sayfada."
+        title="Yönetici Masası"
+        subtitle="Profiller, teklif talepleri ve sözleşmeler tek bakışta."
       />
 
-      {allClear ? (
+      {attention.length > 0 ? (
+        <ul className="flex flex-col gap-2">{attention}</ul>
+      ) : (
         <p className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300">
           <CheckCircle2 className="size-4 shrink-0" aria-hidden />
-          Her şey temiz — dikkat gerektiren bir şey yok.
+          Her şey yolunda, bekleyen bir şey yok.
         </p>
-      ) : null}
+      )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Card title="QA kuyruğu" href="/admin/qa-queue" section={data.qaQueue} />
-        <Card title="Bekleyen QA ödemesi" href="/admin/qa-queue" section={data.pendingOrders} />
-        <Card title="Bekleyen fatura" href="/admin/invoices" section={data.pendingInvoices} />
-        <Card title="İtirazlar" href="/admin/disputes" section={data.disputes} />
-        <Card
-          title="Bekleyen davetler"
-          href="/admin/users"
-          section={data.unclaimedInvites}
-          staleness={false}
-        />
-      </div>
-
-      {/* İş durumu: "ne kadar sağlıklıyız", yukarıdaki aksiyon kartlarından
-          ayrı bir soru -- oradaki kart yanlışsa iş kaçırırsın, buradaki
-          sayı yanlışsa işi yanlış okursun. Sayılar gerçek ve şu an sıfır
-          olabilir (2026-09-05 itibarıyla dış kullanıcı yok); sıfır burada
-          bir hata değil, dürüst bir rakam. */}
-      <div className="flex flex-col gap-4">
-        <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">
-          İş durumu
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="flex flex-col gap-4">
+        <h2 className="text-base font-semibold text-foreground">Pazar yeri</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Stat
-            label="Aktif sözleşme"
-            value={metrics.contracts.active}
-            hint={`${metrics.contracts.fulfilled} tamamlandı, ${metrics.contracts.awaitingAction} imza/aksiyon bekliyor`}
-          />
-          <Stat
-            label="İncelenen teslim"
-            value={metrics.deliveries.inReview}
-            hint={`${metrics.deliveries.accepted} kabul, ${metrics.deliveries.rejected} red`}
-          />
-          <Stat
-            label="Toplam gelir"
-            value={formatKurus(totalRevenueKurus)}
-            hint={`${formatKurus(metrics.revenue.qaFeesKurus)} QA ücreti, ${formatKurus(metrics.revenue.platformFeesKurus)} platform bedeli`}
+            label="Yayındaki profiller"
+            value={m.profiles.listed}
+            hint={`${m.users.freelancers} freelancer'dan · son 7 günde +${m.profiles.newlyListed7Days}`}
           />
           <Stat
             label="Kullanıcılar"
-            value={totalUsers}
-            hint={`${metrics.users.freelancers} freelancer, ${metrics.users.clients} müşteri · son 7 günde +${metrics.users.newLast7Days}`}
+            value={m.users.freelancers + m.users.clients}
+            hint={`${m.users.freelancers} freelancer, ${m.users.clients} müşteri · son 7 günde +${m.users.newLast7Days}`}
           />
           <Stat
-            label="Teslimat mühürleri"
-            value={metrics.seals.total}
-            hint={`${metrics.seals.sealed} aktif mühür, ${metrics.seals.accepted} zımni kabul · son 7 günde +${metrics.seals.newLast7Days}`}
+            label="Açık teklif talepleri"
+            value={m.requests.open}
+            hint={`son 7 günde +${m.requests.newLast7Days} · ${m.requests.converted} sözleşmeye döndü, ${m.requests.declined} reddedildi`}
+          />
+          <Stat
+            label="Sözleşmeler"
+            value={m.agreements.signed}
+            hint={`imzalı ve sürüyor · ${m.agreements.negotiating} pazarlıkta, ${m.agreements.fulfilled} tamamlandı, ${m.agreements.closed} kapandı`}
           />
         </div>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <h2 className="text-base font-semibold text-foreground">
+          Gelir kaynakları
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Stat
+            label="Pro üyeler"
+            value={m.profiles.pro}
+            hint="aktif abonelik (iptal edip süresi dolmayanlar dahil)"
+          />
+          <Stat
+            label="Öne çıkan profiller"
+            value={`${m.profiles.featured} / ${FEATURED_SLOTS}`}
+            hint="şu an dolu öne çıkarma slotu"
+          />
+          <Stat
+            label="Ödenen öne çıkarmalar"
+            value={m.boosts.paidLast30Days}
+            hint={`son 30 gün · toplam ${m.boosts.paidTotal}`}
+          />
+          <Stat
+            label="Askıdaki hesaplar"
+            value={m.users.suspended}
+            hint="listede görünmez, yeni sözleşme başlatamaz"
+          />
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Ödemeler Polar üzerinden alınır; tutarlar ve iadeler Polar panelinde.
+          Freelancer ile müşteri arasındaki ödeme platform dışında yapılır,
+          Lancerix komisyon almaz.
+        </p>
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Panel
+          title="Son talepler"
+          action={
+            <Link
+              href="/admin/requests"
+              className="text-xs font-semibold text-brand"
+            >
+              Tümü
+            </Link>
+          }
+        >
+          {requests.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              Henüz teklif talebi yok.
+            </p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-border">
+              {requests.map((r) => (
+                <li
+                  key={r.id}
+                  className="flex items-center justify-between gap-3 py-2.5 text-sm"
+                >
+                  <div className="min-w-0">
+                    <div className="truncate font-medium text-foreground">
+                      {r.title}
+                    </div>
+                    <div className="truncate text-xs text-muted-foreground">
+                      {r.client?.fullName ?? "?"} →{" "}
+                      {r.freelancer?.fullName ?? (r.freelancerEmail || "?")}
+                    </div>
+                  </div>
+                  <div className="shrink-0 text-right text-xs text-muted-foreground">
+                    <div>{REQUEST_STATUS_LABEL[r.status] ?? r.status}</div>
+                    <div>{dateTr(r.createdAt)}</div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+
+        <Panel
+          title="Son kayıtlar"
+          action={
+            <Link
+              href="/admin/users"
+              className="text-xs font-semibold text-brand"
+            >
+              Tümü
+            </Link>
+          }
+        >
+          {signups.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Henüz kayıt yok.</p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-border">
+              {signups.map((u) => (
+                <li
+                  key={u.id}
+                  className="flex items-center justify-between gap-3 py-2.5 text-sm"
+                >
+                  <Link
+                    href={`/admin/users/${u.id}` as Route}
+                    className="min-w-0 hover:underline"
+                  >
+                    <div className="truncate font-medium text-foreground">
+                      {u.fullName}
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {ROLE_LABEL[u.role as keyof typeof ROLE_LABEL] ?? u.role}
+                      {u.role === "FREELANCER"
+                        ? u.isListed
+                          ? " · yayında"
+                          : " · yayında değil"
+                        : ""}
+                    </div>
+                  </Link>
+                  <div className="shrink-0 text-xs text-muted-foreground">
+                    {dateTr(u.createdAt)}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
       </div>
     </>
   );
