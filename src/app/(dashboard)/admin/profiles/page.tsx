@@ -4,7 +4,12 @@ import Link from "next/link";
 import { FreelancerAvatar } from "@/components/freelancer-avatar";
 import { EmptyState, PageHeading } from "@/components/page-shell";
 import { requireRole } from "@/lib/auth/session";
-import { listFreelancerProfiles, type ProfileFilter } from "@/lib/data/admin-marketplace";
+import {
+  isProState,
+  listFreelancerProfiles,
+  PRO_STATE_LABEL,
+  type ProfileFilter,
+} from "@/lib/data/admin-marketplace";
 import { SERVICE_CATALOG } from "@/lib/validations/services";
 
 import { UnlistForm } from "./unlist-form";
@@ -12,16 +17,23 @@ import { UnlistForm } from "./unlist-form";
 const FILTERS: { key: ProfileFilter; label: string }[] = [
   { key: "listed", label: "Yayında" },
   { key: "featured", label: "Öne çıkan" },
+  { key: "pro", label: "Pro" },
   { key: "unlisted", label: "Yayında değil" },
   { key: "all", label: "Tümü" },
 ];
 
 const SERVICE_LABEL = new Map<string, string>(
-  Object.values(SERVICE_CATALOG).flatMap((c) => c.items.map((i) => [i.value, i.label] as const)),
+  Object.values(SERVICE_CATALOG).flatMap((c) =>
+    c.items.map((i) => [i.value, i.label] as const),
+  ),
 );
 
 const dateTr = (iso: string) =>
-  new Date(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" });
+  new Date(iso).toLocaleDateString("tr-TR", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 
 /**
  * Profile moderation. Every listed profile is public, so this is where an
@@ -32,7 +44,9 @@ export default async function AdminProfilesPage({
 }: Readonly<{ searchParams: Promise<{ durum?: string }> }>) {
   await requireRole("ADMIN");
   const { durum } = await searchParams;
-  const filter: ProfileFilter = FILTERS.some((f) => f.key === durum) ? (durum as ProfileFilter) : "listed";
+  const filter: ProfileFilter = FILTERS.some((f) => f.key === durum)
+    ? (durum as ProfileFilter)
+    : "listed";
   const rows = await listFreelancerProfiles(filter, 200);
   const now = Date.now();
 
@@ -60,11 +74,15 @@ export default async function AdminProfilesPage({
       </nav>
 
       {rows.length === 0 ? (
-        <EmptyState title="Profil yok" description="Bu filtrede gösterilecek freelancer profili yok." />
+        <EmptyState
+          title="Profil yok"
+          description="Bu filtrede gösterilecek freelancer profili yok."
+        />
       ) : (
         <ul className="flex flex-col gap-3">
           {rows.map((p) => {
-            const featured = p.featuredUntil && new Date(p.featuredUntil).getTime() > now;
+            const featured =
+              p.featuredUntil && new Date(p.featuredUntil).getTime() > now;
             const services = p.services
               .map((s) => SERVICE_LABEL.get(s))
               .filter((s): s is string => Boolean(s))
@@ -75,7 +93,11 @@ export default async function AdminProfilesPage({
                 className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-border bg-card p-4"
               >
                 <div className="flex min-w-0 items-start gap-3">
-                  <FreelancerAvatar name={p.fullName} path={p.avatarPath} size={44} />
+                  <FreelancerAvatar
+                    name={p.fullName}
+                    path={p.avatarPath}
+                    size={44}
+                  />
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">
                       {p.fullName}
@@ -88,6 +110,11 @@ export default async function AdminProfilesPage({
                           Yayında değil
                         </span>
                       )}
+                      {isProState(p.proState) ? (
+                        <span className="rounded-full bg-foreground px-2 py-0.5 text-[11px] font-semibold text-background">
+                          Pro
+                        </span>
+                      ) : null}
                       {featured ? (
                         <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-semibold text-brand">
                           Öne çıkan
@@ -99,12 +126,45 @@ export default async function AdminProfilesPage({
                         </span>
                       ) : null}
                     </div>
-                    <div className="truncate text-xs text-muted-foreground">{p.headline ?? "Başlık yok"}</div>
+                    <div className="truncate text-xs text-muted-foreground">
+                      {p.headline ?? "Başlık yok"}
+                    </div>
                     <div className="mt-1 text-xs text-muted-foreground">
                       {services.length > 0 ? `${services.join(", ")} · ` : ""}
                       {p.referenceCount} referans ·{" "}
-                      {p.listedAt ? `yayında: ${dateTr(p.listedAt)}` : `kayıt: ${dateTr(p.createdAt)}`}
+                      {p.listedAt
+                        ? `yayında: ${dateTr(p.listedAt)}`
+                        : `kayıt: ${dateTr(p.createdAt)}`}
                     </div>
+                    {p.proState !== "none" || p.boostsPaid > 0 ? (
+                      <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px]">
+                        {p.proState !== "none" ? (
+                          <span
+                            className={`rounded-md border px-2 py-0.5 ${
+                              isProState(p.proState)
+                                ? "border-emerald-300 text-emerald-800 dark:border-emerald-800 dark:text-emerald-300"
+                                : p.proState === "past_due"
+                                  ? "border-rose-300 text-rose-800 dark:border-rose-800 dark:text-rose-300"
+                                  : "border-border text-muted-foreground"
+                            }`}
+                          >
+                            {PRO_STATE_LABEL[p.proState]}
+                            {p.membership?.currentPeriodEnd &&
+                            p.proState !== "pending"
+                              ? ` · dönem sonu ${dateTr(p.membership.currentPeriodEnd)}`
+                              : ""}
+                          </span>
+                        ) : null}
+                        {p.boostsPaid > 0 ? (
+                          <span className="rounded-md border border-border px-2 py-0.5 text-muted-foreground">
+                            {p.boostsPaid} öne çıkarma satın aldı
+                            {p.lastBoostAt
+                              ? ` · son ${dateTr(p.lastBoostAt)}`
+                              : ""}
+                          </span>
+                        ) : null}
+                      </div>
+                    ) : null}
                   </div>
                 </div>
 

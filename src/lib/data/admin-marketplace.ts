@@ -178,6 +178,172 @@ async function peopleById(ids: string[]): Promise<Map<string, Person>> {
   );
 }
 
+// ---------------------------------------------------------------------------
+// Purchases: Pro membership (Polar subscription) and "Öne çıkar" boosts
+// ---------------------------------------------------------------------------
+
+export type Membership = {
+  status: string;
+  currentPeriodEnd: string | null;
+  canceledAt: string | null;
+  createdAt: string;
+};
+
+export type ProState =
+  "active" | "ending" | "past_due" | "pending" | "ended" | "none";
+
+/** Same rule as is_pro(): ACTIVE, or CANCELED with time left in the paid period. */
+export function proState(
+  m: Membership | null | undefined,
+  now = Date.now(),
+): ProState {
+  if (!m) return "none";
+  const periodLeft =
+    m.currentPeriodEnd !== null && new Date(m.currentPeriodEnd).getTime() > now;
+  if (m.status === "ACTIVE") return "active";
+  if (m.status === "CANCELED") return periodLeft ? "ending" : "ended";
+  if (m.status === "PAST_DUE") return "past_due";
+  if (m.status === "PENDING") return "pending";
+  return "none";
+}
+
+export const PRO_STATE_LABEL: Record<ProState, string> = {
+  active: "Pro · aktif",
+  ending: "Pro · iptal edildi, süre bitince düşer",
+  past_due: "Pro · ödeme başarısız",
+  pending: "Pro ödemesi tamamlanmadı",
+  ended: "Pro · sona erdi",
+  none: "Pro değil",
+};
+
+export function isProState(state: ProState): boolean {
+  return state === "active" || state === "ending";
+}
+
+async function membershipsFor(ids: string[]): Promise<Map<string, Membership>> {
+  if (ids.length === 0) return new Map();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("freelancer_memberships")
+    .select(
+      "freelancer_id, status, current_period_end, canceled_at, created_at",
+    )
+    .in("freelancer_id", ids);
+  if (error) throw error;
+  return new Map(
+    (data ?? []).map((m) => [
+      m.freelancer_id,
+      {
+        status: m.status,
+        currentPeriodEnd: m.current_period_end,
+        canceledAt: m.canceled_at,
+        createdAt: m.created_at,
+      },
+    ]),
+  );
+}
+
+async function paidBoostsFor(
+  ids: string[],
+): Promise<Map<string, { count: number; lastPaidAt: string | null }>> {
+  const out = new Map<string, { count: number; lastPaidAt: string | null }>();
+  if (ids.length === 0) return out;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("profile_boosts")
+    .select("freelancer_id, paid_at")
+    .in("freelancer_id", ids)
+    .eq("payment_status", "PAID")
+    .order("paid_at", { ascending: false });
+  if (error) throw error;
+  for (const b of data ?? []) {
+    const cur = out.get(b.freelancer_id);
+    if (cur) cur.count += 1;
+    else out.set(b.freelancer_id, { count: 1, lastPaidAt: b.paid_at });
+  }
+  return out;
+}
+
+/** Freelancer ids that are Pro right now (ACTIVE, or CANCELED with period left). */
+export async function currentProIds(): Promise<Set<string>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("freelancer_memberships")
+    .select("freelancer_id")
+    .or(
+      `status.eq.ACTIVE,and(status.eq.CANCELED,current_period_end.gt.${new Date().toISOString()})`,
+    );
+  if (error) throw error;
+  return new Set((data ?? []).map((m) => m.freelancer_id));
+}
+
+export type PurchaseMembershipRow = Membership & {
+  freelancer: Person | null;
+  state: ProState;
+};
+export type PurchaseBoostRow = {
+  id: string;
+  freelancer: Person | null;
+  days: number;
+  paymentStatus: string;
+  paidAt: string | null;
+  createdAt: string;
+};
+
+/** Every Pro membership and the latest boosts, with the freelancer behind each. */
+export async function listPurchases(): Promise<{
+  memberships: PurchaseMembershipRow[];
+  boosts: PurchaseBoostRow[];
+}> {
+  const supabase = await createClient();
+  const [mRes, bRes] = await Promise.all([
+    supabase
+      .from("freelancer_memberships")
+      .select(
+        "freelancer_id, status, current_period_end, canceled_at, created_at",
+      )
+      .order("updated_at", { ascending: false })
+      .limit(300),
+    supabase
+      .from("profile_boosts")
+      .select("id, freelancer_id, days, payment_status, paid_at, created_at")
+      .order("created_at", { ascending: false })
+      .limit(200),
+  ]);
+  if (mRes.error) throw mRes.error;
+  if (bRes.error) throw bRes.error;
+
+  const people = await peopleById([
+    ...(mRes.data ?? []).map((m) => m.freelancer_id),
+    ...(bRes.data ?? []).map((b) => b.freelancer_id),
+  ]);
+  const now = Date.now();
+
+  return {
+    memberships: (mRes.data ?? []).map((m) => {
+      const membership: Membership = {
+        status: m.status,
+        currentPeriodEnd: m.current_period_end,
+        canceledAt: m.canceled_at,
+        createdAt: m.created_at,
+      };
+      return {
+        ...membership,
+        freelancer: people.get(m.freelancer_id) ?? null,
+        state: proState(membership, now),
+      };
+    }),
+    boosts: (bRes.data ?? []).map((b) => ({
+      id: b.id,
+      freelancer: people.get(b.freelancer_id) ?? null,
+      days: b.days,
+      paymentStatus: b.payment_status,
+      paidAt: b.paid_at,
+      createdAt: b.created_at,
+    })),
+  };
+}
+
 export type AdminProfileRow = {
   id: string;
   fullName: string;
@@ -191,9 +357,13 @@ export type AdminProfileRow = {
   createdAt: string;
   avatarPath: string | null;
   referenceCount: number;
+  membership: Membership | null;
+  proState: ProState;
+  boostsPaid: number;
+  lastBoostAt: string | null;
 };
 
-export type ProfileFilter = "listed" | "unlisted" | "featured" | "all";
+export type ProfileFilter = "listed" | "unlisted" | "featured" | "pro" | "all";
 
 /** Freelancer profiles for moderation, newest listing first. */
 export async function listFreelancerProfiles(
@@ -232,6 +402,13 @@ export async function listFreelancerProfiles(
       counts.set(r.freelancer_id, (counts.get(r.freelancer_id) ?? 0) + 1);
   }
 
+  const ids = rows.map((r) => r.id);
+  const [memberships, boosts] = await Promise.all([
+    membershipsFor(ids),
+    paidBoostsFor(ids),
+  ]);
+  const now = Date.now();
+
   return rows.map((p) => ({
     id: p.id,
     fullName: p.full_name,
@@ -245,6 +422,10 @@ export async function listFreelancerProfiles(
     createdAt: p.created_at,
     avatarPath: p.avatar_path,
     referenceCount: counts.get(p.id) ?? 0,
+    membership: memberships.get(p.id) ?? null,
+    proState: proState(memberships.get(p.id), now),
+    boostsPaid: boosts.get(p.id)?.count ?? 0,
+    lastBoostAt: boosts.get(p.id)?.lastPaidAt ?? null,
   }));
 }
 

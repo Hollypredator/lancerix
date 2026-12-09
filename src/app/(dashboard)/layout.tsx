@@ -93,6 +93,11 @@ const ADMIN_NAV: readonly NavItem[] = [
     label: "Talepler & Sözleşmeler",
     icon: "inbox",
   },
+  {
+    href: "/admin/purchases" as Route,
+    label: "Satın Almalar",
+    icon: "credit-card",
+  },
   { href: "/admin/users" as Route, label: "Kullanıcılar", icon: "contact" },
   { href: "/admin/search" as Route, label: "Arama", icon: "search" },
   { href: "/admin/audit" as Route, label: "Kayıt Defteri", icon: "scroll" },
