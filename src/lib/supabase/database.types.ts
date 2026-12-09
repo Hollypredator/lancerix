@@ -395,6 +395,10 @@ export type Database = {
           client_email: string
           client_id: string | null
           client_start_confirmed: boolean
+          due_date: string | null
+          payment_note: string | null
+          revisions_included: number | null
+          revisions_used: number
           company_id: string | null
           coupon_id: string | null
           created_at: string
@@ -426,6 +430,10 @@ export type Database = {
           client_email: string
           client_id?: string | null
           client_start_confirmed?: boolean
+          due_date?: string | null
+          payment_note?: string | null
+          revisions_included?: number | null
+          revisions_used?: number
           company_id?: string | null
           coupon_id?: string | null
           created_at?: string
@@ -457,6 +465,10 @@ export type Database = {
           client_email?: string
           client_id?: string | null
           client_start_confirmed?: boolean
+          due_date?: string | null
+          payment_note?: string | null
+          revisions_included?: number | null
+          revisions_used?: number
           company_id?: string | null
           coupon_id?: string | null
           created_at?: string
@@ -2381,6 +2393,10 @@ export type Database = {
           client_email: string
           client_id: string | null
           client_start_confirmed: boolean
+          due_date: string | null
+          payment_note: string | null
+          revisions_included: number | null
+          revisions_used: number
           company_id: string | null
           coupon_id: string | null
           created_at: string
@@ -2469,6 +2485,10 @@ export type Database = {
           client_email: string
           client_id: string | null
           client_start_confirmed: boolean
+          due_date: string | null
+          payment_note: string | null
+          revisions_included: number | null
+          revisions_used: number
           company_id: string | null
           coupon_id: string | null
           created_at: string
@@ -2812,6 +2832,10 @@ export type Database = {
           client_email: string
           client_id: string | null
           client_start_confirmed: boolean
+          due_date: string | null
+          payment_note: string | null
+          revisions_included: number | null
+          revisions_used: number
           company_id: string | null
           coupon_id: string | null
           created_at: string
@@ -2856,6 +2880,10 @@ export type Database = {
           client_email: string
           client_id: string | null
           client_start_confirmed: boolean
+          due_date: string | null
+          payment_note: string | null
+          revisions_included: number | null
+          revisions_used: number
           company_id: string | null
           coupon_id: string | null
           created_at: string
@@ -2896,6 +2924,10 @@ export type Database = {
           client_email: string
           client_id: string | null
           client_start_confirmed: boolean
+          due_date: string | null
+          payment_note: string | null
+          revisions_included: number | null
+          revisions_used: number
           company_id: string | null
           coupon_id: string | null
           created_at: string
@@ -2936,6 +2968,10 @@ export type Database = {
           client_email: string
           client_id: string | null
           client_start_confirmed: boolean
+          due_date: string | null
+          payment_note: string | null
+          revisions_included: number | null
+          revisions_used: number
           company_id: string | null
           coupon_id: string | null
           created_at: string
@@ -2985,6 +3021,10 @@ export type Database = {
           client_email: string
           client_id: string | null
           client_start_confirmed: boolean
+          due_date: string | null
+          payment_note: string | null
+          revisions_included: number | null
+          revisions_used: number
           company_id: string | null
           coupon_id: string | null
           created_at: string
@@ -3025,6 +3065,107 @@ export type Database = {
           client_email: string
           client_id: string | null
           client_start_confirmed: boolean
+          due_date: string | null
+          payment_note: string | null
+          revisions_included: number | null
+          revisions_used: number
+          company_id: string | null
+          coupon_id: string | null
+          created_at: string
+          document_sha256: string | null
+          freelancer_id: string
+          freelancer_start_confirmed: boolean
+          id: string
+          objection_window_days: number
+          planned_start_date: string | null
+          platform_fee_bps: number
+          product_type: string
+          project_amount_kurus: number
+          project_category: Database["public"]["Enums"]["project_category"]
+          qa_fee_kurus: number | null
+          qa_reviewer_id: string | null
+          qa_tier: string | null
+          reference: string
+          rejection_reason: string | null
+          revision_note: string | null
+          scope_of_work: string
+          start_date_note: string | null
+          status: Database["public"]["Enums"]["contract_status"]
+          stopaj_bps: number
+          title: string
+          updated_at: string
+          work_started_at: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "contracts"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      update_agreement_terms: {
+        Args: {
+          p_amount_kurus: number
+          p_contract_id: string
+          p_due_date: string | null
+          p_payment_note: string | null
+          p_project_category: Database["public"]["Enums"]["project_category"]
+          p_revisions_included: number
+          p_scope: string
+          p_title: string
+        }
+        Returns: {
+          client_email: string
+          client_id: string | null
+          client_start_confirmed: boolean
+          due_date: string | null
+          payment_note: string | null
+          revisions_included: number | null
+          revisions_used: number
+          company_id: string | null
+          coupon_id: string | null
+          created_at: string
+          document_sha256: string | null
+          freelancer_id: string
+          freelancer_start_confirmed: boolean
+          id: string
+          objection_window_days: number
+          planned_start_date: string | null
+          platform_fee_bps: number
+          product_type: string
+          project_amount_kurus: number
+          project_category: Database["public"]["Enums"]["project_category"]
+          qa_fee_kurus: number | null
+          qa_reviewer_id: string | null
+          qa_tier: string | null
+          reference: string
+          rejection_reason: string | null
+          revision_note: string | null
+          scope_of_work: string
+          start_date_note: string | null
+          status: Database["public"]["Enums"]["contract_status"]
+          stopaj_bps: number
+          title: string
+          updated_at: string
+          work_started_at: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "contracts"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      use_revision_right: {
+        Args: { p_contract_id: string; p_note: string }
+        Returns: {
+          client_email: string
+          client_id: string | null
+          client_start_confirmed: boolean
+          due_date: string | null
+          payment_note: string | null
+          revisions_included: number | null
+          revisions_used: number
           company_id: string | null
           coupon_id: string | null
           created_at: string
@@ -3071,6 +3212,10 @@ export type Database = {
           client_email: string
           client_id: string | null
           client_start_confirmed: boolean
+          due_date: string | null
+          payment_note: string | null
+          revisions_included: number | null
+          revisions_used: number
           company_id: string | null
           coupon_id: string | null
           created_at: string
