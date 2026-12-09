@@ -1,27 +1,16 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { createAgreement, updateAgreement } from "@/app/(dashboard)/agreement-actions";
 import { Field, Select, TextArea, TextInput } from "@/components/field";
 import { FormFeedback, SubmitButton } from "@/components/form-feedback";
+import { offerFormValues, type OfferFormValues } from "@/lib/contracts/offer-form-values";
 import type { FormState } from "@/lib/forms";
 import { MAX_REVISIONS } from "@/lib/validations/agreement";
-import {
-  PROJECT_CATEGORIES,
-  PROJECT_CATEGORY_INFO,
-  type ProjectCategory,
-} from "@/lib/validations/project-category";
+import { PROJECT_CATEGORIES, PROJECT_CATEGORY_INFO } from "@/lib/validations/project-category";
 
-export type AgreementFormDefaults = {
-  title: string;
-  scopeOfWork: string;
-  projectCategory: ProjectCategory;
-  amount: string;
-  dueDate: string;
-  revisionsIncluded: number;
-  paymentNote: string;
-};
+export type AgreementFormDefaults = OfferFormValues;
 
 const INITIAL: FormState = { error: null };
 
@@ -41,10 +30,15 @@ export function AgreementForm({
   contractId?: string;
   defaults: AgreementFormDefaults;
 }>) {
-  const [state, formAction] = useActionState(
-    mode === "create" ? createAgreement : updateAgreement,
-    INITIAL,
-  );
+  // What was last submitted: after a refused submit React resets the form to
+  // its defaultValues, so those must be the submitted values, not the
+  // originals, or a single validation error wipes the whole offer.
+  const [submitted, setSubmitted] = useState<OfferFormValues | null>(null);
+  const [state, formAction] = useActionState(async (prev: FormState, formData: FormData) => {
+    setSubmitted(offerFormValues(formData, defaults));
+    return (mode === "create" ? createAgreement : updateAgreement)(prev, formData);
+  }, INITIAL);
+  const values = submitted ?? defaults;
 
   return (
     <form action={formAction} className="flex flex-col gap-6 rounded-xl border border-border bg-card p-6">
@@ -52,7 +46,7 @@ export function AgreementForm({
       {contractId ? <input type="hidden" name="contractId" value={contractId} /> : null}
 
       <Field label="Başlık" htmlFor="title">
-        <TextInput id="title" name="title" required minLength={3} maxLength={200} defaultValue={defaults.title} />
+        <TextInput id="title" name="title" required minLength={3} maxLength={200} defaultValue={values.title} />
       </Field>
 
       <Field
@@ -67,12 +61,18 @@ export function AgreementForm({
           minLength={20}
           maxLength={8000}
           rows={8}
-          defaultValue={defaults.scopeOfWork}
+          defaultValue={values.scopeOfWork}
         />
       </Field>
 
       <Field label="Kategori" htmlFor="projectCategory">
-        <Select id="projectCategory" name="projectCategory" defaultValue={defaults.projectCategory}>
+        <Select
+          // Remount on a new value: React does not re-apply a select's defaultValue on form reset.
+          key={values.projectCategory}
+          id="projectCategory"
+          name="projectCategory"
+          defaultValue={values.projectCategory}
+        >
           {PROJECT_CATEGORIES.map((c) => (
             <option key={c} value={c}>
               {PROJECT_CATEGORY_INFO[c].label}
@@ -89,12 +89,12 @@ export function AgreementForm({
             required
             inputMode="decimal"
             autoComplete="off"
-            defaultValue={defaults.amount}
+            defaultValue={values.amount}
           />
         </Field>
 
         <Field label="Teslim tarihi" htmlFor="dueDate" hint="İsteğe bağlı">
-          <TextInput id="dueDate" name="dueDate" type="date" defaultValue={defaults.dueDate} />
+          <TextInput id="dueDate" name="dueDate" type="date" defaultValue={values.dueDate} />
         </Field>
 
         <Field label="Dahil revizyon" htmlFor="revisionsIncluded" hint={`0 ile ${MAX_REVISIONS} arası`}>
@@ -105,7 +105,7 @@ export function AgreementForm({
             min={0}
             max={MAX_REVISIONS}
             required
-            defaultValue={defaults.revisionsIncluded}
+            defaultValue={values.revisionsIncluded}
           />
         </Field>
       </div>
@@ -115,7 +115,7 @@ export function AgreementForm({
         htmlFor="paymentNote"
         hint="İsteğe bağlı. Örn. %50 başta, %50 teslimde. Ödeme aranızda, platform dışında yapılır; Lancerix ücret almaz."
       >
-        <TextArea id="paymentNote" name="paymentNote" maxLength={1000} rows={3} defaultValue={defaults.paymentNote} />
+        <TextArea id="paymentNote" name="paymentNote" maxLength={1000} rows={3} defaultValue={values.paymentNote} />
       </Field>
 
       <FormFeedback state={state} />

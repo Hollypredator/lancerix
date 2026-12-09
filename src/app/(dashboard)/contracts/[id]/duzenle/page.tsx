@@ -43,7 +43,7 @@ export default async function EditOfferPage({
       {clientWords ? (
         <section className="rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm dark:border-orange-900 dark:bg-orange-950/40">
           <p className="font-medium text-orange-800 dark:text-orange-200">
-            {contract.status === "REJECTED" ? "Müşterinin red gerekçesi" : "Müşterinin revizyon notu"}
+            {contract.status === "REJECTED" ? "Müşterinin red gerekçesi" : "Müşterinin değişiklik notu"}
           </p>
           <p className="mt-1 whitespace-pre-wrap text-orange-700 dark:text-orange-300">{clientWords}</p>
         </section>

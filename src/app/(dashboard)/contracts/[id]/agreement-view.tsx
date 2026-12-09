@@ -121,7 +121,7 @@ export function AgreementView({
         <div className="rounded-2xl border border-orange-200 bg-orange-50 p-5 dark:border-orange-900 dark:bg-orange-950/40">
           <p className="flex items-center gap-2 text-sm font-semibold text-orange-700 dark:text-orange-300">
             <PencilLine className="size-4 shrink-0" aria-hidden />
-            Müşteri teklifte değişiklik istedi
+            {side === "client" ? "Teklifte değişiklik istedin" : "Müşteri teklifte değişiklik istedi"}
           </p>
           {contract.revision_note ? (
             <p className="mt-2 text-sm leading-relaxed text-orange-600 dark:text-orange-400">{contract.revision_note}</p>
