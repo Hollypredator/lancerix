@@ -20,13 +20,14 @@ const TILES: readonly { category: ProjectCategory; image: string | null; span: s
   { category: "SOFTWARE", image: "/home/cat-software.jpg", span: "md:col-span-5 md:row-span-2" },
   { category: "DESIGN", image: "/home/cat-design.jpg", span: "md:col-span-3" },
   { category: "VIDEO", image: "/home/cat-video.jpg", span: "md:col-span-3" },
-  { category: "CONTENT", image: "/home/cat-content.jpg", span: "md:col-span-3" },
-  { category: "MARKETING", image: "/home/cat-marketing.jpg", span: "md:col-span-3" },
-  { category: "OTHER", image: "/home/cat-other.jpg", span: "md:col-span-2" },
+  { category: "BUSINESS", image: null, span: "md:col-span-4" },
+  { category: "CONTENT", image: "/home/cat-content.jpg", span: "md:col-span-4" },
+  { category: "MARKETING", image: "/home/cat-marketing.jpg", span: "md:col-span-5" },
+  { category: "OTHER", image: "/home/cat-other.jpg", span: "md:col-span-3" },
 ];
 
 /**
- * Six categories as a photo bento, each a door into the filtered directory.
+ * Seven categories as a photo bento, each a door into the filtered directory.
  * The first five services of the big tile of each category show what "Yazılım" etc. means.
  */
 export function CategoryShowcase({ copy }: Readonly<{ copy: HomeSectionsCopy["categories"] }>) {

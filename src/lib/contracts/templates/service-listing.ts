@@ -26,6 +26,7 @@ const KIND_BY_CATEGORY: Record<ProjectCategory, ContractKind> = {
   VIDEO: "ESER",
   CONTENT: "ESER",
   MARKETING: "VEKALET",
+  BUSINESS: "VEKALET",
   OTHER: "ESER",
 };
 

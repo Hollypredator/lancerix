@@ -3539,6 +3539,7 @@ export type Database = {
         | "VIDEO"
         | "CONTENT"
         | "MARKETING"
+        | "BUSINESS"
         | "OTHER"
       project_request_status: "OPEN" | "CONVERTED" | "DECLINED"
       user_role: "FREELANCER" | "CLIENT" | "ADMIN"
@@ -3707,6 +3708,7 @@ export const Constants = {
         "VIDEO",
         "CONTENT",
         "MARKETING",
+        "BUSINESS",
         "OTHER",
       ],
       project_request_status: ["OPEN", "CONVERTED", "DECLINED"],

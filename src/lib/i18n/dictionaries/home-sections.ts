@@ -109,7 +109,7 @@ export type HomeSectionsCopy = {
     titleAccent: string;
     body: string;
     browse: string;
-    blurbs: Record<"SOFTWARE" | "DESIGN" | "VIDEO" | "CONTENT" | "MARKETING" | "OTHER", string>;
+    blurbs: Record<"SOFTWARE" | "DESIGN" | "VIDEO" | "CONTENT" | "MARKETING" | "BUSINESS" | "OTHER", string>;
   };
   freelancers: {
     title: string;
@@ -270,7 +270,7 @@ export const HOME_SECTIONS: Record<Locale, HomeSectionsCopy> = {
     categories: {
       title: "Hangi iş için",
       titleAccent: "arıyorsun?",
-      body: "Altı alanda freelancer'lar profil açıyor. Bir alan seç, referanslarına bak, işine uyanı bul.",
+      body: "Yedi alanda freelancer'lar profil açıyor. Bir alan seç, referanslarına bak, işine uyanı bul.",
       browse: "Freelancer'lara bak",
       blurbs: {
         SOFTWARE: "Web sitesi, mobil uygulama, API ve bakım işleri.",
@@ -278,7 +278,8 @@ export const HOME_SECTIONS: Record<Locale, HomeSectionsCopy> = {
         VIDEO: "Kurgu, motion grafik, çekim ve seslendirme.",
         CONTENT: "Metin yazarlığı, blog, çeviri ve teknik doküman.",
         MARKETING: "Reklam, sosyal medya yönetimi, SEO ve e-posta.",
-        OTHER: "Proje yönetimi, iş danışmanlığı ve veri girişi.",
+        BUSINESS: "Finansal raporlama, yatırımcı sunumu, denetim hazırlığı ve ihracat danışmanlığı: deneyimli profesyonellerden.",
+        OTHER: "Proje yönetimi, veri girişi ve diğer işler.",
       },
     },
     freelancers: {
@@ -471,7 +472,7 @@ export const HOME_SECTIONS: Record<Locale, HomeSectionsCopy> = {
     categories: {
       title: "What do you",
       titleAccent: "need done?",
-      body: "Freelancers list profiles in six areas. Pick one, look at their references and find the right fit.",
+      body: "Freelancers list profiles in seven areas. Pick one, look at their references and find the right fit.",
       browse: "Browse freelancers",
       blurbs: {
         SOFTWARE: "Websites, mobile apps, APIs and maintenance.",
@@ -479,7 +480,8 @@ export const HOME_SECTIONS: Record<Locale, HomeSectionsCopy> = {
         VIDEO: "Editing, motion graphics, filming and voice-over.",
         CONTENT: "Copywriting, blogs, translation and technical docs.",
         MARKETING: "Ads, social media management, SEO and email.",
-        OTHER: "Project management, business consulting and data entry.",
+        BUSINESS: "Financial reporting, investor decks, audit prep and export consulting, from experienced professionals.",
+        OTHER: "Project management, data entry and everything else.",
       },
     },
     freelancers: {

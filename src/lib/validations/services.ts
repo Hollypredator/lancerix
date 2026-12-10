@@ -3,7 +3,7 @@ import { z } from "zod";
 import { PROJECT_CATEGORY_INFO, type ProjectCategory } from "@/lib/validations/project-category";
 
 /**
- * What a freelancer offers, grouped under the same six categories a project
+ * What a freelancer offers, grouped under the same seven categories a project
  * is created in. Picking from a catalog instead of typing free text means a
  * client filtering for "video editing" finds everyone who does it, not just
  * whoever happened to type that exact phrase into "Uzmanlıklar".
@@ -77,11 +77,27 @@ export const SERVICE_CATALOG: Record<
       { value: "marka_stratejisi", label: "Marka Stratejisi" },
     ],
   },
+  // Work experienced professionals do on the side (added 2026-12-10 from user
+  // feedback): it used to hide under "Diğer". is_danismanligi moved here; the
+  // value is unchanged, so profiles that picked it keep it.
+  BUSINESS: {
+    label: PROJECT_CATEGORY_INFO.BUSINESS.label,
+    items: [
+      { value: "finansal_raporlama", label: "Finansal Raporlama ve Analiz" },
+      { value: "butce_nakit_akisi", label: "Bütçe ve Nakit Akışı Modeli" },
+      { value: "yatirimci_sunumu", label: "Yatırımcı Sunumu ve İş Planı" },
+      { value: "denetim_hazirligi", label: "Denetim ve ISO Hazırlığı" },
+      { value: "ihracat_danismanligi", label: "İhracat ve Dış Ticaret Danışmanlığı" },
+      { value: "tesvik_hibe", label: "Teşvik ve Hibe Başvurusu" },
+      { value: "ik_mulakat", label: "İK Süreçleri ve Mülakat Yönetimi" },
+      { value: "on_muhasebe", label: "Ön Muhasebe Desteği" },
+      { value: "is_danismanligi", label: "İş Danışmanlığı" },
+    ],
+  },
   OTHER: {
     label: PROJECT_CATEGORY_INFO.OTHER.label,
     items: [
       { value: "proje_yonetimi", label: "Proje Yönetimi" },
-      { value: "is_danismanligi", label: "İş Danışmanlığı" },
       { value: "veri_girisi", label: "Veri Girişi" },
     ],
   },

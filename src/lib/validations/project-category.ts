@@ -10,6 +10,7 @@ export const PROJECT_CATEGORIES = [
   "VIDEO",
   "CONTENT",
   "MARKETING",
+  "BUSINESS",
   "OTHER",
 ] as const satisfies readonly ProjectCategory[];
 
@@ -92,6 +93,17 @@ export const PROJECT_CATEGORY_INFO: Record<
     secondaryPlaceholder: "https://ads.google.com/...",
     criterionPlaceholder:
       "Örn: Ay boyunca haftada 4 gönderi paylaşılmalı ve aylık erişim raporu sunulmalı",
+  },
+  BUSINESS: {
+    label: "İşletme & Uzmanlık",
+    tagline: "Finans, yatırım sunumu, denetim, ihracat danışmanlığı",
+    deliveryLabel: "Teslim dosyası linki",
+    deliveryHint: "Rapor, sunum veya model dosyası (Drive, Docs, Sheets). Görüntüleme izni açık olmalı.",
+    deliveryPlaceholder: "https://drive.google.com/...",
+    secondaryLabel: "Ek doküman linki",
+    secondaryPlaceholder: "https://docs.google.com/...",
+    criterionPlaceholder:
+      "Örn: 12 aylık nakit akışı modeli, varsayımlar ayrı sayfada ve 1 sayfalık yönetici özetiyle teslim edilmeli",
   },
   OTHER: {
     label: "Diğer",

@@ -17,7 +17,7 @@ const INITIAL: FormState = { error: null };
 /**
  * Picking services by category, checkboxes grouped and collapsible.
  *
- * A flat list of ~40 items is a wall; grouping under the same six categories
+ * A flat list of ~40 items is a wall; grouping under the same seven categories
  * a project is created in keeps the choice legible and lets a category with
  * nothing selected stay collapsed by default.
  */
