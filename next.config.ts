@@ -78,18 +78,34 @@ const nextConfig: NextConfig = {
   // whack-a-mole, not a fix. The package is 21MB with no nested
   // node_modules, so including all of it outright is cheaper than guessing
   // its internal file-read patterns one ENOENT at a time (2026-09-09).
-  outputFileTracingIncludes: {
-    "/**": [
-      "node_modules/lighthouse/**/*",
-      // Belt-and-suspenders alongside externalizing @sparticuz/chromium
-      // above: its error was about bundling relocating its files, not
-      // about nft missing a dynamic path, so externalizing alone should be
-      // the whole fix -- but lighthouse looked the same way right up until
-      // it needed both, so this is included preemptively rather than
-      // spending another deploy-and-retest round finding out.
-      "node_modules/@sparticuz/chromium/bin/**/*",
-    ],
-  },
+  //
+  // Scoped to the routes that actually run a browser check (2026-12-10).
+  // This used to be "/**", which copied lighthouse (~20 MB) and the Chromium
+  // binary (~66 MB) into EVERY function of EVERY deployment: ~86 MB times
+  // every route. That pushed the Hobby "Functions Storage" quota to 11 GB of
+  // 10 GB on a handful of deployments. Keys are matched (picomatch, substring)
+  // against the normalized route, route groups removed. A new route that runs
+  // src/lib/qa/standalone.ts or src/lib/qa/agent.ts must be added here.
+  outputFileTracingIncludes: Object.fromEntries(
+    [
+      "/site-kontrol", // standalone QA server actions + admin free trial
+      "/contracts/*", // contract-bound QA (qa-actions.ts)
+      "/api/webhooks/polar", // runScanForPaidOrder after payment
+      "/api/cron/process-tier2-qa",
+      "/api/cron/run-monitoring-scans",
+    ].map((route) => [
+      route,
+      [
+        "node_modules/lighthouse/**/*",
+        // Belt-and-suspenders alongside externalizing @sparticuz/chromium
+        // above: its error was about bundling relocating its files, not
+        // about nft missing a dynamic path, so externalizing alone should be
+        // the whole fix -- but lighthouse looked the same way right up until
+        // it needed both, so this is included preemptively.
+        "node_modules/@sparticuz/chromium/bin/**/*",
+      ],
+    ]),
+  ),
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "picsum.photos" },
