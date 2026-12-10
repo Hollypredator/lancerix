@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { FreelancerCard } from "@/components/freelancer-card";
 import { getDirectory, getFeaturedFreelancers } from "@/lib/data/freelancers";
+import { SERVICE_PAGES, servicePagePath } from "@/lib/marketing/service-pages";
 import { socialMetadata } from "@/lib/seo";
 import {
   PROJECT_CATEGORIES,
@@ -14,15 +15,29 @@ import { SERVICE_CATALOG, SERVICE_LABEL, serviceCategory } from "@/lib/validatio
 
 export const revalidate = 60;
 
-const TITLE = "Freelancer'lar - Lancerix";
+const TITLE = "Freelancer Bul: Tasarımcı, Yazılımcı, Video Kurgucu | Lancerix";
 const DESCRIPTION =
-  "Freelancer'ların referans projelerine bak, işine uygun olanı seç ve teklif iste.";
+  "Logo, web sitesi, video, içerik ve reklam işlerin için freelancer bul. Referans projelerine bak, işine uygun olanı seç, doğrudan ondan teklif iste.";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  ...socialMetadata({ title: TITLE, description: DESCRIPTION }),
-};
+/**
+ * Filtered and paged variants (?kategori, ?hizmet, ?sayfa) stay crawlable for
+ * link discovery but are kept out of the index: each service already has its
+ * own indexable landing page under /hizmetler, which is the URL that should
+ * rank for "logo tasarımı yaptır" -- not /freelancerlar?hizmet=logo_tasarim.
+ */
+export async function generateMetadata({
+  searchParams,
+}: Readonly<{ searchParams: Promise<Record<string, string | string[] | undefined>> }>): Promise<Metadata> {
+  const sp = await searchParams;
+  const filtered = Object.keys(sp).length > 0;
+  return {
+    title: TITLE,
+    description: DESCRIPTION,
+    alternates: { canonical: "/freelancerlar" },
+    ...(filtered ? { robots: { index: false, follow: true } } : {}),
+    ...socialMetadata({ title: TITLE, description: DESCRIPTION, path: "/freelancerlar" }),
+  };
+}
 
 function parseCategory(value: string | undefined): ProjectCategory | null {
   return (PROJECT_CATEGORIES as readonly string[]).includes(value ?? "")
@@ -142,6 +157,24 @@ export default async function DirectoryPage({
           </Link>
         ) : null}
       </div>
+
+      <section aria-labelledby="hizmetler-baslik" className="border-t border-zinc-200 pt-8 dark:border-zinc-800">
+        <h2 id="hizmetler-baslik" className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+          Hizmete göre freelancer bul
+        </h2>
+        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+          {SERVICE_PAGES.map((p) => (
+            <li key={p.slug}>
+              <Link
+                href={servicePagePath(p.slug) as Route}
+                className="text-zinc-600 underline-offset-4 hover:text-zinc-950 hover:underline dark:text-zinc-400 dark:hover:text-zinc-50"
+              >
+                {p.h1}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

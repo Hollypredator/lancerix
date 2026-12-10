@@ -1,6 +1,8 @@
+import type { Route } from "next";
 import Link from "next/link";
 
 import { Mark } from "@/components/brand/mark";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { HOME_FOR, optionalSession } from "@/lib/auth/session";
 
 /**
@@ -28,6 +30,18 @@ export default async function ProfileLayout({
             Lancerix
           </Link>
 
+          <nav aria-label="Ana menü" className="hidden items-center gap-5 text-sm font-medium text-zinc-600 md:flex dark:text-zinc-400">
+            <Link href={"/freelancerlar" as Route} className="hover:text-zinc-950 dark:hover:text-zinc-50">
+              Freelancer Bul
+            </Link>
+            <Link href={"/hizmetler" as Route} className="hover:text-zinc-950 dark:hover:text-zinc-50">
+              Hizmetler
+            </Link>
+            <Link href={"/blog" as Route} className="hover:text-zinc-950 dark:hover:text-zinc-50">
+              Blog
+            </Link>
+          </nav>
+
           <div className="flex items-center gap-4">
             {session ? (
               <>
@@ -53,6 +67,7 @@ export default async function ProfileLayout({
         </div>
       </header>
       <main className="mx-auto max-w-6xl p-4 py-8 sm:p-6 lg:p-8">{children}</main>
+      <SiteFooter />
     </div>
   );
 }

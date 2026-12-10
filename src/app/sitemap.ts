@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 
 import { getDirectory } from "@/lib/data/freelancers";
 import { appUrl } from "@/lib/env.server";
+import { BLOG_POSTS } from "@/lib/marketing/blog-posts";
+import { SERVICE_PAGES, servicePagePath } from "@/lib/marketing/service-pages";
 import {
   PUBLIC_ROUTES,
   type Locale,
@@ -143,5 +145,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("[sitemap] freelancer directory unavailable", error);
   }
 
-  return [...fromPublicRoutes, ...listingUrls];
+  // Service landing pages and the blog: Turkish-only, static copy.
+  const marketingUrls: MetadataRoute.Sitemap = [
+    { url: `${base}/hizmetler`, lastModified: buildTime },
+    ...SERVICE_PAGES.map((p) => ({
+      url: `${base}${servicePagePath(p.slug)}`,
+      lastModified: buildTime,
+    })),
+    {
+      url: `${base}/blog`,
+      lastModified: new Date(
+        BLOG_POSTS.map((p) => p.updated).sort().at(-1) ?? buildTime.toISOString(),
+      ),
+    },
+    ...BLOG_POSTS.map((p) => ({
+      url: `${base}/blog/${p.slug}`,
+      lastModified: new Date(p.updated),
+    })),
+  ];
+
+  return [...fromPublicRoutes, ...marketingUrls, ...listingUrls];
 }
