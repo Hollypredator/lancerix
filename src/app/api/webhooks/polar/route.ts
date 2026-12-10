@@ -5,6 +5,7 @@ import { validateEvent, WebhookVerificationError } from "@polar-sh/sdk/webhooks"
 
 import type { Database } from "@/lib/supabase/database.types";
 import { notifyStandaloneCheckPaid } from "@/lib/notify/email";
+import { mapPolarSubscriptionStatus } from "@/lib/polar-subscription-status";
 import { runScanForPaidOrder } from "@/lib/qa/standalone-order";
 
 /**
@@ -92,15 +93,16 @@ export async function POST(req: Request) {
     // Freelancer Pro. is_pro() reads this row live: ACTIVE, or CANCELED while
     // the paid period has not ended. A cancel-at-period-end keeps Pro until
     // then; a revoke ends it immediately.
+    const status = mapPolarSubscriptionStatus(event.type, sub.status, sub.cancelAtPeriodEnd);
     const membershipId = sub.metadata?.freelancer_membership_id;
     if (typeof membershipId === "string") {
       const revoked = event.type === "subscription.revoked";
-      const canceled = revoked || event.type === "subscription.canceled" || sub.cancelAtPeriodEnd === true;
+      const canceled = status === "CANCELED";
       const now = new Date().toISOString();
       const { error: memberError } = await supabaseFor()
         .from("freelancer_memberships")
         .update({
-          status: canceled ? "CANCELED" : sub.status === "past_due" ? "PAST_DUE" : "ACTIVE",
+          status,
           provider_reference: sub.id ?? null,
           current_period_end: revoked
             ? now
@@ -122,7 +124,10 @@ export async function POST(req: Request) {
       return new NextResponse("Event ignored", { status: 200 });
     }
 
-    const canceled = event.type === "subscription.canceled" || event.type === "subscription.revoked";
+    // Monitoring keeps scanning until the period ends on a cancel-at-period-end
+    // (the scanner only honours ACTIVE), so the flag is not passed here.
+    const monitoringStatus = mapPolarSubscriptionStatus(event.type, sub.status, false);
+    const canceled = monitoringStatus === "CANCELED";
     const periodEnd = sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd).toISOString() : null;
 
     const { error: subError } = await supabaseFor()
@@ -130,7 +135,8 @@ export async function POST(req: Request) {
       .update({
         // Polar's own status strings are lowercase and richer than ours; map
         // rather than store, so the scanner keeps checking one known value.
-        status: canceled ? "CANCELED" : sub.status === "past_due" ? "PAST_DUE" : "ACTIVE",
+        // Only Polar "active" becomes ACTIVE (fail closed).
+        status: monitoringStatus,
         provider_reference: sub.id ?? null,
         current_period_end: periodEnd,
         canceled_at: canceled ? new Date().toISOString() : null,
