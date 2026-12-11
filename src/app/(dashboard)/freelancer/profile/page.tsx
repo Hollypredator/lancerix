@@ -13,6 +13,7 @@ import {
   SOCIAL_KINDS,
 } from "@/lib/profile-media";
 import { createClient } from "@/lib/supabase/server";
+import { SERVICE_LABEL } from "@/lib/validations/services";
 import {
   FREE_REFERENCE_LIMIT,
   PRO_REFERENCE_LIMIT,
@@ -23,6 +24,7 @@ import {
   deleteReference,
   removeProfilePhoto,
   setListed,
+  setReferenceShowcase,
 } from "./actions";
 import { IntroVideoForm, PhotoForm, SocialLinksForm } from "./media-forms";
 import { PriceForm } from "./price-form";
@@ -66,7 +68,7 @@ export default async function FreelancerProfilePage({
         .single(),
       supabase
         .from("profile_references")
-        .select("id, title, url, year, image_path, image_frame")
+        .select("id, title, url, year, image_path, image_frame, showcase_service")
         .eq("freelancer_id", session.userId)
         .order("sort", { ascending: true })
         .order("created_at", { ascending: true }),
@@ -78,6 +80,7 @@ export default async function FreelancerProfilePage({
     ]);
 
   const references = refs ?? [];
+  const myServices = me?.services ?? [];
   const isPro =
     membership?.status === "ACTIVE" ||
     (membership?.status === "CANCELED" &&
@@ -277,6 +280,13 @@ export default async function FreelancerProfilePage({
       </Panel>
 
       <Panel title={`Referans projeleri (${references.length}/${limit})`}>
+        {references.length > 0 && myServices.length > 0 ? (
+          <p className="mb-4 text-xs text-muted-foreground">
+            Her uzmanlık alanın için en iyi işini yıldızla. Dizinde ve ana
+            sayfada o alanda önce yıldızlı işin görünür. Bir alana tek iş
+            yıldızlanır; başkasını seçersen yıldız ona geçer.
+          </p>
+        ) : null}
         {references.length > 0 ? (
           <ul className="mb-6 flex flex-col gap-2">
             {references.map((r) => (
@@ -304,15 +314,52 @@ export default async function FreelancerProfilePage({
                     </div>
                   </div>
                 </div>
-                <form action={deleteReference}>
-                  <input type="hidden" name="id" value={r.id} />
-                  <button
-                    type="submit"
-                    className="text-xs font-semibold text-muted-foreground underline"
-                  >
-                    Sil
-                  </button>
-                </form>
+                <div className="flex flex-wrap items-center gap-3">
+                  {myServices.length > 0 ? (
+                    <form
+                      action={setReferenceShowcase}
+                      className="flex items-center gap-1.5"
+                    >
+                      <input type="hidden" name="id" value={r.id} />
+                      <label className="sr-only" htmlFor={`showcase-${r.id}`}>
+                        Vitrin işi olduğu uzmanlık alanı
+                      </label>
+                      <select
+                        id={`showcase-${r.id}`}
+                        name="service"
+                        defaultValue={
+                          r.showcase_service &&
+                          myServices.includes(r.showcase_service)
+                            ? r.showcase_service
+                            : ""
+                        }
+                        className="max-w-44 rounded-lg border border-border bg-background px-2 py-1 text-xs"
+                      >
+                        <option value="">☆ Vitrinde değil</option>
+                        {myServices.map((s) => (
+                          <option key={s} value={s}>
+                            ★ {SERVICE_LABEL[s] ?? s} vitrini
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="submit"
+                        className="text-xs font-semibold text-brand underline"
+                      >
+                        Kaydet
+                      </button>
+                    </form>
+                  ) : null}
+                  <form action={deleteReference}>
+                    <input type="hidden" name="id" value={r.id} />
+                    <button
+                      type="submit"
+                      className="text-xs font-semibold text-muted-foreground underline"
+                    >
+                      Sil
+                    </button>
+                  </form>
+                </div>
               </li>
             ))}
           </ul>

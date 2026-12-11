@@ -3,11 +3,12 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useActionState } from "react";
+import { Suspense, useActionState, useState } from "react";
 
 import { register, type AuthFormState } from "@/app/(auth)/actions";
 import { Mark } from "@/components/brand/mark";
 import { Field, Select, TextInput } from "@/components/field";
+import { PasswordInput } from "@/components/password-input";
 
 const INITIAL: AuthFormState = { error: null };
 
@@ -34,6 +35,9 @@ const REFERRAL_OPTIONS = [
 
 function RegisterForm() {
   const [state, formAction, pending] = useActionState(register, INITIAL);
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const mismatch = confirm.length > 0 && password !== confirm;
   const next = useSearchParams().get("next");
   const loginHref = (next ? `/login?next=${encodeURIComponent(next)}` : "/login") as Route;
 
@@ -91,12 +95,32 @@ function RegisterForm() {
             </Field>
 
             <Field label="Parola" htmlFor="password" hint="En az 8 karakter.">
-              <TextInput
+              <PasswordInput
                 id="password"
                 name="password"
-                type="password"
+                autoComplete="new-password"
                 minLength={8}
                 required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </Field>
+
+            <Field
+              label="Parola (tekrar)"
+              htmlFor="passwordConfirm"
+              hint={mismatch ? "Parolalar eşleşmiyor." : undefined}
+            >
+              <PasswordInput
+                id="passwordConfirm"
+                name="passwordConfirm"
+                autoComplete="new-password"
+                minLength={8}
+                required
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
+                aria-invalid={mismatch}
+                className={mismatch ? "border-rose-400" : ""}
               />
             </Field>
 
@@ -156,7 +180,7 @@ function RegisterForm() {
 
             <button
               type="submit"
-              disabled={pending}
+              disabled={pending || mismatch}
               className="bg-brand text-brand-foreground inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium hover:opacity-90 active:scale-[0.98] disabled:opacity-50"
             >
               {pending ? "Oluşturuluyor..." : "Hesap oluştur"}

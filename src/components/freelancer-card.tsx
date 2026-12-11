@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { formatKurus } from "@/lib/escrow/money";
+import { WithFoundingMark } from "@/components/founding-badge";
 import { FreelancerAvatar } from "@/components/freelancer-avatar";
 import type { DirectoryFreelancer } from "@/lib/data/freelancers";
 import { mediaUrl } from "@/lib/profile-media";
@@ -42,7 +43,7 @@ export function FreelancerCard({
   });
 
   return (
-    <li>
+    <li className="min-w-0">
       <Link
         href={`${hrefPrefix}/freelancerlar/${f.publicId}` as Route}
         className={
@@ -51,7 +52,9 @@ export function FreelancerCard({
         }
       >
         <div className="flex items-center gap-3">
-          <FreelancerAvatar name={f.fullName} path={f.avatarPath} size={44} />
+          <WithFoundingMark founding={f.foundingNumber !== null} size={44}>
+            <FreelancerAvatar name={f.fullName} path={f.avatarPath} size={44} />
+          </WithFoundingMark>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
               <span className="truncate">{f.fullName}</span>
@@ -106,6 +109,11 @@ export function FreelancerCard({
                 key={r.title}
                 className="truncate border-l-2 border-brand/40 pl-2"
               >
+                {r.showcase_service ? (
+                  <span aria-label="Vitrin işi" className="text-amber-500">
+                    ★{" "}
+                  </span>
+                ) : null}
                 {r.title}
                 {r.year ? (
                   <span className="text-muted-foreground">, {r.year}</span>
@@ -115,7 +123,7 @@ export function FreelancerCard({
           </ul>
         ) : null}
 
-        <div className="mt-auto flex items-center justify-between pt-1 text-xs text-muted-foreground">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-1 text-xs text-muted-foreground">
           <span>
             {f.referenceCount} {referencesLabel}
             {f.completedContracts > 0

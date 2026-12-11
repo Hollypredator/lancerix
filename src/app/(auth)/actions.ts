@@ -86,6 +86,11 @@ export async function register(
     return { error: parsed.error.issues[0]?.message ?? "Bilgileri kontrol edip tekrar dene." };
   }
 
+  // The form checks this client-side too; the server check covers direct posts.
+  if (formData.get("passwordConfirm") !== parsed.data.password) {
+    return { error: "Parolalar eşleşmiyor." };
+  }
+
   const next = safeNextPath(formData.get("next")?.toString());
   const { email, password, fullName, role, referralSource } = parsed.data;
   const supabase = await createClient();

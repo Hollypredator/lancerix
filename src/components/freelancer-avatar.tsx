@@ -37,7 +37,7 @@ export function FreelancerAvatar({
         priority={priority}
         sizes={`${size}px`}
         style={style}
-        className={`shrink-0 rounded-full object-cover ${className}`}
+        className={`relative shrink-0 rounded-full object-cover ${className}`}
       />
     );
   }
@@ -45,7 +45,7 @@ export function FreelancerAvatar({
     <span
       aria-hidden
       style={{ ...style, fontSize: Math.max(12, Math.round(size / 3.2)) }}
-      className={`bg-brand/10 text-brand flex shrink-0 items-center justify-center rounded-full font-bold ${className}`}
+      className={`bg-brand/10 text-brand relative flex shrink-0 items-center justify-center rounded-full font-bold ${className}`}
     >
       {initials(name)}
     </span>

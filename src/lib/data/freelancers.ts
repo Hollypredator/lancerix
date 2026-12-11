@@ -13,6 +13,8 @@ export type PreviewReference = {
   year: number | null;
   image_path?: string | null;
   image_frame?: string | null;
+  /** Service value this work is starred for, when the freelancer starred it. */
+  showcase_service?: string | null;
 };
 export type ProfileReference = {
   title: string;
@@ -37,6 +39,8 @@ export type DirectoryFreelancer = {
   completedContracts: number;
   startingPriceKurus: number | null;
   avatarPath: string | null;
+  /** 1..100 for the first hundred freelancers, otherwise null. */
+  foundingNumber: number | null;
 };
 
 export type FreelancerProfile = {
@@ -58,6 +62,7 @@ export type FreelancerProfile = {
   coverPath: string | null;
   introVideoId: string | null;
   socialLinks: SocialLink[];
+  foundingNumber: number | null;
 };
 
 type DirectoryRow = {
@@ -74,6 +79,7 @@ type DirectoryRow = {
   completed_contracts: number;
   starting_price_kurus: number | null;
   avatar_path: string | null;
+  founding_number: number | null;
 };
 
 function asArray<T>(value: unknown): T[] {
@@ -96,6 +102,7 @@ function toFreelancer(r: DirectoryRow): DirectoryFreelancer {
     startingPriceKurus:
       r.starting_price_kurus == null ? null : Number(r.starting_price_kurus),
     avatarPath: r.avatar_path ?? null,
+    foundingNumber: r.founding_number ?? null,
   };
 }
 
@@ -187,17 +194,25 @@ export async function getHomeDirectory(limit = 8): Promise<HomeDirectory> {
       people.push(f);
     }
 
-    const references: HomeReference[] = [];
-    const rounds = Math.max(
-      0,
-      ...people.map((p) => p.previewReferences.length),
+    // The gallery shows each freelancer's starred works (one per specialty);
+    // a profile with no stars falls back to its first references.
+    const picks = new Map<string, PreviewReference[]>(
+      people.map((p) => {
+        const starred = p.previewReferences.filter((r) => r.showcase_service);
+        return [p.publicId, starred.length > 0 ? starred : p.previewReferences];
+      }),
     );
+
+    const references: HomeReference[] = [];
+    const rounds = Math.max(0, ...[...picks.values()].map((l) => l.length));
     for (let round = 0; round < rounds && references.length < limit; round++) {
       for (const p of people) {
-        const r = p.previewReferences[round];
+        const r = picks.get(p.publicId)?.[round];
         if (!r || references.length >= limit) continue;
         const service =
-          p.services.map((s) => SERVICE_CATEGORY.get(s)).find(Boolean) ?? null;
+          (r.showcase_service ? SERVICE_CATEGORY.get(r.showcase_service) : null) ??
+          p.services.map((s) => SERVICE_CATEGORY.get(s)).find(Boolean) ??
+          null;
         references.push({
           key: `${p.publicId}-${round}`,
           title: r.title,
@@ -276,5 +291,6 @@ export async function getFreelancerProfile(
     coverPath: r.cover_path ?? null,
     introVideoId: r.intro_video_id ?? null,
     socialLinks: parseSocialLinks(r.social_links),
+    foundingNumber: r.founding_number ?? null,
   };
 }

@@ -82,6 +82,7 @@ export default async function FreelancerOverviewPage() {
     referenceCount: refCount,
     isListed: listed,
   });
+  const missing = checklist.items.filter((i) => i.key !== "listed" && !i.ok).length;
 
   const openRequests = requests.filter((r) => r.status === "OPEN");
   const agreements = contracts.filter((c) => c.product_type === "AGREEMENT");
@@ -136,7 +137,9 @@ export default async function FreelancerOverviewPage() {
           <>
             <p className="mt-3 text-sm text-muted-foreground">
               Profilin yayında değil; müşteriler seni listede göremez.
-              {checklist.readyToList ? " Her şey hazır, yayına alabilirsin." : " Eksikleri tamamla:"}
+              {checklist.readyToList
+                ? " Her şey hazır, yayına alabilirsin."
+                : ` Yayına almak için ${missing} adım kaldı:`}
             </p>
             <ul className="mt-3 grid gap-1.5 text-sm sm:grid-cols-2">
               {checklist.items.map((i) => (
@@ -145,10 +148,24 @@ export default async function FreelancerOverviewPage() {
                     {i.ok ? "✓" : "○"}
                   </span>{" "}
                   <span className="sr-only">{i.ok ? "Tamam: " : "Eksik: "}</span>
-                  {i.label}
+                  {i.ok || i.key === "listed" ? (
+                    i.label
+                  ) : (
+                    <Link
+                      href={(i.key === "reference" ? "/freelancer/profile" : "/profil") as Route}
+                      className={linkClass}
+                    >
+                      {i.label}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
+            {checklist.readyToList ? (
+              <Link href={"/freelancer/profile" as Route} className={`${primaryButton} mt-4`}>
+                Profili yayına al
+              </Link>
+            ) : null}
           </>
         )}
 

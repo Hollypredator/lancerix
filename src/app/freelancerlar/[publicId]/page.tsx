@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 
 import { ProfileRequestForm } from "@/app/freelancerlar/request-form";
 import { DeviceFrame } from "@/components/device-frame";
+import { FoundingPill, WithFoundingMark } from "@/components/founding-badge";
 import { FreelancerAvatar } from "@/components/freelancer-avatar";
 import { optionalSession } from "@/lib/auth/session";
 import { getFreelancerProfile } from "@/lib/data/freelancers";
@@ -55,7 +56,10 @@ export default async function FreelancerPage({
     <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
       <article className="flex flex-col gap-8 overflow-hidden rounded-2xl border border-zinc-200 bg-white pb-6 sm:pb-8 dark:border-zinc-800 dark:bg-zinc-900">
         <div>
-          <div className="relative aspect-[3/1] w-full bg-gradient-to-br from-brand/25 via-brand/10 to-transparent">
+          <div
+            className="relative aspect-[3/1] w-full bg-cover bg-center"
+            style={{ backgroundImage: "url(/covers/default.svg)" }}
+          >
             {cover ? (
               <Image
                 src={cover}
@@ -68,14 +72,16 @@ export default async function FreelancerPage({
             ) : null}
           </div>
           <div className="px-6 sm:px-8">
-            <div className="-mt-12 flex items-end justify-between gap-3">
-              <FreelancerAvatar
-                name={f.fullName}
-                path={f.avatarPath}
-                size={96}
-                priority
-                className="ring-4 ring-white dark:ring-zinc-900"
-              />
+            <div className="relative z-10 -mt-12 flex items-end justify-between gap-3">
+              <WithFoundingMark founding={f.foundingNumber !== null} size={96}>
+                <FreelancerAvatar
+                  name={f.fullName}
+                  path={f.avatarPath}
+                  size={96}
+                  priority
+                  className="ring-4 ring-white dark:ring-zinc-900"
+                />
+              </WithFoundingMark>
               <Link
                 href="/freelancerlar"
                 className="pb-1 text-xs font-semibold text-brand"
@@ -97,6 +103,9 @@ export default async function FreelancerPage({
                 ? `, ${f.completedContracts} tamamlanan iş`
                 : ""}
             </p>
+            {f.foundingNumber !== null ? (
+              <FoundingPill className="mt-3" />
+            ) : null}
           </div>
         </div>
 

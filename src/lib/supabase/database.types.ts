@@ -1191,6 +1191,7 @@ export type Database = {
           id: string
           image_frame: string
           image_path: string | null
+          showcase_service: string | null
           sort: number
           title: string
           url: string | null
@@ -1203,6 +1204,7 @@ export type Database = {
           id?: string
           image_frame?: string
           image_path?: string | null
+          showcase_service?: string | null
           sort?: number
           title: string
           url?: string | null
@@ -1215,6 +1217,7 @@ export type Database = {
           id?: string
           image_frame?: string
           image_path?: string | null
+          showcase_service?: string | null
           sort?: number
           title?: string
           url?: string | null
@@ -1288,6 +1291,7 @@ export type Database = {
           skills: string[]
           starting_price_kurus: number | null
           avatar_path: string | null
+          founding_number: number | null
           cover_path: string | null
           intro_video_id: string | null
           social_links: Json
@@ -1317,6 +1321,7 @@ export type Database = {
           skills?: string[]
           starting_price_kurus?: number | null
           avatar_path?: string | null
+          founding_number?: number | null
           cover_path?: string | null
           intro_video_id?: string | null
           social_links?: Json
@@ -1346,6 +1351,7 @@ export type Database = {
           skills?: string[]
           starting_price_kurus?: number | null
           avatar_path?: string | null
+          founding_number?: number | null
           cover_path?: string | null
           intro_video_id?: string | null
           social_links?: Json
@@ -2710,6 +2716,10 @@ export type Database = {
         Returns: boolean
       }
       create_profile_boost: { Args: never; Returns: string }
+      set_reference_showcase: {
+        Args: { p_reference_id: string; p_service: string | null }
+        Returns: undefined
+      }
       my_public_id: { Args: never; Returns: string }
       public_freelancer: {
         Args: { p_public_id: string }
@@ -2732,6 +2742,7 @@ export type Database = {
           social_links: Json
           cover_path: string
           intro_video_id: string
+          founding_number: number | null
         }[]
       }
       public_freelancers: {
@@ -2750,6 +2761,7 @@ export type Database = {
           services: string[]
           starting_price_kurus: number
           avatar_path: string
+          founding_number: number | null
         }[]
       }
       public_featured_freelancers: {
@@ -2768,6 +2780,7 @@ export type Database = {
           services: string[]
           starting_price_kurus: number
           avatar_path: string
+          founding_number: number | null
         }[]
       }
       public_featured_listings: {

@@ -8,6 +8,7 @@ import { Suspense, useActionState } from "react";
 import { login, type AuthFormState } from "@/app/(auth)/actions";
 import { Mark } from "@/components/brand/mark";
 import { Field, TextInput } from "@/components/field";
+import { PasswordInput } from "@/components/password-input";
 
 const INITIAL: AuthFormState = { error: null };
 
@@ -110,7 +111,7 @@ function LoginForm() {
             </Field>
 
             <Field label="Parola" htmlFor="password">
-              <TextInput id="password" name="password" type="password" required />
+              <PasswordInput id="password" name="password" autoComplete="current-password" required />
             </Field>
 
             {state.error ? (

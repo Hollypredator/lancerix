@@ -28,6 +28,7 @@ import {
   referenceSchema,
   startingPriceSchema,
 } from "@/lib/validations/directory";
+import { SERVICE_LABEL } from "@/lib/validations/services";
 
 function refresh(publicId?: string) {
   revalidatePath("/freelancer/profile");
@@ -106,6 +107,25 @@ export async function deleteReference(formData: FormData): Promise<void> {
     .maybeSingle();
   if (error) console.error("[FAIL] deleteReference", error.message);
   else await removeProfileImage(supabase, data?.image_path);
+  refresh(session.publicId);
+}
+
+/**
+ * Stars one reference as the showcase work for one of the freelancer's
+ * specialties (an empty service removes the star). The RPC moves a previous
+ * star on that specialty to this reference in one step.
+ */
+export async function setReferenceShowcase(formData: FormData): Promise<void> {
+  const session = await requireRole("FREELANCER");
+  const id = String(formData.get("id") ?? "");
+  const service = String(formData.get("service") ?? "");
+  if (!id || (service && !(service in SERVICE_LABEL))) return;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_reference_showcase", {
+    p_reference_id: id,
+    p_service: service || null,
+  });
+  if (error) console.error("[FAIL] setReferenceShowcase", error.message);
   refresh(session.publicId);
 }
 
