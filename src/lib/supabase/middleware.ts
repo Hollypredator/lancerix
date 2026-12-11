@@ -34,6 +34,8 @@ const PUBLIC_ROUTES = [
   "/profile",
   "/ilanlar",
   "/freelancerlar",
+  "/hizmetler",
+  "/blog",
   "/sartlar",
   "/yol-haritasi",
   "/rehber",

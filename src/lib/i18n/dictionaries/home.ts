@@ -121,9 +121,9 @@ export type HomeCopy = {
 
 export const HOME_COPY: Record<Locale, HomeCopy> = {
   tr: {
-    metaTitle: "Lancerix - Freelancer pazar yeri",
+    metaTitle: "Lancerix: Freelancer Bul, İşini Yaptır | Logo, Web Sitesi, Video",
     metaDescription:
-      "Freelancer'lar profilini ve referans projelerini yayınlar, müşteri işine uygun olanı seçip teklif ister, sözleşme birlikte hazırlanır. Hesap açmak ücretsiz.",
+      "Logo, web sitesi, video, sosyal medya ve daha fazlası için freelancer bul. Referans projelerine bak, işine uygun olanı seç, doğrudan teklif iste. Komisyon yok, hesap ücretsiz.",
     badge: "Freelancer pazar yeri",
     heroTitle: "Referanslarını göster, doğru müşteri seni seçsin.",
     heroBody:

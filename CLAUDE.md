@@ -81,6 +81,14 @@ for them keeps running; do not build on it and do not market it.
   (never the uuid). Storage RLS and a trigger keep each user in their own folder.
   Edited on `/freelancer/profile`.
 
+- SEO surfaces (2026-12-10, plan in `docs/seo/BUYUME-PLANI.md`): one landing
+  page per `SERVICE_CATALOG` item at `/hizmetler/<slug>` (copy in
+  `src/lib/marketing/service-pages.ts`, a test fails if a catalog item has no
+  page), hub `/hizmetler`, blog `/blog` (`src/lib/marketing/blog-posts.ts`),
+  JSON-LD in `src/lib/marketing/json-ld.ts`. Sitemap and `llms.txt` read the
+  same registries. Directory URLs with query params are `noindex, follow`.
+  No invented prices or counts in this copy (a test checks for currency amounts).
+
 Not built yet: profile moderation (see TODOS.md), search/filters beyond category,
 seeding the first 20 profiles.
 

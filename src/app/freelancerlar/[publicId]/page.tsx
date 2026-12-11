@@ -9,7 +9,9 @@ import { FoundingPill, WithFoundingMark } from "@/components/founding-badge";
 import { FreelancerAvatar } from "@/components/freelancer-avatar";
 import { optionalSession } from "@/lib/auth/session";
 import { getFreelancerProfile } from "@/lib/data/freelancers";
+import { appUrl } from "@/lib/env.server";
 import { formatKurus } from "@/lib/escrow/money";
+import { freelancerProfileJsonLd, jsonLdScript } from "@/lib/marketing/json-ld";
 import {
   asImageFrame,
   mediaUrl,
@@ -36,7 +38,13 @@ export async function generateMetadata({
   if (!f) return { title: "Profil bulunamadı - Lancerix" };
   const title = `${f.fullName}${f.headline ? `, ${f.headline}` : ""} | Lancerix`;
   const description = (f.bio ?? "").slice(0, 155);
-  return { title, description, ...socialMetadata({ title, description }) };
+  const path = `/freelancerlar/${f.publicId}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    ...socialMetadata({ title, description, path }),
+  };
 }
 
 export default async function FreelancerPage({
@@ -51,9 +59,20 @@ export default async function FreelancerPage({
     .filter((s): s is string => Boolean(s));
 
   const cover = mediaUrl(f.coverPath);
+  const jsonLd = freelancerProfileJsonLd(appUrl(), {
+    publicId: f.publicId,
+    fullName: f.fullName,
+    headline: f.headline,
+    bio: f.bio,
+    location: f.location,
+    services,
+    websiteUrl: f.websiteUrl,
+    socialUrls: f.socialLinks.map((l) => l.url),
+  });
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
       <article className="flex flex-col gap-8 overflow-hidden rounded-2xl border border-zinc-200 bg-white pb-6 sm:pb-8 dark:border-zinc-800 dark:bg-zinc-900">
         <div>
           <div
