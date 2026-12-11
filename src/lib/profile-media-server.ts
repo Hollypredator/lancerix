@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import sharp, { type ResizeOptions } from "sharp";
 
 import {
+  isPresetPath,
   MAX_IMAGE_BYTES,
   PROFILE_MEDIA_BUCKET,
   sniffImageType,
@@ -94,7 +95,8 @@ export async function removeProfileImage(
   supabase: Supabase,
   path: string | null | undefined,
 ): Promise<void> {
-  if (!path) return;
+  // Ready-made covers are app assets, not Storage objects.
+  if (!path || isPresetPath(path)) return;
   const { error } = await supabase.storage
     .from(PROFILE_MEDIA_BUCKET)
     .remove([path]);

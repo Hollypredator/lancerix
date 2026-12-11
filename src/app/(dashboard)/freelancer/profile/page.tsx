@@ -6,8 +6,10 @@ import { PageHeading, Panel } from "@/components/page-shell";
 import { requireRole } from "@/lib/auth/session";
 import { listingChecklist } from "@/lib/directory/listing-checklist";
 import {
+  COVER_PRESETS,
   IMAGE_FRAMES,
   asImageFrame,
+  coverPresetPath,
   mediaUrl,
   parseSocialLinks,
   SOCIAL_KINDS,
@@ -23,6 +25,7 @@ import {
   boostProfile,
   deleteReference,
   removeProfilePhoto,
+  setCoverPreset,
   setListed,
   setReferenceShowcase,
 } from "./actions";
@@ -222,6 +225,45 @@ export default async function FreelancerProfilePage({
                 </form>
               </div>
             ) : null}
+            <div className="flex flex-col gap-2">
+              <div className="text-xs font-medium text-muted-foreground">
+                Ya da hazır bir kapak seç
+              </div>
+              <ul className="grid max-w-xl grid-cols-2 gap-2 sm:grid-cols-3">
+                {COVER_PRESETS.map((p) => {
+                  const selected = me?.cover_path === coverPresetPath(p.id);
+                  return (
+                    <li key={p.id}>
+                      <form action={setCoverPreset}>
+                        <input type="hidden" name="preset" value={p.id} />
+                        <button
+                          type="submit"
+                          aria-pressed={selected}
+                          className={
+                            "group relative block w-full overflow-hidden rounded-lg border-2 transition-colors " +
+                            (selected
+                              ? "border-brand"
+                              : "border-transparent hover:border-border")
+                          }
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element -- static preset thumbnail */}
+                          <img
+                            src={`/covers/preset-${p.id}.webp`}
+                            alt=""
+                            loading="lazy"
+                            className="aspect-[3/1] w-full object-cover"
+                          />
+                          <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-2 pt-4 pb-1 text-left text-[11px] font-semibold text-white">
+                            {p.label}
+                            {selected ? " ✓" : ""}
+                          </span>
+                        </button>
+                      </form>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
             <PhotoForm kind="cover" />
           </div>
         </div>

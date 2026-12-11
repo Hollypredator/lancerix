@@ -2716,6 +2716,20 @@ export type Database = {
         Returns: boolean
       }
       create_profile_boost: { Args: never; Returns: string }
+      public_reference_gallery: {
+        Args: { p_limit?: number }
+        Returns: {
+          public_id: string
+          full_name: string
+          avatar_path: string | null
+          services: string[] | null
+          title: string
+          year: number | null
+          image_path: string | null
+          showcase_service: string | null
+          pos: number
+        }[]
+      }
       set_reference_showcase: {
         Args: { p_reference_id: string; p_service: string | null }
         Returns: undefined

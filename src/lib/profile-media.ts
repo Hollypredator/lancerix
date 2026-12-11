@@ -76,9 +76,41 @@ export const introVideoSchema = z.string().transform((v, ctx) => {
   return id;
 });
 
+/**
+ * Ready-made covers. They ship with the app (public/covers/preset-<id>.webp)
+ * and are stored in profiles.cover_path as `preset:<id>`, so choosing one
+ * needs no upload and no Storage object.
+ */
+export const COVER_PRESETS = [
+  { id: "yazilim", label: "Yazılım" },
+  { id: "kreatif", label: "Kreatif" },
+  { id: "pazarlama", label: "Pazarlama" },
+  { id: "danismanlik", label: "Danışmanlık" },
+  { id: "mimari", label: "Mimari" },
+] as const;
+export type CoverPresetId = (typeof COVER_PRESETS)[number]["id"];
+
+const PRESET_PREFIX = "preset:";
+
+export function isCoverPresetId(v: unknown): v is CoverPresetId {
+  return COVER_PRESETS.some((p) => p.id === v);
+}
+export function coverPresetPath(id: CoverPresetId): string {
+  return `${PRESET_PREFIX}${id}`;
+}
+/** True for `preset:<id>` values, which are app assets, not Storage objects. */
+export function isPresetPath(path: string | null | undefined): boolean {
+  return typeof path === "string" && path.startsWith(PRESET_PREFIX);
+}
+
 /** Public URL for a stored media path, or null for a missing/odd path. */
 export function mediaUrl(path: string | null | undefined): string | null {
-  if (!path || !PATH_RE.test(path)) return null;
+  if (!path) return null;
+  if (isPresetPath(path)) {
+    const id = path.slice(PRESET_PREFIX.length);
+    return isCoverPresetId(id) ? `/covers/preset-${id}.webp` : null;
+  }
+  if (!PATH_RE.test(path)) return null;
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (!base) return null;
   return `${base.replace(/\/$/, "")}/storage/v1/object/public/${PROFILE_MEDIA_BUCKET}/${path}`;

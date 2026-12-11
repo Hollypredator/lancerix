@@ -15,7 +15,9 @@ import {
 import { createProfileBoostCheckout } from "@/lib/polar";
 import {
   asImageFrame,
+  coverPresetPath,
   introVideoSchema,
+  isCoverPresetId,
   socialLinksSchema,
 } from "@/lib/profile-media";
 import {
@@ -185,6 +187,27 @@ export async function uploadProfilePhoto(
       ? "Kapak fotoğrafın güncellendi."
       : "Profil fotoğrafın güncellendi.",
   );
+}
+
+/** Picks one of the ready-made covers; an uploaded cover is removed from Storage. */
+export async function setCoverPreset(formData: FormData): Promise<void> {
+  const session = await requireRole("FREELANCER");
+  const id = formData.get("preset");
+  if (!isCoverPresetId(id)) return;
+
+  const supabase = await createClient();
+  const { data: me } = await supabase
+    .from("profiles")
+    .select("cover_path")
+    .eq("id", session.userId)
+    .single();
+  const { error } = await supabase
+    .from("profiles")
+    .update({ cover_path: coverPresetPath(id) })
+    .eq("id", session.userId);
+  if (error) console.error("[FAIL] setCoverPreset", error.message);
+  else await removeProfileImage(supabase, me?.cover_path);
+  refresh(session.publicId);
 }
 
 export async function removeProfilePhoto(formData: FormData): Promise<void> {

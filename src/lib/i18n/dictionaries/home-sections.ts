@@ -59,6 +59,7 @@ export type HomeSectionsCopy = {
     body: string;
     all: string;
     allFreelancers: string;
+    showMore: string;
     emptyTitle: string;
     emptyBody: string;
     emptyCta: string;
@@ -200,6 +201,7 @@ export const HOME_SECTIONS: Record<Locale, HomeSectionsCopy> = {
       body: "Kategori seç, işini daha önce yapmış birini bul.",
       all: "Tümü",
       allFreelancers: "Tüm freelancer'lar",
+      showMore: "Daha fazla göster",
       emptyTitle: "İlk referansı sen ekle",
       emptyBody: "Bu alan yayındaki gerçek profillerin referans projelerinden oluşur. Profilini aç, projelerini ekle, burada ilk sen görün.",
       emptyCta: "Ücretsiz profil aç",
@@ -402,6 +404,7 @@ export const HOME_SECTIONS: Record<Locale, HomeSectionsCopy> = {
       body: "Pick a category and find someone who has done your kind of work.",
       all: "All",
       allFreelancers: "All freelancers",
+      showMore: "Show more",
       emptyTitle: "Add the first reference",
       emptyBody: "This area is made of real reference projects from published profiles. Open yours, add your projects and be the first one here.",
       emptyCta: "Open a free profile",

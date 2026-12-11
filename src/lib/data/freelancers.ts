@@ -1,6 +1,6 @@
 import "server-only";
 
-import { parseSocialLinks, type SocialLink } from "@/lib/profile-media";
+import { mediaUrl, parseSocialLinks, type SocialLink } from "@/lib/profile-media";
 import { createClient } from "@/lib/supabase/server";
 import { serviceValuesFor } from "@/lib/validations/directory";
 import type { ProjectCategory } from "@/lib/validations/project-category";
@@ -148,6 +148,10 @@ export type HomeReference = {
   serviceLabel: string | null;
   freelancerName: string;
   publicId: string;
+  /** Public URL of the project image, when the freelancer uploaded one. */
+  imageUrl: string | null;
+  /** Public URL of the freelancer's profile photo, when there is one. */
+  avatarUrl: string | null;
 };
 
 export type HomeDirectory = {
@@ -174,56 +178,53 @@ const SERVICE_CATEGORY = new Map<
   ),
 );
 
+/** One row of the public_reference_gallery RPC. */
+type GalleryRow = {
+  public_id: string;
+  full_name: string;
+  avatar_path: string | null;
+  services: string[] | null;
+  title: string;
+  year: number | null;
+  image_path: string | null;
+  showcase_service: string | null;
+  pos: number;
+};
+
 /**
- * Real figures and reference projects for the homepage, from the same public
- * RPCs as /freelancerlar. Featured profiles first, then one reference per
- * freelancer per round so a single profile cannot fill the gallery. Never
- * throws: the landing page must render even when the directory read fails.
+ * Real figures and reference projects for the homepage. The gallery lists every
+ * reference of every listed freelancer: each profile leads with its starred
+ * work, or its first-entered reference when nothing is starred, and the RPC
+ * interleaves profiles by position so a single name cannot fill the grid.
+ * Never throws: the landing page must render even when a read fails.
  */
-export async function getHomeDirectory(limit = 8): Promise<HomeDirectory> {
+export async function getHomeDirectory(limit = 48): Promise<HomeDirectory> {
   try {
-    const [featured, page] = await Promise.all([
-      getFeaturedFreelancers(null),
+    const supabase = await createClient();
+    const [page, gallery] = await Promise.all([
       getDirectory(null, 1),
+      supabase.rpc('public_reference_gallery', { p_limit: limit }),
     ]);
-    const seen = new Set<string>();
-    const people: DirectoryFreelancer[] = [];
-    for (const f of [...featured, ...page.items]) {
-      if (seen.has(f.publicId)) continue;
-      seen.add(f.publicId);
-      people.push(f);
-    }
+    if (gallery.error) throw gallery.error;
 
-    // The gallery shows each freelancer's starred works (one per specialty);
-    // a profile with no stars falls back to its first references.
-    const picks = new Map<string, PreviewReference[]>(
-      people.map((p) => {
-        const starred = p.previewReferences.filter((r) => r.showcase_service);
-        return [p.publicId, starred.length > 0 ? starred : p.previewReferences];
-      }),
-    );
-
-    const references: HomeReference[] = [];
-    const rounds = Math.max(0, ...[...picks.values()].map((l) => l.length));
-    for (let round = 0; round < rounds && references.length < limit; round++) {
-      for (const p of people) {
-        const r = picks.get(p.publicId)?.[round];
-        if (!r || references.length >= limit) continue;
-        const service =
-          (r.showcase_service ? SERVICE_CATEGORY.get(r.showcase_service) : null) ??
-          p.services.map((s) => SERVICE_CATEGORY.get(s)).find(Boolean) ??
-          null;
-        references.push({
-          key: `${p.publicId}-${round}`,
-          title: r.title,
-          year: r.year,
-          category: service?.category ?? null,
-          serviceLabel: service?.label ?? null,
-          freelancerName: p.fullName,
-          publicId: p.publicId,
-        });
-      }
-    }
+    const rows = (gallery.data ?? []) as GalleryRow[];
+    const references: HomeReference[] = rows.map((r, i) => {
+      const service =
+        (r.showcase_service ? SERVICE_CATEGORY.get(r.showcase_service) : null) ??
+        (r.services ?? []).map((s) => SERVICE_CATEGORY.get(s)).find(Boolean) ??
+        null;
+      return {
+        key: `${r.public_id}-${i}`,
+        title: r.title,
+        year: r.year,
+        category: service?.category ?? null,
+        serviceLabel: service?.label ?? null,
+        freelancerName: r.full_name,
+        publicId: r.public_id,
+        imageUrl: mediaUrl(r.image_path),
+        avatarUrl: mediaUrl(r.avatar_path),
+      };
+    });
 
     return {
       freelancerCount: page.items.length,

@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import type { Route } from "next";
+import Image from "next/image";
 import Link from "next/link";
 
 import { Flip, gsap, useGSAP } from "@/lib/gsap";
@@ -18,6 +19,9 @@ const SKINS = [
   "bg-brand-muted text-foreground [--by-line:oklch(0.55_0.25_260/0.18)]",
 ] as const;
 
+/** Tiles shown before "show more". */
+const PAGE = 12;
+
 type Filter = ProjectCategory | "ALL";
 type FlipState = ReturnType<typeof Flip.getState>;
 
@@ -32,6 +36,7 @@ export function ReferenceGallery({
   references,
 }: Readonly<{ copy: HomeSectionsCopy["gallery"]; references: HomeReference[] }>) {
   const root = useRef<HTMLElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const flipState = useRef<FlipState | null>(null);
   const [filter, setFilter] = useState<Filter>("ALL");
   useReveal(root);
@@ -47,6 +52,27 @@ export function ReferenceGallery({
       const state = flipState.current;
       if (!state) return;
       flipState.current = null;
+
+      // Flip pulls the tiles out of flow while they move, which collapses the
+      // grid and lets the next section ride up over it. Hold the grid at its
+      // old height and ease it to the new one in step with the tiles.
+      const list = listRef.current;
+      let heightTween: gsap.core.Tween | null = null;
+      if (list) {
+        const from = list.offsetHeight;
+        list.style.height = "auto";
+        const to = list.offsetHeight;
+        list.style.height = `${from}px`;
+        heightTween = gsap.to(list, {
+          height: to,
+          duration: 0.6,
+          ease: "power3.inOut",
+          onComplete: () => {
+            list.style.height = "";
+          },
+        });
+      }
+
       Flip.from(state, {
         duration: 0.6,
         ease: "power3.inOut",
@@ -55,8 +81,23 @@ export function ReferenceGallery({
         onEnter: (els) => gsap.fromTo(els, { autoAlpha: 0, scale: 0.92 }, { autoAlpha: 1, scale: 1, duration: 0.45 }),
         onLeave: (els) => gsap.to(els, { autoAlpha: 0, scale: 0.92, duration: 0.35 }),
       });
+      return () => {
+        heightTween?.kill();
+        if (list) list.style.height = "";
+      };
     },
     { scope: root, dependencies: [filter] },
+  );
+
+  // The first PAGE tiles of the active filter are shown; "show more" adds a page.
+  const [shown, setShown] = useState(PAGE);
+  const matching = useMemo(
+    () => references.filter((r) => filter === "ALL" || r.category === filter),
+    [references, filter],
+  );
+  const visibleKeys = useMemo(
+    () => new Set(matching.slice(0, shown).map((r) => r.key)),
+    [matching, shown],
   );
 
   const choose = (next: Filter) => {
@@ -65,6 +106,7 @@ export function ReferenceGallery({
     if (motion && root.current) {
       flipState.current = Flip.getState(root.current.querySelectorAll("[data-tile]"));
     }
+    setShown(PAGE);
     setFilter(next);
   };
 
@@ -112,17 +154,39 @@ export function ReferenceGallery({
               </div>
             ) : null}
 
-            <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <ul ref={listRef} className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {references.map((r, i) => {
-                const hidden = filter !== "ALL" && r.category !== filter;
+                const hidden =
+                  (filter !== "ALL" && r.category !== filter) ||
+                  !visibleKeys.has(r.key);
+                // A project image replaces the colour skin; the text sits on a
+                // dark gradient so it stays readable on any picture.
+                const skin = r.imageUrl
+                  ? "bg-zinc-950 text-white [--by-line:oklch(1_0_0/0.25)]"
+                  : SKINS[i % SKINS.length];
                 return (
                   <li key={r.key} data-tile data-flip-id={r.key} className={hidden ? "hidden" : undefined} data-reveal>
                     <Link
                       href={`/freelancerlar/${r.publicId}` as Route}
-                      className={`group flex aspect-[4/5] flex-col justify-between rounded-3xl p-5 transition-transform duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 ${SKINS[i % SKINS.length]}`}
+                      className={`group relative isolate flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-3xl p-5 transition-transform duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 ${skin}`}
                     >
+                      {r.imageUrl ? (
+                        <>
+                          <Image
+                            src={r.imageUrl}
+                            alt=""
+                            fill
+                            sizes="(min-width: 1024px) 280px, (min-width: 640px) 45vw, 100vw"
+                            className="-z-20 object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                          />
+                          <span
+                            aria-hidden
+                            className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/25 to-black/50"
+                          />
+                        </>
+                      ) : null}
                       {r.serviceLabel ? (
-                        <span className="self-start rounded-full bg-[var(--by-line)] px-2.5 py-1 text-[11px] font-bold">
+                        <span className="self-start rounded-full bg-[var(--by-line)] px-2.5 py-1 text-[11px] font-bold backdrop-blur-sm">
                           {r.serviceLabel}
                         </span>
                       ) : (
@@ -133,9 +197,19 @@ export function ReferenceGallery({
                         {r.year ? <p className="mt-1.5 text-sm opacity-70">{r.year}</p> : null}
                       </div>
                       <div className="flex items-center gap-2 border-t border-[var(--by-line)] pt-3 text-sm font-semibold">
-                        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[var(--by-line)] text-[11px] font-bold">
-                          {initials(r.freelancerName)}
-                        </span>
+                        {r.avatarUrl ? (
+                          <Image
+                            src={r.avatarUrl}
+                            alt=""
+                            width={28}
+                            height={28}
+                            className="size-7 shrink-0 rounded-full object-cover"
+                          />
+                        ) : (
+                          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[var(--by-line)] text-[11px] font-bold">
+                            {initials(r.freelancerName)}
+                          </span>
+                        )}
                         <span className="truncate">{r.freelancerName}</span>
                       </div>
                     </Link>
@@ -143,6 +217,18 @@ export function ReferenceGallery({
                 );
               })}
             </ul>
+
+            {matching.length > shown ? (
+              <div className="mt-8 text-center">
+                <button
+                  type="button"
+                  onClick={() => setShown((n) => n + PAGE)}
+                  className="inline-flex h-11 items-center rounded-full border border-border bg-card px-6 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+                >
+                  {copy.showMore}
+                </button>
+              </div>
+            ) : null}
           </>
         )}
 

@@ -13,6 +13,7 @@ vi.mock("server-only", () => ({}));
 import {
   asImageFrame,
   introVideoSchema,
+  COVER_PRESETS,
   mediaUrl,
   parseSocialLinks,
   parseYoutubeId,
@@ -163,5 +164,25 @@ describe("profile media migration", () => {
     expect(SQL).toMatch(/p\.avatar_path,\s*p\.social_links,\s*p\.cover_path,\s*p\.intro_video_id/);
     expect(SQL).toMatch(/intro_video_id ~ '\^\[A-Za-z0-9_-\]\{11\}\$'/);
     expect(SQL).not.toMatch(/returns table \([^)]*\bid uuid/);
+  });
+});
+
+describe("ready-made covers", () => {
+  it("maps a known preset to its shipped asset and rejects unknown ones", () => {
+    expect(mediaUrl("preset:yazilim")).toBe("/covers/preset-yazilim.webp");
+    expect(mediaUrl("preset:nope")).toBeNull();
+    expect(mediaUrl("preset:../x")).toBeNull();
+  });
+
+  it("every preset has an image on disk and is allowed by the SQL guard", () => {
+    const sql = readFileSync(
+      fileURLToPath(new URL("../../supabase/migrations/20261211030000_cover_presets.sql", import.meta.url)),
+      "utf8",
+    );
+    for (const p of COVER_PRESETS) {
+      const file = fileURLToPath(new URL(`../../public/covers/preset-${p.id}.webp`, import.meta.url));
+      expect(() => readFileSync(file)).not.toThrow();
+      expect(sql).toContain(`'preset:${p.id}'`);
+    }
   });
 });
