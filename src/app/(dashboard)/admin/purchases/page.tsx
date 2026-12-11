@@ -43,7 +43,9 @@ export default async function AdminPurchasesPage() {
   const activePro = memberships.filter((m) => isProState(m.state)).length;
   const pastDue = memberships.filter((m) => m.state === "past_due").length;
   const ending = memberships.filter((m) => m.state === "ending").length;
+  const pendingPro = memberships.filter((m) => m.state === "pending").length;
   const paidBoosts = boosts.filter((b) => b.paymentStatus === "PAID");
+  const pendingBoosts = boosts.filter((b) => b.paymentStatus === "PENDING").length;
   const paidLast30 = paidBoosts.filter(
     (b) =>
       b.paidAt && now - new Date(b.paidAt).getTime() < 30 * 24 * 60 * 60 * 1000,
@@ -74,15 +76,14 @@ export default async function AdminPurchasesPage() {
         />
         <Stat
           label="Yarım kalan ödeme"
-          value={
-            memberships.filter((m) => m.state === "pending").length +
-            boosts.filter((b) => b.paymentStatus === "PENDING").length
-          }
+          value={pendingPro + pendingBoosts}
           hint="ödeme sayfasına gidip tamamlamayanlar"
         />
       </div>
 
-      <Panel title={`Pro üyelikler (${memberships.length})`}>
+      {/* A row is created when checkout STARTS, so the list also holds unpaid
+          attempts: the title counts real Pro separately from those. */}
+      <Panel title={`Pro üyelikler: ${activePro} aktif · ${pendingPro} ödeme bekliyor`}>
         {memberships.length === 0 ? (
           <p className="text-sm text-muted-foreground">Henüz Pro üyelik yok.</p>
         ) : (
@@ -136,7 +137,7 @@ export default async function AdminPurchasesPage() {
         )}
       </Panel>
 
-      <Panel title={`Öne çıkarmalar (${boosts.length})`}>
+      <Panel title={`Öne çıkarmalar: ${paidBoosts.length} ödenmiş · ${pendingBoosts} ödeme bekliyor`}>
         {boosts.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             Henüz öne çıkarma satın alınmadı.
