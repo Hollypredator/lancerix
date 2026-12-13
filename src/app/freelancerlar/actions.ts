@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { track } from "@vercel/analytics/server";
 
 import { requireRole } from "@/lib/auth/session";
 import { FAIL, firstIssue, OK, toUserMessage, type FormState } from "@/lib/forms";
@@ -46,6 +47,9 @@ export async function requestFromProfile(
   });
 
   revalidatePath("/client/requests");
+
+  // "Projeni anlat" success metric: a request sent from a brief-prefilled form.
+  if (formData.get("fromBrief") === "1") await track("request_sent_from_brief").catch(() => {});
 
   return sent.ok
     ? OK("Talebin freelancer'a iletildi. Fiyat ve süreyi o yanıtlayacak, sonra sözleşme hazırlanır.")
