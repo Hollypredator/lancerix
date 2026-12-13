@@ -125,7 +125,7 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
     metaDescription:
       "Freelancer'lar profilini ve referans projelerini yayınlar, müşteri işine uygun olanı seçip teklif ister, sözleşme birlikte hazırlanır. Hesap açmak ücretsiz.",
     badge: "Freelancer pazar yeri",
-    heroTitle: "Referanslarını göster, doğru müşteri seni seçsin.",
+    heroTitle: "Freelancer'ı yaptığı işten seç.",
     heroBody:
       "Freelancer profil açar ve referans projelerini ekler. Müşteri işine uygun olanı seçer, doğrudan ona teklif ister, sözleşme birlikte hazırlanır.",
     ctaPrimary: "Ücretsiz hesap aç",
@@ -330,7 +330,7 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
     metaDescription:
       "Freelancers publish a profile with reference projects, clients pick the right one and ask for a quote, and the contract is prepared together. Free to sign up.",
     badge: "Freelancer marketplace",
-    heroTitle: "Show your references and get picked by the right client.",
+    heroTitle: "Pick a freelancer by the work they've done.",
     heroBody:
       "Freelancers open a profile and add reference projects. Clients pick the right one, ask that freelancer for a quote, and the contract is prepared together.",
     ctaPrimary: "Open a free account",
