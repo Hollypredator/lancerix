@@ -26,12 +26,15 @@ import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
 import { HOME_COPY } from "@/lib/i18n/dictionaries/home";
 import type { SupportedCurrency } from "@/lib/validations/currency";
 
+// Prices mirror the live Polar prices (checked 2026-12-13): Pro TRY 14900 /
+// USD 700 / EUR 700, boost TRY 9900 / USD 500 / EUR 500 (minor units).
+// Change the page and Polar together.
 const PLANS = {
   tr: {
     title: "Planlar",
     body: "Hesap açmak ve profil yayınlamak ücretsiz. Daha çok referans ve daha çok görünürlük için iki paket.",
     popular: "En çok tercih edilen",
-    note: "Fiyatlar USD cinsindendir. Ödeme ekranında bölgenize göre yerel fiyat gösterilir. Profilin iş getireceği garanti edilmez.",
+    note: "Fiyatlar Türk lirasıdır. Yurt dışından ödemede ödeme ekranı bölgenize göre yerel fiyatı gösterir. Profilin iş getireceği garanti edilmez.",
     tiers: [
       {
         name: "Ücretsiz",
@@ -46,7 +49,7 @@ const PLANS = {
       {
         name: "Starter",
         hint: "Profilini tek seferlik öne çıkar.",
-        price: "$3",
+        price: "₺99",
         period: "/ tek seferlik",
         features: ["7 gün vitrin şeridi", "Aynı anda en çok 12 öne çıkan profil", "Ücretsiz planın tüm özellikleri"],
         cta: "Starter'ı seç",
@@ -56,7 +59,7 @@ const PLANS = {
       {
         name: "Pro",
         hint: "Daha çok referans, her zaman görünür.",
-        price: "$9",
+        price: "₺149",
         period: "/ ay",
         features: ["20 referans projesi", "Pro rozeti", "Listede Pro profiller önce gösterilir", "İstediğin zaman iptal"],
         cta: "Pro'ya geç",
@@ -84,7 +87,7 @@ const PLANS = {
       {
         name: "Starter",
         hint: "Feature your profile, one time.",
-        price: "$3",
+        price: "$5",
         period: "/ one-time",
         features: ["7 days in the featured strip", "At most 12 featured profiles at a time", "Everything in Free"],
         cta: "Choose Starter",
@@ -94,7 +97,7 @@ const PLANS = {
       {
         name: "Pro",
         hint: "More references, always visible.",
-        price: "$9",
+        price: "$7",
         period: "/ month",
         features: ["20 reference projects", "Pro badge", "Pro profiles are shown first", "Cancel any time"],
         cta: "Go Pro",
