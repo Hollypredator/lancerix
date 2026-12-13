@@ -3,7 +3,9 @@
 --
 -- Same rows and columns as public_freelancers(), plus:
 --   match_rank      ts_rank of the brief against references (A), headline (B), bio (C)
---   match_reference title of the most similar reference project, or null
+--   match_reference title of the most similar reference project, or null.
+--                   "Similar" needs 2 shared stems (1 when the brief has 2 or
+--                   fewer), so one generic word ("yeni") is not similar work.
 -- Order: has a similar reference, then Pro, then rank, then newest.
 -- Keep /freelancerlar/siralama-politikasi in step with this order.
 -- The brief is only read, never stored.
@@ -38,12 +40,13 @@ security definer
 set search_path = public
 as $$
   with q as (
-    -- the brief's Turkish stems OR'ed together; null for a stopword-only brief
-    select nullif(
-      (select string_agg(quote_literal(l.lexeme), ' | ')
-         from unnest(to_tsvector('turkish', left(coalesce(p_query, ''), 1000))) l),
-      ''
-    )::tsquery as q
+    -- the brief's Turkish stems OR'ed together (null for a stopword-only
+    -- brief), the stems themselves, and how many a reference must share
+    select
+      nullif(replace(plainto_tsquery('turkish', t.txt)::text, ' & ', ' | '), '')::tsquery as q,
+      tsvector_to_array(to_tsvector('turkish', t.txt)) as lex,
+      case when cardinality(tsvector_to_array(to_tsvector('turkish', t.txt))) <= 2 then 1 else 2 end as need
+    from (select left(coalesce(p_query, ''), 1000) as txt) t
   ),
   base as (
     select
@@ -72,7 +75,11 @@ as $$
         from public.profile_references r
         where r.freelancer_id = b.id
           and q.q is not null
-          and to_tsvector('turkish', r.title || ' ' || coalesce(r.description, '')) @@ q.q
+          and cardinality(array(
+                select unnest(tsvector_to_array(to_tsvector('turkish', r.title || ' ' || coalesce(r.description, ''))))
+                intersect
+                select unnest(q.lex)
+              )) >= q.need
         order by ts_rank(to_tsvector('turkish', r.title || ' ' || coalesce(r.description, '')), q.q) desc,
                  r.sort, r.created_at
         limit 1

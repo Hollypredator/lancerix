@@ -62,6 +62,18 @@ begin
   where c.public_id in (a_id, b_id);
   if n <> 0 then raise exception 'service filter leaked % fixture rows', n; end if;
 
+  -- 4. one shared word is not "similar work" when the brief has 3+ stems
+  select c.match_reference into ref_a
+  from public.public_brief_candidates('{mobil_uygulama}', 'Kafe için yeni web sitesi istiyoruz', 48, 0) c
+  where c.public_id = a_id;
+  if ref_a is not null then raise exception 'one shared word produced a match: %', ref_a; end if;
+
+  -- 5. a short brief (2 stems or fewer) needs only one shared stem
+  select c.match_reference into ref_b
+  from public.public_brief_candidates('{mobil_uygulama}', 'lojistik paneli', 48, 0) c
+  where c.public_id = b_id;
+  if ref_b is distinct from 'Lojistik paneli' then raise exception 'short brief missed: %', ref_b; end if;
+
   raise notice 'brief_candidates_check: OK';
 end $$;
 

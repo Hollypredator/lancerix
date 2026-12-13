@@ -37,7 +37,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
     title: "Sıralama nasıl çalışır",
     body: [
       "Liste iki kurala göre sıralanır: önce Pro üyeler, sonra en son yayına girenler. Kategori veya hizmet seçtiğinde aynı kurallar, yalnızca o hizmeti seçmiş freelancer'lar arasında uygulanır.",
-      "\"Projeni anlat\" ile arama yaptığında, önce brief'indeki kelimelere benzeyen bir referans projesi olan freelancer'lar, eşitlikte Pro üyeler, sonra en yeni yayına girenler gösterilir. Benzerlik, kelimelerin referans başlığı, açıklaması, profil başlığı ve tanıtım yazısında geçmesine bakar. Bir kalite puanı değildir. Ücretli öne çıkarılanlar bu listeye karışmaz, ayrı ve etiketli bir alanda durur.",
+      "\"Projeni anlat\" ile arama yaptığında, önce brief'inle en az iki kelimeyi (kısa brief'lerde bir kelimeyi) paylaşan bir referans projesi olan freelancer'lar, eşitlikte Pro üyeler, sonra kelimeleri profilinde daha çok geçenler, en son da en yeni yayına girenler gösterilir. Benzerlik, kelimelerin referans başlığı, açıklaması, profil başlığı ve tanıtım yazısında geçmesine bakar. Bir kalite puanı değildir. Ücretli öne çıkarılanlar bu listeye karışmaz, ayrı ve etiketli bir alanda durur.",
       "Sıra bir kalite puanı değildir. Üstte olan daha iyi demek değil, Pro üye ya da daha yeni demektir. Lancerix'te yıldız puanı veya yorum yok; para karşılığı puan ya da yorum satılmaz.",
     ],
   },

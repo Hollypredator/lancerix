@@ -34,6 +34,15 @@ describe("brief storage", () => {
     expect(readBrief(store)).toBeNull();
   });
 
+  it("expires a brief after 24 hours", () => {
+    const store = memoryStore();
+    const now = Date.UTC(2026, 11, 14, 12);
+    saveBrief({ brief: "Kafe uygulaması lazım, iOS ve Android.", title: "" }, store, now);
+    expect(readBrief(store, now + 23 * 3600_000)).not.toBeNull();
+    expect(readBrief(store, now + 25 * 3600_000)).toBeNull();
+    expect(store.data.has(BRIEF_KEY)).toBe(false);
+  });
+
   it("never throws when storage is unavailable", () => {
     const broken: BriefStore = {
       getItem: () => {

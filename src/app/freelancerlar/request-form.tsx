@@ -19,8 +19,13 @@ export function ProfileRequestForm({ publicId }: Readonly<{ publicId: string }>)
     setStored(readBrief());
   }, []);
 
+  // After a successful send the brief is done: drop it from storage and from
+  // the form, so React's post-action reset does not refill it for a duplicate.
   useEffect(() => {
-    if (state.ok) clearBrief();
+    if (state.ok) {
+      clearBrief();
+      setStored(null);
+    }
   }, [state.ok]);
 
   return (
