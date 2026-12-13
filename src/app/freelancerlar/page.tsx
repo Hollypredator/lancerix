@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import type { Route } from "next";
 import Link from "next/link";
 
+import { FeaturedHeading } from "@/components/featured-heading";
 import { FreelancerCard } from "@/components/freelancer-card";
 import { getDirectory, getFeaturedFreelancers } from "@/lib/data/freelancers";
+import { servicePath } from "@/lib/directory/service-pages";
 import { socialMetadata } from "@/lib/seo";
 import {
   PROJECT_CATEGORIES,
@@ -18,11 +20,25 @@ const TITLE = "Freelancer'lar - Lancerix";
 const DESCRIPTION =
   "Freelancer'ların referans projelerine bak, işine uygun olanı seç ve teklif iste.";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  ...socialMetadata({ title: TITLE, description: DESCRIPTION }),
-};
+type SearchParams = { kategori?: string; hizmet?: string; sayfa?: string };
+
+/**
+ * A ?hizmet= filter shows the same people as that service's landing page
+ * (/freelancerlar/hizmet/<slug>), so it points search engines there instead
+ * of competing with it.
+ */
+export async function generateMetadata({
+  searchParams,
+}: Readonly<{ searchParams: Promise<SearchParams> }>): Promise<Metadata> {
+  const sp = await searchParams;
+  const service = serviceCategory(sp.hizmet) ? (sp.hizmet ?? null) : null;
+  return {
+    title: TITLE,
+    description: DESCRIPTION,
+    alternates: { canonical: service ? servicePath(service) : "/freelancerlar" },
+    ...socialMetadata({ title: TITLE, description: DESCRIPTION }),
+  };
+}
 
 function parseCategory(value: string | undefined): ProjectCategory | null {
   return (PROJECT_CATEGORIES as readonly string[]).includes(value ?? "")
@@ -41,7 +57,7 @@ function href(category: ProjectCategory | null, page: number, service: string | 
 
 export default async function DirectoryPage({
   searchParams,
-}: Readonly<{ searchParams: Promise<{ kategori?: string; hizmet?: string; sayfa?: string }> }>) {
+}: Readonly<{ searchParams: Promise<SearchParams> }>) {
   const sp = await searchParams;
   // A known service (the homepage search sends one) decides the category too,
   // so ?hizmet=logo_tasarim alone lands on Tasarım with Logo selected.
@@ -103,7 +119,7 @@ export default async function DirectoryPage({
 
       {featured.length > 0 ? (
         <section aria-label="Öne çıkanlar" className="flex flex-col gap-3">
-          <h2 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Öne çıkanlar</h2>
+          <FeaturedHeading />
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((f) => (
               <FreelancerCard key={f.publicId} f={f} />
@@ -127,6 +143,14 @@ export default async function DirectoryPage({
           ))}
         </ul>
       )}
+
+      {service ? (
+        <p className="-mt-2 text-sm">
+          <Link href={servicePath(service) as Route} className="font-medium text-brand underline-offset-4 hover:underline">
+            {SERVICE_LABEL[service]} freelancer&apos;ları sayfası &rarr;
+          </Link>
+        </p>
+      ) : null}
 
       <div className="flex justify-between text-sm">
         {page > 1 ? (

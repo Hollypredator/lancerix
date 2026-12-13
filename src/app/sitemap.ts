@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 
 import { getDirectory } from "@/lib/data/freelancers";
+import { servicePath } from "@/lib/directory/service-pages";
+import { serviceCategory } from "@/lib/validations/services";
 import { appUrl } from "@/lib/env.server";
 import {
   PUBLIC_ROUTES,
@@ -128,10 +130,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const listingUrls: MetadataRoute.Sitemap = [
     { url: `${base}/freelancerlar`, lastModified: buildTime },
   ];
+  // Service landing pages are listed only once someone offers the service:
+  // an empty one is noindex (see freelancerlar/hizmet/[slug]).
+  const listedServices = new Set<string>();
   try {
     for (let page = 1; page <= 10; page++) {
       const { items, hasMore } = await getDirectory(null, page);
       for (const f of items) {
+        for (const s of f.services) listedServices.add(s);
         listingUrls.push({
           url: `${base}/freelancerlar/${f.publicId}`,
           lastModified: buildTime,
@@ -143,5 +149,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("[sitemap] freelancer directory unavailable", error);
   }
 
-  return [...fromPublicRoutes, ...listingUrls];
+  const serviceUrls: MetadataRoute.Sitemap = [...listedServices]
+    .filter((s) => serviceCategory(s))
+    .map((s) => ({ url: `${base}${servicePath(s)}`, lastModified: buildTime }));
+
+  return [
+    ...fromPublicRoutes,
+    ...listingUrls,
+    ...serviceUrls,
+    { url: `${base}/freelancerlar/siralama-politikasi`, lastModified: new Date("2026-12-13") },
+  ];
 }

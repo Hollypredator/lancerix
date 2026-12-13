@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,6 +9,7 @@ import { FoundingPill, WithFoundingMark } from "@/components/founding-badge";
 import { FreelancerAvatar } from "@/components/freelancer-avatar";
 import { optionalSession } from "@/lib/auth/session";
 import { getFreelancerProfile } from "@/lib/data/freelancers";
+import { servicePath } from "@/lib/directory/service-pages";
 import { formatKurus } from "@/lib/escrow/money";
 import {
   asImageFrame,
@@ -46,9 +47,10 @@ export default async function FreelancerPage({
   const f = await getFreelancerProfile(publicId);
   if (!f) notFound();
   const session = await optionalSession();
-  const services = f.services
-    .map((s) => SERVICE_LABEL.get(s))
-    .filter((s): s is string => Boolean(s));
+  const services = f.services.flatMap((value) => {
+    const label = SERVICE_LABEL.get(value);
+    return label ? [{ value, label }] : [];
+  });
 
   const cover = mediaUrl(f.coverPath);
 
@@ -119,11 +121,13 @@ export default async function FreelancerPage({
           {services.length > 0 ? (
             <ul className="flex flex-wrap gap-2">
               {services.map((s) => (
-                <li
-                  key={s}
-                  className="rounded-full border border-zinc-200 px-3 py-1 text-xs text-zinc-700 dark:border-zinc-700 dark:text-zinc-300"
-                >
-                  {s}
+                <li key={s.value}>
+                  <Link
+                    href={servicePath(s.value) as Route}
+                    className="block rounded-full border border-zinc-200 px-3 py-1 text-xs text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                  >
+                    {s.label}
+                  </Link>
                 </li>
               ))}
             </ul>

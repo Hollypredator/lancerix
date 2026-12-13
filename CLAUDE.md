@@ -29,6 +29,14 @@ for them keeps running; do not build on it and do not market it.
   newest). Data layer `src/lib/data/freelancers.ts`, card
   `src/components/freelancer-card.tsx`, registered in the middleware public list
   and `sitemap.ts`. `/ilanlar*` permanently redirects here.
+- SEO + disclosure (2026-12-13): `/freelancerlar/hizmet/[slug]` is one landing
+  page per catalog service (slug = value with `-`, `src/lib/directory/service-pages.ts`;
+  noindex while empty, in the sitemap once a listed profile offers it;
+  `?hizmet=` on the hub canonicals to it). `/freelancerlar/siralama-politikasi`
+  states the ordering and paid slots in plain words: change it whenever
+  `public_freelancers` ordering, boost slots or listing rules change. The paid
+  strip uses `src/components/featured-heading.tsx` ("ücretli öne çıkarma").
+  No city pages: `location` is free text and freelancers work remotely.
 - Quote: `src/app/freelancerlar/actions.ts` calls
   `create_project_request(p_freelancer_public_id, p_title, p_brief)`: one
   freelancer, no bidding, 5 requests/24h, client writes title + brief.
