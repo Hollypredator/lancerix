@@ -70,3 +70,20 @@ export const startingPriceSchema = z
       return z.NEVER;
     }
   });
+
+/** "Projeni anlat": the client's brief, 20 to 1000 characters. Never stored. */
+export const briefSchema = z
+  .string()
+  .trim()
+  .min(20, "Projeni en az bir iki cümleyle anlat.")
+  .max(1000, "Brief çok uzun.");
+
+const CATALOG_VALUES = new Set(
+  Object.values(SERVICE_CATALOG).flatMap((group) => group.items.map((item) => item.value)),
+);
+
+/** Services chosen on the brief page: catalog values only, no duplicates, at most 3. Never throws. */
+export const catalogServicesSchema = z
+  .array(z.string())
+  .catch([])
+  .transform((values) => [...new Set(values.filter((v) => CATALOG_VALUES.has(v)))].slice(0, 3));
