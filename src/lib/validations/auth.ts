@@ -20,7 +20,8 @@ export type ReferralSource = (typeof REFERRAL_SOURCES)[number];
 
 export const registerSchema = loginSchema.extend({
   fullName: z.string().min(2, "Ad soyadını yaz."),
-  role: z.enum(["FREELANCER", "CLIENT"]),
+  // AGENCY is a signup choice, not a database role: see signupMetadata().
+  role: z.enum(["FREELANCER", "AGENCY", "CLIENT"]),
   // Optional: the empty "prefer not to say" option in the form submits "",
   // which is normalized to null rather than rejected.
   referralSource: z
@@ -36,3 +37,13 @@ export const registerSchema = loginSchema.extend({
 
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
+
+/** The metadata handle_new_user() seeds the profile row from. */
+export function signupMetadata(input: RegisterInput) {
+  return {
+    full_name: input.fullName,
+    role: input.role === "CLIENT" ? "CLIENT" : "FREELANCER",
+    is_agency: input.role === "AGENCY",
+    referral_source: input.referralSource,
+  };
+}

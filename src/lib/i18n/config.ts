@@ -2,7 +2,7 @@
  * Locale handling for the public marketing pages only.
  *
  * The dashboard, auth screens and every server action stay Turkish: they are
- * behind a login, their copy is entangled with the escrow/QA domain wording
+ * behind a login, their copy is entangled with the contract wording
  * that the contracts themselves use, and translating them would mean
  * translating the legal artefacts too. What a stranger can reach without an
  * account is what gets an English twin.
@@ -27,49 +27,7 @@ export const DEFAULT_LOCALE: Locale = "tr";
 export const PUBLIC_ROUTES = {
   home: { tr: "/", en: "/en" },
   terms: { tr: "/sartlar", en: "/en/terms" },
-  roadmap: { tr: "/yol-haritasi", en: "/en/roadmap" },
-  guideDeliveryAcceptance: {
-    tr: "/rehber/freelance-teslim-ve-kabul",
-    en: "/en/guide/freelance-delivery-and-acceptance",
-  },
-  guideQaVerification: {
-    tr: "/rehber/bagimsiz-qa-dogrulama-nedir",
-    en: "/en/guide/independent-qa-verification",
-  },
-  trustArchitecture: {
-    tr: "/guven-mimarisi",
-    en: "/en/trust-architecture",
-  },
-  guideNoCompanyProtection: {
-    tr: "/rehber/sirket-kurmadan-freelance-korunma",
-    en: "/en/guide/protecting-yourself-as-an-individual-freelancer",
-  },
-  guideClientNonPayment: {
-    tr: "/rehber/musteri-odeme-yapmazsa-ne-yapilir",
-    en: "/en/guide/what-to-do-if-a-client-doesnt-pay",
-  },
   about: { tr: "/hakkinda", en: "/en/about" },
-  casesHub: { tr: "/vaka", en: "/en/case-study" },
-  caseStudy: {
-    tr: "/vaka/85k-kuyumculuk-tahkim",
-    en: "/en/case-study/85k-arbitration",
-  },
-  caseStudyFintech: {
-    tr: "/vaka/120k-fintech-mobil-app",
-    en: "/en/case-study/120k-fintech-mobile-app",
-  },
-  caseStudyLogistics: {
-    tr: "/vaka/210k-lojistik-erp-kapsam",
-    en: "/en/case-study/210k-logistics-erp-scope",
-  },
-  caseStudyEcommerce: {
-    tr: "/vaka/45k-e-ticaret-otomasyon",
-    en: "/en/case-study/45k-ecommerce-automation",
-  },
-  deliverySeal: {
-    tr: "/teslimat",
-    en: "/en/delivery-seal",
-  },
 } as const satisfies Record<string, Record<Locale, string>>;
 
 export type PublicRouteId = keyof typeof PUBLIC_ROUTES;

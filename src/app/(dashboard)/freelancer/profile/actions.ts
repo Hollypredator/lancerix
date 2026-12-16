@@ -27,6 +27,7 @@ import {
 } from "@/lib/profile-media-server";
 import { createClient } from "@/lib/supabase/server";
 import {
+  agencySettingsSchema,
   referenceSchema,
   startingPriceSchema,
 } from "@/lib/validations/directory";
@@ -35,6 +36,7 @@ import { SERVICE_LABEL } from "@/lib/validations/services";
 function refresh(publicId?: string) {
   revalidatePath("/freelancer/profile");
   revalidatePath("/freelancerlar");
+  revalidatePath("/ajanslar");
   revalidatePath("/");
   if (publicId) revalidatePath(`/freelancerlar/${publicId}`);
 }
@@ -341,5 +343,33 @@ export async function saveStartingPrice(
     parsed.data === null
       ? "Başlangıç fiyatı kaldırıldı."
       : "Başlangıç fiyatı kaydedildi.",
+  );
+}
+
+/** Freelancer or agency: decides which public directory lists this profile. */
+export async function saveProfileKind(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const session = await requireRole("FREELANCER");
+
+  const parsed = agencySettingsSchema.safeParse({
+    kind: formData.get("kind") ?? "",
+    teamSize: formData.get("teamSize") ?? "",
+  });
+  if (!parsed.success) return FAIL("Profil türünü listeden seç.");
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("profiles")
+    .update(parsed.data)
+    .eq("id", session.userId);
+  if (error) return FAIL(toUserMessage(error, "Profil türü kaydedilemedi."));
+
+  refresh(session.publicId);
+  return OK(
+    parsed.data.is_agency
+      ? "Kaydedildi. Profilin yayındaysa Ajanslar listesinde görünür."
+      : "Kaydedildi. Profilin yayındaysa Freelancer'lar listesinde görünür.",
   );
 }

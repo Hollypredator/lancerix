@@ -31,4 +31,20 @@ export const LEGACY_PANEL_REDIRECTS = [
     destination: "/admin",
     permanent: false,
   })),
+  // Public pages of the pre-marketplace product (guides, case studies,
+  // delivery seal, scanner reports, roadmap), deleted 2026-12-16.
+  { source: "/ilanlar/:path*", destination: "/freelancerlar", permanent: true },
+  ...[
+    "/audit", "/contracts/ornek-tahkim", "/guven-mimarisi", "/r", "/rehber",
+    "/report", "/reviewer-report", "/teslimat", "/vaka", "/verify", "/yol-haritasi",
+  ].map((p) => ({ source: `${p}/:path*`, destination: "/", permanent: true })),
+  ...["/case-study", "/delivery-seal", "/guide", "/roadmap", "/trust-architecture"].map((p) => ({
+    source: `/en${p}/:path*`,
+    destination: "/en",
+    permanent: true,
+  })),
+  // Deleted panel pages of the scanner product.
+  ...[
+    "/compliance", "/izleme", "/scans", "/settings", "/site-kontrol", "/targets", "/vulnerabilities",
+  ].map((p) => ({ source: `${p}/:path*`, destination: "/dashboard", permanent: false })),
 ];

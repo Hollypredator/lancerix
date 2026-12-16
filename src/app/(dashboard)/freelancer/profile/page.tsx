@@ -30,6 +30,7 @@ import {
   setReferenceShowcase,
 } from "./actions";
 import { IntroVideoForm, PhotoForm, SocialLinksForm } from "./media-forms";
+import { KindForm } from "./kind-form";
 import { PriceForm } from "./price-form";
 import { ReferenceForm } from "./reference-form";
 
@@ -42,7 +43,7 @@ const BOOST_NOTICE: Record<string, string> = {
 };
 
 const LISTED_NOTICE: Record<string, string> = {
-  on: "Profilin yayında. Müşteriler seni freelancer listesinde görebilir.",
+  on: "Profilin yayında. Müşteriler seni listede görebilir.",
   off: "Profilin yayından kaldırıldı.",
   incomplete:
     "Profil yayına alınamadı. Kısa başlık, en az 20 karakterlik tanıtım, bir uzmanlık ve bir referans projesi gerekir.",
@@ -65,7 +66,7 @@ export default async function FreelancerProfilePage({
       supabase
         .from("profiles")
         .select(
-          "full_name, headline, bio, services, is_listed, featured_until, starting_price_kurus, avatar_path, cover_path, intro_video_id, social_links",
+          "full_name, is_agency, team_size, headline, bio, services, is_listed, featured_until, starting_price_kurus, avatar_path, cover_path, intro_video_id, social_links",
         )
         .eq("id", session.userId)
         .single(),
@@ -106,8 +107,12 @@ export default async function FreelancerProfilePage({
   return (
     <div className="flex flex-col gap-8">
       <PageHeading
-        title="Profilim"
-        subtitle="Referans projelerini ekle, profilini yayına al. Müşteriler seni listeden seçip teklif ister."
+        title={me?.is_agency ? "Ajans Profili" : "Profilim"}
+        subtitle={
+          me?.is_agency
+            ? "Ajansının yaptığı işleri ekle, profili yayına al. Müşteriler ajansını vitrinden seçip teklif ister."
+            : "Referans projelerini ekle, profilini yayına al. Müşteriler seni listeden seçip teklif ister."
+        }
       />
 
       {notice ? (
@@ -180,7 +185,18 @@ export default async function FreelancerProfilePage({
         </p>
       </Panel>
 
-      <Panel title="Profil ve kapak fotoğrafı">
+      <Panel title="Freelancer mısın, ajans mı?">
+        <p className="mb-4 text-sm text-muted-foreground">
+          Freelancer&apos;lar ve ajanslar ayrı listelenir. Referans, teklif ve
+          sözleşme ikisinde de aynı çalışır.
+        </p>
+        <KindForm
+          isAgency={me?.is_agency === true}
+          teamSize={me?.team_size ?? null}
+        />
+      </Panel>
+
+      <Panel title={me?.is_agency ? "Logo ve kapak görseli" : "Profil ve kapak fotoğrafı"}>
         <div className="flex flex-col gap-8">
           <div className="flex flex-wrap items-start gap-6">
             <div className="flex flex-col items-center gap-2">
@@ -321,7 +337,7 @@ export default async function FreelancerProfilePage({
         />
       </Panel>
 
-      <Panel title={`Referans projeleri (${references.length}/${limit})`}>
+      <Panel title={`${me?.is_agency ? "Portföy" : "Referans projeleri"} (${references.length}/${limit})`}>
         {references.length > 0 && myServices.length > 0 ? (
           <p className="mb-4 text-xs text-muted-foreground">
             Her uzmanlık alanın için en iyi işini yıldızla. Dizinde ve ana

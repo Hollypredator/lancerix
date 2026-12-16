@@ -34,7 +34,7 @@ function Field({ id, label, children }: Readonly<{ id: string; label: string; ch
 }
 
 const selectClass =
-  "w-full cursor-pointer appearance-none truncate bg-transparent pr-6 text-left text-[15px] font-semibold text-foreground outline-none";
+  "hero-select w-full cursor-pointer appearance-none truncate bg-transparent pr-6 text-left text-[15px] font-semibold text-foreground outline-none";
 
 /**
  * The hero's search bar (after ugcfe.vercel.app's): category, then a service

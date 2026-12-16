@@ -1281,6 +1281,8 @@ export type Database = {
           headline: string | null
           iban: string | null
           id: string
+          is_agency: boolean
+          team_size: string | null
           is_listed: boolean
           listed_at: string | null
           location: string | null
@@ -1311,6 +1313,8 @@ export type Database = {
           headline?: string | null
           iban?: string | null
           id: string
+          is_agency?: boolean
+          team_size?: string | null
           is_listed?: boolean
           listed_at?: string | null
           location?: string | null
@@ -1341,6 +1345,8 @@ export type Database = {
           headline?: string | null
           iban?: string | null
           id?: string
+          is_agency?: boolean
+          team_size?: string | null
           is_listed?: boolean
           listed_at?: string | null
           location?: string | null
@@ -2759,8 +2765,12 @@ export type Database = {
           founding_number: number | null
         }[]
       }
+      public_agency_info: {
+        Args: { p_public_id: string }
+        Returns: { team_size: string | null }[]
+      }
       public_freelancers: {
-        Args: { p_services?: string[]; p_limit?: number; p_offset?: number }
+        Args: { p_services?: string[]; p_limit?: number; p_offset?: number; p_agency?: boolean }
         Returns: {
           bio: string
           completed_contracts: number
@@ -2779,7 +2789,7 @@ export type Database = {
         }[]
       }
       public_brief_candidates: {
-        Args: { p_services?: string[]; p_query?: string; p_limit?: number; p_offset?: number }
+        Args: { p_services?: string[]; p_query?: string; p_limit?: number; p_offset?: number; p_agency?: boolean }
         Returns: {
           bio: string
           completed_contracts: number
@@ -2800,7 +2810,7 @@ export type Database = {
         }[]
       }
       public_featured_freelancers: {
-        Args: { p_services?: string[]; p_limit?: number }
+        Args: { p_services?: string[]; p_limit?: number; p_agency?: boolean }
         Returns: {
           bio: string
           completed_contracts: number

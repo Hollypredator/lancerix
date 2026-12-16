@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { Route } from "next";
 import Link from "next/link";
 
+import { DirectoryTabs } from "@/components/directory-tabs";
 import { FeaturedHeading } from "@/components/featured-heading";
 import { FreelancerCard } from "@/components/freelancer-card";
 import { getDirectory, getFeaturedFreelancers } from "@/lib/data/freelancers";
@@ -72,6 +73,7 @@ export default async function DirectoryPage({
 
   return (
     <div className="flex flex-col gap-8">
+      <DirectoryTabs active="/freelancerlar" />
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
           Freelancer&apos;lar

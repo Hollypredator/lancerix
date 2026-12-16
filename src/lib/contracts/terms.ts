@@ -14,7 +14,7 @@
  * before anyone outside the team signs against it -- same standing caveat as
  * the contract body in document.ts.
  */
-export const TERMS_VERSION = "2026-09-03";
+export const TERMS_VERSION = "2026-12-16";
 
 export type TermsSection = { heading: string; body: string[] };
 
@@ -22,37 +22,29 @@ export const TERMS_SECTIONS: TermsSection[] = [
   {
     heading: "Lancerix ne yapar",
     body: [
-      "Lancerix, freelancer ile işveren arasındaki sözleşmeyi kayda alır, teslimi sözleşmede yazan kabul kriterlerine karşı teknik olarak doğrular ve sonucu zaman damgalı bir rapora yazar.",
-      "Platform, taraflar arasındaki işin kendisinin tarafı değildir. İşi yapan freelancer, işi alan işverendir.",
+      "Lancerix, freelancer'ların profillerini ve referans projelerini yayınladığı, müşterilerin birini seçip teklif istediği bir pazar yeridir. Taraflar anlaşırsa sözleşme metnini ve imzalarını kayda alır.",
+      "Platform, taraflar arasındaki işin tarafı değildir. İşi yapan freelancer, işi veren müşteridir.",
     ],
   },
   {
     heading: "Lancerix ne yapmaz",
     body: [
-      "Para tutmaz, tahsil etmez, aktarmaz. Ödeme taraflar arasında doğrudan, bu platformun dışında gerçekleşir.",
-      "Lancerix bu sözleşmedeki tutar için fatura veya serbest meslek makbuzu kesmez; vergisel yükümlülükler taraflara aittir. Platform, kendi hizmet bedeli için ileride müşteriye ayrı ve açıkça bildirilen bir komisyon faturası çıkarabilir — bu, sözleşme tutarınızdan bağımsızdır.",
-      "Yazılım garantisi vermez. Doğrulama, yalnızca sözleşmede yazılı kabul kriterlerinin karşılanıp karşılanmadığına bakar; güvenlik denetimi veya hatasızlık taahhüdü değildir.",
+      "Taraflar arasındaki işin parasını tutmaz, tahsil etmez, aktarmaz ve bundan komisyon almaz. Ödeme taraflar arasında doğrudan, bu platformun dışında yapılır; fatura, makbuz ve vergi yükümlülükleri taraflara aittir.",
+      "Freelancer'ın becerisini, teslim edeceği işi ya da müşterinin ödemesini garanti etmez; işi denetlemez ve uyuşmazlıkta hakemlik yapmaz.",
+      "Lancerix'in kendi ücretli hizmetleri (Pro üyelik ve profili öne çıkarma) ayrıdır ve satın alınırken fiyatıyla birlikte gösterilir.",
     ],
   },
   {
-    heading: "Doğrulama ve sorumluluk sınırı",
+    heading: "Sorumluluk sınırı",
     body: [
-      "Doğrulama raporu, sözleşmede tanımlanan kriterlerin test edildiği andaki durumunu gösterir. Raporun olumlu olması, teslim edilen işte hiçbir eksik veya hata bulunmadığı anlamına gelmez.",
-      "Lancerix'in bu hizmetten doğan sorumluluğu, ilgili doğrulama için tahsil edilen ücretle sınırlıdır. Dolaylı zararlardan, kâr kaybından veya iş kaybından sorumlu tutulamaz.",
-    ],
-  },
-  {
-    heading: "Sessizlik kabul sayılır",
-    body: [
-      "Teslim müşterinin kontrolüne açıldığında sözleşmede yazan kontrol süresi başlar. Müşteri bu süre içinde gerekçeli itiraz etmez ve onay da vermezse, teslim sözleşme uyarınca kabul edilmiş sayılır ve bu kabul zaman damgasıyla kayda geçer.",
-      "Bu hüküm, işin belirsiz süreyle onay beklemesini önlemek için vardır ve sözleşmeyi imzalayan her iki tarafça kabul edilir.",
+      "Profillerdeki bilgiler ve referans projeleri freelancer'ların kendi beyanıdır. Kiminle çalışacağına ve hangi şartlarla çalışacağına taraflar kendisi karar verir.",
+      "Lancerix; taraflar arasındaki işten doğan zararlardan, dolaylı zararlardan, kâr veya iş kaybından sorumlu değildir.",
     ],
   },
   {
     heading: "Kayıt",
     body: [
-      "İmzalar, teslimler, doğrulama sonuçları, onaylar ve süre aşımıyla oluşan kabuller; zaman damgası ve belge özeti ile birlikte değiştirilemez bir kayıt defterinde tutulur.",
-      "Taraflar bu kaydın, aralarındaki uyuşmazlıkta delil niteliği taşıdığını kabul eder.",
+      "Sözleşme metni, imzalar, imza zamanları ve metnin özeti kayıtta tutulur. İki taraf da imzaladıkları metne sonradan erişebilir ve PDF olarak indirebilir.",
     ],
   },
   {

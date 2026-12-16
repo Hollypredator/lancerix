@@ -18,6 +18,7 @@ type Results = {
   items: BriefCandidate[];
   hasMore: boolean;
   featured: DirectoryFreelancer[];
+  agencies: BriefCandidate[];
   page: number;
 };
 
@@ -44,6 +45,7 @@ export function BriefResults() {
         items: page > 1 && prev ? [...prev.items, ...r.items] : r.items,
         hasMore: r.hasMore,
         featured: page > 1 && prev ? prev.featured : r.featured,
+        agencies: page > 1 && prev ? prev.agencies : r.agencies,
         page,
       }));
     });
@@ -142,7 +144,7 @@ export function BriefResults() {
 
       {results && results.items.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-zinc-300 p-10 text-center text-sm text-zinc-500 dark:border-zinc-700">
-          <p>Bu iş için henüz benzer referansı olan profil yok.</p>
+          <p>Bu iş için henüz uyan freelancer yok.</p>
           <p className="mt-3 flex flex-wrap justify-center gap-4">
             {services[0] ? (
               <Link href={servicePath(services[0]) as Route} className="font-semibold text-brand underline underline-offset-4">
@@ -158,6 +160,9 @@ export function BriefResults() {
 
       {results && results.items.length > 0 ? (
         <section aria-label="Brief'ine uyan freelancer'lar" className="flex flex-col gap-4">
+          {results.agencies.length > 0 ? (
+            <h2 className="text-base font-semibold text-foreground">Freelancer&apos;lar</h2>
+          ) : null}
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {results.items.map((f) => (
               <FreelancerCard key={f.publicId} f={f} similarWork={f.matchReference} />
@@ -173,6 +178,17 @@ export function BriefResults() {
               Daha fazla göster
             </button>
           ) : null}
+        </section>
+      ) : null}
+
+      {results && results.agencies.length > 0 ? (
+        <section aria-label="Brief'ine uyan ajanslar" className="flex flex-col gap-4">
+          <h2 className="text-base font-semibold text-foreground">Ajanslar</h2>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {results.agencies.map((f) => (
+              <FreelancerCard key={f.publicId} f={f} similarWork={f.matchReference} />
+            ))}
+          </ul>
         </section>
       ) : null}
     </div>

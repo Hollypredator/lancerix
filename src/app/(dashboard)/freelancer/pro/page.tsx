@@ -1,5 +1,5 @@
 import { PageHeading } from "@/components/page-shell";
-import { requireRole } from "@/lib/auth/session";
+import { isAgencyAccount, requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
 import { startPro } from "./actions";
@@ -12,7 +12,7 @@ const NOTICE: Record<string, string> = {
 };
 
 const PERKS = [
-  "20 referans projesi (ücretsiz pakette 3)",
+  "20 referans ya da portföy projesi (ücretsiz pakette 3)",
   "Profilinde ve kartında \"Pro\" rozeti",
   "Pro profiller listede ücretsiz profillerin önünde gösterilir",
 ];
@@ -26,6 +26,7 @@ export default async function FreelancerProPage({
   const notice = pro ? NOTICE[pro] : undefined;
   const session = await requireRole("FREELANCER");
 
+  const agency = await isAgencyAccount(session.userId);
   const supabase = await createClient();
   const { data: membership } = await supabase
     .from("freelancer_memberships")
@@ -41,8 +42,12 @@ export default async function FreelancerProPage({
   return (
     <div className="flex flex-col gap-8">
       <PageHeading
-        title="Freelancer Pro"
-        subtitle="Daha fazla referans, daha görünür profil. İş garantisi vermez; seni müşterilerin önüne daha çok çıkarır."
+        title={agency ? "Ajans Üyeliği" : "Freelancer Pro"}
+        subtitle={
+          agency
+            ? "Üyelik ücretsiz başlar. Pro ile portföyün büyür ve ajansın vitrinde öne geçer. İş garantisi vermez."
+            : "Daha fazla referans, daha görünür profil. İş garantisi vermez; seni müşterilerin önüne daha çok çıkarır."
+        }
       />
 
       {notice ? (

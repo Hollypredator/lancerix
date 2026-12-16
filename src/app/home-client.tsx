@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
 import dynamic from "next/dynamic";
 
+import { AgencyShowcase } from "@/components/home/agency-showcase";
 import { CategoryShowcase } from "@/components/home/category-showcase";
 import { CompareTable } from "@/components/home/compare-table";
 import { ForFreelancers } from "@/components/home/for-freelancers";
@@ -113,16 +114,12 @@ const WorldMap = dynamic(() => import("@/components/ui/world-map"), {
   ssr: false,
 });
 
-/** Also used by /report/ornek, so the homepage teaser and the full example
- * page show the same cryptographic summary rather than two invented ones. */
-export const HASH =
-  "9f2c41ab7e0d5386c1b4a9f70e2d8c35b6a147f9e0c283d5a6b7c8d9e0f1a2b3";
-
 const EMPTY_DIRECTORY: HomeDirectory = {
   freelancerCount: 0,
   countIsExact: true,
   referenceCount: null,
   references: [],
+  agencies: [],
 };
 
 function Magnetic({
@@ -237,6 +234,8 @@ export function HomeClient({
       <CategoryShowcase copy={x.categories} />
 
       <ReferenceGallery copy={x.gallery} references={directory.references} />
+
+      <AgencyShowcase locale={locale} agencies={directory.agencies} />
 
       <CompareTable copy={x.compare} />
 

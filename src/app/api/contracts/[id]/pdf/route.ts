@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { contractPdfMode } from "@/lib/contracts/agreement-status";
 import { requireSession } from "@/lib/auth/session";
 import { renderContractDocument } from "@/lib/contracts/document";
 import { renderContractPdf } from "@/lib/contracts/pdf";
@@ -9,122 +8,48 @@ import { getContract } from "@/lib/data/contracts";
 export const dynamic = "force-dynamic";
 
 /**
- * The same deterministic text record/page.tsx shows, as a PDF download.
+ * The same text the contract record page shows, as a PDF.
  *
  * getContract() already scopes to the caller (party or admin) via RLS --
  * requireSession() only proves someone is signed in, not who. A stranger's
- * contract id here comes back 404 the same way the browser page does.
+ * contract id comes back 404 the same way the browser page does.
  */
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
   const session = await requireSession();
   const contract = await getContract(id, session.userId);
 
-  if (!contract) {
+  if (!contract || contract.product_type !== "AGREEMENT") {
     return NextResponse.json({ error: "not found" }, { status: 404 });
   }
 
-  const mode = contractPdfMode(contract.product_type, request.nextUrl.searchParams.get("type"));
-
-  let document: string;
-  let filename = `${contract.reference}.pdf`;
-
-  if (mode.dossier) {
-    const { listDeliveries, listDeliveryEvents } = await import("@/lib/data/deliveries");
-    const { renderArbitrationDossier } = await import("@/lib/contracts/dossier");
-    const { hashDocument } = await import("@/lib/contracts/document");
-
-    const baseContractDoc = renderContractDocument(
-      contract,
-      contract.milestones,
-      {
-        freelancerName:
-          contract.freelancer_id === session.userId
-            ? session.fullName
-            : contract.counterpartyName,
-        clientName:
-          contract.client_id === session.userId
-            ? session.fullName
-            : contract.counterpartyName,
-        company: contract.company,
-        freelancerPublicId: contract.freelancerPublicId,
-        clientPublicId: contract.clientPublicId,
-      },
-      contract.criteria,
-    );
-    const contractHash = hashDocument(baseContractDoc);
-
-    const deliveries = await listDeliveries(contract.id);
-    const deliveryEvents = await listDeliveryEvents(deliveries.map((d) => d.id));
-
-    document = renderArbitrationDossier(
-      contract,
-      {
-        freelancerName:
-          contract.freelancer_id === session.userId
-            ? session.fullName
-            : contract.counterpartyName,
-        clientName:
-          contract.client_id === session.userId
-            ? session.fullName
-            : contract.counterpartyName,
-        company: contract.company,
-        freelancerPublicId: contract.freelancerPublicId,
-        clientPublicId: contract.clientPublicId,
-      },
-      contract.criteria,
-      contract.milestones,
-      deliveries,
-      deliveryEvents,
-      contract.signatures.map((s) => ({
-        party: s.party,
-        signed_at: s.signed_at,
-        ip_address: s.ip_address,
-        document_sha256: s.document_sha256,
-      })),
-      contractHash,
-    );
-    filename = `${contract.reference}-bilirkisi-raporu.pdf`;
-  } else {
-    document = renderContractDocument(
-      contract,
-      contract.milestones,
-      {
-        freelancerName:
-          contract.freelancer_id === session.userId
-            ? session.fullName
-            : contract.counterpartyName,
-        clientName:
-          contract.client_id === session.userId
-            ? session.fullName
-            : contract.counterpartyName,
-        company: contract.company,
-        freelancerPublicId: contract.freelancerPublicId,
-        clientPublicId: contract.clientPublicId,
-      },
-      contract.criteria,
-    );
-  }
-
-  const verifyBaseUrl =
-    process.env.APP_URL ??
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : "https://app.lancerix.com");
+  const isFreelancer = contract.freelancer_id === session.userId;
+  const isClient = contract.client_id === session.userId;
+  const document = renderContractDocument(
+    contract,
+    contract.milestones,
+    {
+      freelancerName: isFreelancer ? session.fullName : contract.counterpartyName,
+      clientName: isClient ? session.fullName : contract.counterpartyName,
+      company: contract.company,
+      freelancerPublicId: contract.freelancerPublicId,
+      clientPublicId: contract.clientPublicId,
+    },
+    contract.criteria,
+  );
 
   const pdfBytes = await renderContractPdf(document, {
     reference: contract.reference,
-    title: mode.dossier ? `${contract.title} — Bilirkişi Raporu` : contract.title,
-    verifyUrl: mode.verifyStamp ? `${verifyBaseUrl}/verify/${contract.reference}` : undefined,
+    title: contract.title,
   });
 
   return new NextResponse(Buffer.from(pdfBytes), {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `inline; filename="${filename}"`,
+      "Content-Disposition": `inline; filename="${contract.reference}.pdf"`,
       "Cache-Control": "private, no-store",
     },
   });

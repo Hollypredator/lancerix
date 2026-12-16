@@ -1,3 +1,4 @@
+import type { Route } from "next";
 import Link from "next/link";
 import { Mark } from "@/components/brand/mark";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
@@ -21,6 +22,7 @@ export function SiteHeader({
         </Link>
         <nav className="hidden items-center gap-6 text-sm font-medium text-muted-foreground md:flex">
           <Link href="/freelancerlar" className="hover:text-foreground transition-colors font-semibold text-brand">{locale === "tr" ? "Freelancer'lar" : "Freelancers"}</Link>
+          <Link href={"/ajanslar" as Route} className="hover:text-foreground transition-colors">{locale === "tr" ? "Ajanslar" : "Agencies"}</Link>
           <Link href={`${home}#nasil`} className="hover:text-foreground transition-colors">{t.howItWorks}</Link>
           <Link href={`${home}#fiyat`} className="hover:text-foreground transition-colors">{t.pricing}</Link>
         </nav>

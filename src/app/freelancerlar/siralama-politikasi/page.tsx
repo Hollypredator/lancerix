@@ -7,7 +7,7 @@ import { FREE_REFERENCE_LIMIT, PRO_REFERENCE_LIMIT } from "@/lib/validations/dir
 const TITLE = "Sıralama ve öne çıkarma politikası - Lancerix";
 const DESCRIPTION =
   "Freelancer listesinde kimin, hangi sırayla göründüğünü ve neyin ücretli olduğunu açıkça anlatıyoruz.";
-const UPDATED = "14 Aralık 2026";
+const UPDATED = "16 Aralık 2026";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -30,6 +30,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
     title: "Listede kim görünür",
     body: [
       "Profilinde başlık, en az 20 karakterlik tanıtım yazısı, en az bir hizmet ve en az bir referans projesi olan ve profilini yayına alan freelancer listede görünür. Son referansını silen freelancer listeden otomatik çıkar.",
+      "Freelancer'lar ve ajanslar ayrı listelenir. Profil sahibi kendini freelancer ya da ajans olarak seçer; ajanslar Ajanslar sayfasında, \"Projeni anlat\" sonuçlarında da ayrı bir başlık altında görünür. Aşağıdaki kurallar her iki listede aynıdır ve her liste kendi içinde sıralanır.",
       "Referans projeler freelancer'ın kendi beyanıdır. Lancerix şu an her projeyi tek tek doğrulamıyor. Bağlantıya tıklayıp işi kendin gör, gerekirse teklif sürecinde soru sor.",
     ],
   },

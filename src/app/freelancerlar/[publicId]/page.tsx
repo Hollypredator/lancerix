@@ -8,7 +8,7 @@ import { DeviceFrame } from "@/components/device-frame";
 import { FoundingPill, WithFoundingMark } from "@/components/founding-badge";
 import { FreelancerAvatar } from "@/components/freelancer-avatar";
 import { optionalSession } from "@/lib/auth/session";
-import { getFreelancerProfile } from "@/lib/data/freelancers";
+import { getAgencyInfo, getFreelancerProfile } from "@/lib/data/freelancers";
 import { servicePath } from "@/lib/directory/service-pages";
 import { formatKurus } from "@/lib/escrow/money";
 import {
@@ -46,7 +46,7 @@ export default async function FreelancerPage({
   const { publicId } = await params;
   const f = await getFreelancerProfile(publicId);
   if (!f) notFound();
-  const session = await optionalSession();
+  const [session, agency] = await Promise.all([optionalSession(), getAgencyInfo(f.publicId)]);
   const services = f.services.flatMap((value) => {
     const label = SERVICE_LABEL.get(value);
     return label ? [{ value, label }] : [];
@@ -85,10 +85,10 @@ export default async function FreelancerPage({
                 />
               </WithFoundingMark>
               <Link
-                href="/freelancerlar"
+                href={(agency ? "/ajanslar" : "/freelancerlar") as Route}
                 className="pb-1 text-xs font-semibold text-brand"
               >
-                &larr; Tüm freelancer&apos;lar
+                {agency ? "← Tüm ajanslar" : "← Tüm freelancer'lar"}
               </Link>
             </div>
             <h1 className="mt-3 flex items-center gap-2 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
@@ -105,6 +105,11 @@ export default async function FreelancerPage({
                 ? `, ${f.completedContracts} tamamlanan iş`
                 : ""}
             </p>
+            {agency ? (
+              <p className="mt-3 inline-flex rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold text-brand">
+                Ajans{agency.teamSize ? ` · ${agency.teamSize} kişi` : ""}
+              </p>
+            ) : null}
             {f.foundingNumber !== null ? (
               <FoundingPill className="mt-3" />
             ) : null}
@@ -250,8 +255,8 @@ export default async function FreelancerPage({
           </p>
         ) : null}
         <p className="text-xs text-zinc-500">
-          Talebin yalnızca {f.fullName} kişisine gider. Fiyat ve süreyi o
-          yanıtlar, sonra sözleşme hazırlanır.
+          Talebin yalnızca {f.fullName} {agency ? "ajansına" : "kişisine"} gider.
+          Fiyat ve süreyi {agency ? "ajans" : "o"} yanıtlar, sonra sözleşme hazırlanır.
         </p>
 
         {session?.role === "CLIENT" ? (
