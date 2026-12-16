@@ -87,3 +87,16 @@ export const catalogServicesSchema = z
   .array(z.string())
   .catch([])
   .transform((values) => [...new Set(values.filter((v) => CATALOG_VALUES.has(v)))].slice(0, 3));
+
+export const TEAM_SIZES = ["2-5", "6-15", "16-50", "50+"] as const;
+
+/** "Profil türü" on the profile panel. A freelancer profile carries no team size. */
+export const agencySettingsSchema = z
+  .object({
+    kind: z.enum(["freelancer", "agency"]),
+    teamSize: z.union([z.literal(""), z.enum(TEAM_SIZES)]),
+  })
+  .transform(({ kind, teamSize }) => ({
+    is_agency: kind === "agency",
+    team_size: kind === "agency" && teamSize !== "" ? teamSize : null,
+  }));

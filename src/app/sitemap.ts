@@ -78,6 +78,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("[sitemap] freelancer directory unavailable", error);
   }
 
+  try {
+    for (let page = 1; page <= 10; page++) {
+      const { items, hasMore } = await getDirectory(null, page, null, true);
+      if (page === 1 && items.length > 0) {
+        listingUrls.push({ url: `${base}/ajanslar`, lastModified: buildTime });
+      }
+      for (const f of items) {
+        listingUrls.push({ url: `${base}/freelancerlar/${f.publicId}`, lastModified: buildTime });
+      }
+      if (!hasMore) break;
+    }
+  } catch (error) {
+    console.error("[sitemap] agency directory unavailable", error);
+  }
+
   const serviceUrls: MetadataRoute.Sitemap = [...listedServices]
     .filter((s) => serviceCategory(s))
     .map((s) => ({ url: `${base}${servicePath(s)}`, lastModified: buildTime }));

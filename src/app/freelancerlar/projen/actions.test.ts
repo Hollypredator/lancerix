@@ -55,4 +55,24 @@ describe("matchBrief", () => {
       error: "Arama şu an yapılamadı, biraz sonra tekrar dene.",
     });
   });
+
+  it("searches agencies separately and returns them apart from freelancers", async () => {
+    getBriefCandidates.mockImplementation(async (_s, _b, _p, agency) => ({
+      items: [{ publicId: agency ? "agen1" : "free1" }],
+      hasMore: false,
+      featured: [],
+    }));
+    const r = await matchBrief({ brief: BRIEF, services: ["seo"] });
+    expect(getBriefCandidates).toHaveBeenCalledWith(["seo"], BRIEF, 1, true);
+    expect(r).toMatchObject({
+      ok: true,
+      items: [{ publicId: "free1" }],
+      agencies: [{ publicId: "agen1" }],
+    });
+  });
+
+  it("does not search agencies again when loading more freelancers", async () => {
+    await matchBrief({ brief: BRIEF, services: ["seo"], page: 2 });
+    expect(getBriefCandidates).toHaveBeenCalledTimes(1);
+  });
 });

@@ -38,6 +38,11 @@ database tables still exist and are unused. Do not bring any of it back.
   `public_freelancers` ordering, boost slots or listing rules change. The paid
   strip uses `src/components/featured-heading.tsx` ("ücretli öne çıkarma").
   No city pages: `location` is free text and freelancers work remotely.
+- Agencies (migration `20261216000000_agency_profiles.sql`): a FREELANCER
+  account with `profiles.is_agency` (+ optional `team_size`), chosen on
+  `/freelancer/profile`. Listed at `/ajanslar`, never mixed with freelancers:
+  the listing RPCs take `p_agency` (default false). Same profile page, quote,
+  contract, Pro and boost.
 - Quote: `src/app/freelancerlar/actions.ts` calls
   `create_project_request(p_freelancer_public_id, p_title, p_brief)`: one
   freelancer, no bidding, 5 requests/24h, client writes title + brief.

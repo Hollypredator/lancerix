@@ -23,6 +23,7 @@ export function GET() {
 
 - [Home](${base}${PUBLIC_ROUTES.home.tr}) ([English](${base}${PUBLIC_ROUTES.home.en}))
 - [Freelancer directory](${base}/freelancerlar)
+- [Agency directory](${base}/ajanslar), listed separately from freelancers
 - [How the directory is ordered](${base}/freelancerlar/siralama-politikasi)
 - [About](${base}${PUBLIC_ROUTES.about.en})
 - [Terms of service](${base}${PUBLIC_ROUTES.terms.en})

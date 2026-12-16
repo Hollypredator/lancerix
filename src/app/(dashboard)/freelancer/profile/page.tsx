@@ -30,6 +30,7 @@ import {
   setReferenceShowcase,
 } from "./actions";
 import { IntroVideoForm, PhotoForm, SocialLinksForm } from "./media-forms";
+import { KindForm } from "./kind-form";
 import { PriceForm } from "./price-form";
 import { ReferenceForm } from "./reference-form";
 
@@ -42,7 +43,7 @@ const BOOST_NOTICE: Record<string, string> = {
 };
 
 const LISTED_NOTICE: Record<string, string> = {
-  on: "Profilin yayında. Müşteriler seni freelancer listesinde görebilir.",
+  on: "Profilin yayında. Müşteriler seni listede görebilir.",
   off: "Profilin yayından kaldırıldı.",
   incomplete:
     "Profil yayına alınamadı. Kısa başlık, en az 20 karakterlik tanıtım, bir uzmanlık ve bir referans projesi gerekir.",
@@ -65,7 +66,7 @@ export default async function FreelancerProfilePage({
       supabase
         .from("profiles")
         .select(
-          "full_name, headline, bio, services, is_listed, featured_until, starting_price_kurus, avatar_path, cover_path, intro_video_id, social_links",
+          "full_name, is_agency, team_size, headline, bio, services, is_listed, featured_until, starting_price_kurus, avatar_path, cover_path, intro_video_id, social_links",
         )
         .eq("id", session.userId)
         .single(),
@@ -178,6 +179,17 @@ export default async function FreelancerProfilePage({
           </Link>{" "}
           sayfasından düzenlersin.
         </p>
+      </Panel>
+
+      <Panel title="Freelancer mısın, ajans mı?">
+        <p className="mb-4 text-sm text-muted-foreground">
+          Freelancer&apos;lar ve ajanslar ayrı listelenir. Referans, teklif ve
+          sözleşme ikisinde de aynı çalışır.
+        </p>
+        <KindForm
+          isAgency={me?.is_agency === true}
+          teamSize={me?.team_size ?? null}
+        />
       </Panel>
 
       <Panel title="Profil ve kapak fotoğrafı">

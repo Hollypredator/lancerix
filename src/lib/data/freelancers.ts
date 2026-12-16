@@ -123,6 +123,7 @@ export async function getDirectory(
   category: ProjectCategory | null,
   page: number,
   service: string | null = null,
+  agency = false,
 ): Promise<{ items: DirectoryFreelancer[]; hasMore: boolean }> {
   const supabase = await createClient();
   const offset = Math.max(page - 1, 0) * DIRECTORY_PAGE_SIZE;
@@ -130,6 +131,7 @@ export async function getDirectory(
     p_services: servicesFilter(category, service),
     p_limit: DIRECTORY_PAGE_SIZE + 1,
     p_offset: offset,
+    ...(agency ? { p_agency: true } : {}),
   });
   if (error) throw error;
   const rows = (data ?? []) as DirectoryRow[];
@@ -250,11 +252,13 @@ export async function getFeaturedFreelancers(
   category: ProjectCategory | null,
   limit = 6,
   service: string | null = null,
+  agency = false,
 ): Promise<DirectoryFreelancer[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("public_featured_freelancers", {
     p_services: servicesFilter(category, service),
     p_limit: limit,
+    ...(agency ? { p_agency: true } : {}),
   });
   if (error) throw error;
   return ((data ?? []) as DirectoryRow[]).map(toFreelancer);
@@ -272,6 +276,7 @@ export async function getBriefCandidates(
   services: string[],
   query: string,
   page: number,
+  agency = false,
 ): Promise<{ items: BriefCandidate[]; hasMore: boolean; featured: DirectoryFreelancer[] }> {
   const supabase = await createClient();
   const filter = services.length > 0 ? services : undefined;
@@ -282,8 +287,9 @@ export async function getBriefCandidates(
       p_query: query,
       p_limit: DIRECTORY_PAGE_SIZE + 1,
       p_offset: offset,
+      ...(agency ? { p_agency: true } : {}),
     }),
-    page <= 1
+    page <= 1 && !agency
       ? supabase.rpc("public_featured_freelancers", { p_services: filter, p_limit: 6 })
       : Promise.resolve({ data: [], error: null }),
   ]);
@@ -334,4 +340,24 @@ export async function getFreelancerProfile(
     socialLinks: parseSocialLinks(r.social_links),
     foundingNumber: r.founding_number ?? null,
   };
+}
+
+/**
+ * Set when the listed profile is an agency (with its team size, if stated),
+ * null for a freelancer. A failed read shows the profile as a freelancer
+ * rather than taking the page down.
+ */
+export async function getAgencyInfo(
+  publicId: string,
+): Promise<{ teamSize: string | null } | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("public_agency_info", {
+    p_public_id: publicId,
+  });
+  if (error) {
+    console.error("[FAIL] agency info", error);
+    return null;
+  }
+  const r = (data ?? [])[0];
+  return r ? { teamSize: r.team_size } : null;
 }

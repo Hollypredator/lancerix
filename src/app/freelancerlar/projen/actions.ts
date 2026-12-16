@@ -14,6 +14,8 @@ export type MatchBriefResult =
       items: BriefCandidate[];
       hasMore: boolean;
       featured: DirectoryFreelancer[];
+      /** Agencies that fit the brief, a list of their own. First page only. */
+      agencies: BriefCandidate[];
     }
   | { ok: false; error: string };
 
@@ -45,8 +47,11 @@ export async function matchBrief(input: {
   }
 
   try {
-    const result = await getBriefCandidates(services, brief.data, page);
-    return { ok: true, services, title, ...result };
+    const [result, agencies] = await Promise.all([
+      getBriefCandidates(services, brief.data, page),
+      page === 1 ? getBriefCandidates(services, brief.data, 1, true) : null,
+    ]);
+    return { ok: true, services, title, ...result, agencies: agencies?.items ?? [] };
   } catch (error) {
     console.error("[matchBrief] search failed:", error);
     return { ok: false, error: "Arama şu an yapılamadı, biraz sonra tekrar dene." };
