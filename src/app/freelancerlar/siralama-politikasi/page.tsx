@@ -7,7 +7,7 @@ import { FREE_REFERENCE_LIMIT, PRO_REFERENCE_LIMIT } from "@/lib/validations/dir
 const TITLE = "Sıralama ve öne çıkarma politikası - Lancerix";
 const DESCRIPTION =
   "Freelancer listesinde kimin, hangi sırayla göründüğünü ve neyin ücretli olduğunu açıkça anlatıyoruz.";
-const UPDATED = "13 Aralık 2026";
+const UPDATED = "14 Aralık 2026";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -20,6 +20,7 @@ export const metadata: Metadata = {
  * Plain-language disclosure of how the directory orders profiles and what is
  * paid. Every statement here mirrors code: keep it in step with
  * public_freelancers() (Pro first, then listed_at desc),
+ * public_brief_candidates() (similar reference, then Pro, then rank, then newest),
  * public_featured_freelancers() (hourly shuffle, 12 slots) and the listing
  * trigger in 20261209020000_freelancer_profiles.sql. If one of those changes,
  * change this page and its UPDATED date in the same commit.
@@ -36,6 +37,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
     title: "Sıralama nasıl çalışır",
     body: [
       "Liste iki kurala göre sıralanır: önce Pro üyeler, sonra en son yayına girenler. Kategori veya hizmet seçtiğinde aynı kurallar, yalnızca o hizmeti seçmiş freelancer'lar arasında uygulanır.",
+      "\"Projeni anlat\" ile arama yaptığında, önce brief'inle en az iki kelimeyi (kısa brief'lerde bir kelimeyi) paylaşan bir referans projesi olan freelancer'lar, eşitlikte Pro üyeler, sonra kelimeleri profilinde daha çok geçenler, en son da en yeni yayına girenler gösterilir. Benzerlik, kelimelerin referans başlığı, açıklaması, profil başlığı ve tanıtım yazısında geçmesine bakar. Bir kalite puanı değildir. Ücretli öne çıkarılanlar bu listeye karışmaz, ayrı ve etiketli bir alanda durur.",
       "Sıra bir kalite puanı değildir. Üstte olan daha iyi demek değil, Pro üye ya da daha yeni demektir. Lancerix'te yıldız puanı veya yorum yok; para karşılığı puan ya da yorum satılmaz.",
     ],
   },

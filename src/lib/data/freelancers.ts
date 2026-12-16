@@ -260,6 +260,46 @@ export async function getFeaturedFreelancers(
   return ((data ?? []) as DirectoryRow[]).map(toFreelancer);
 }
 
+export type BriefCandidate = DirectoryFreelancer & { matchReference: string | null };
+
+/**
+ * "Projeni anlat" results: freelancers that fit a brief (similar reference
+ * first, then Pro, then rank, then newest; see public_brief_candidates).
+ * `services` must already be catalog values; empty means no service filter.
+ * The paid featured strip comes back separately, on page 1 only.
+ */
+export async function getBriefCandidates(
+  services: string[],
+  query: string,
+  page: number,
+): Promise<{ items: BriefCandidate[]; hasMore: boolean; featured: DirectoryFreelancer[] }> {
+  const supabase = await createClient();
+  const filter = services.length > 0 ? services : undefined;
+  const offset = Math.max(page - 1, 0) * DIRECTORY_PAGE_SIZE;
+  const [candidates, featured] = await Promise.all([
+    supabase.rpc("public_brief_candidates", {
+      p_services: filter,
+      p_query: query,
+      p_limit: DIRECTORY_PAGE_SIZE + 1,
+      p_offset: offset,
+    }),
+    page <= 1
+      ? supabase.rpc("public_featured_freelancers", { p_services: filter, p_limit: 6 })
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  if (candidates.error) throw candidates.error;
+  if (featured.error) throw featured.error;
+  const rows = (candidates.data ?? []) as (DirectoryRow & { match_reference: string | null })[];
+  return {
+    items: rows.slice(0, DIRECTORY_PAGE_SIZE).map((r) => ({
+      ...toFreelancer(r),
+      matchReference: r.match_reference ?? null,
+    })),
+    hasMore: rows.length > DIRECTORY_PAGE_SIZE,
+    featured: ((featured.data ?? []) as DirectoryRow[]).map(toFreelancer),
+  };
+}
+
 /** One listed freelancer with every reference project, or null. */
 export async function getFreelancerProfile(
   publicId: string,

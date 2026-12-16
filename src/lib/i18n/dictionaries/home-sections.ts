@@ -18,6 +18,9 @@ export type HomeSectionsCopy = {
     anyService: string;
     submit: string;
     shortcuts: string;
+    /** "Projeni anlat" (default) next to the category search. */
+    tabs: { brief: string; category: string };
+    brief: { label: string; placeholder: string; submit: string; privacy: string };
   };
   proof: {
     /** {n} freelancers and {m} reference projects, exact counts. */
@@ -147,6 +150,13 @@ export const HOME_SECTIONS: Record<Locale, HomeSectionsCopy> = {
       anyService: "Tüm hizmetler",
       submit: "Freelancer bul",
       shortcuts: "Kategoriler",
+      tabs: { brief: "Projeni anlat", category: "Kategoriden seç" },
+      brief: {
+        label: "Ne yaptırmak istiyorsun?",
+        placeholder: "Örn: Kafemiz için sadakat uygulaması, iOS ve Android, mevcut logomuz var.",
+        submit: "Uyan freelancer'ları göster",
+        privacy: "Yazdığın metin yalnızca arama için kullanılır, saklanmaz.",
+      },
     },
     proof: {
       exact: (n, m) => `Şu an yayında ${n} freelancer ve ${m} referans projesi var.`,
@@ -350,6 +360,13 @@ export const HOME_SECTIONS: Record<Locale, HomeSectionsCopy> = {
       anyService: "All services",
       submit: "Find a freelancer",
       shortcuts: "Categories",
+      tabs: { brief: "Describe your project", category: "Browse by category" },
+      brief: {
+        label: "What do you need done?",
+        placeholder: "E.g. A loyalty app for our cafe, iOS and Android, we already have a logo.",
+        submit: "Show matching freelancers",
+        privacy: "Your text is only used for this search and is not stored.",
+      },
     },
     proof: {
       exact: (n, m) => `${n} freelancers and ${m} reference projects are live right now.`,

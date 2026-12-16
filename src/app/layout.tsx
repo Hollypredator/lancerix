@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { headers } from "next/headers";
 import { Plus_Jakarta_Sans, IBM_Plex_Mono, Outfit } from "next/font/google";
 
@@ -77,7 +78,10 @@ export default async function RootLayout({
       suppressHydrationWarning
       className={`${mono.variable} ${jakarta.variable} ${outfit.variable}`}
     >
-      <body className="font-sans antialiased">{children}</body>
+      <body className="font-sans antialiased">
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }

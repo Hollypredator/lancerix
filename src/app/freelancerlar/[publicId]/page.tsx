@@ -269,7 +269,7 @@ export default async function FreelancerPage({
               Giriş yap, teklif iste
             </Link>
             <Link
-              href="/register"
+              href={`/register?next=/freelancerlar/${f.publicId}`}
               className="text-center text-xs font-semibold text-brand"
             >
               Hesabın yok mu? Kaydol

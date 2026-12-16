@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ChevronDown } from "lucide-react";
 
+import { BriefForm } from "@/components/home/brief-form";
 import type { HomeSectionsCopy } from "@/lib/i18n/dictionaries/home-sections";
 import { PROJECT_CATEGORIES, PROJECT_CATEGORY_INFO, type ProjectCategory } from "@/lib/validations/project-category";
 import { SERVICE_CATALOG, serviceCategory } from "@/lib/validations/services";
@@ -46,6 +47,7 @@ export function HeroSearch({ copy }: Readonly<{ copy: HomeSectionsCopy["search"]
   const ids = useId();
   const [category, setCategory] = useState<ProjectCategory | "">("");
   const [service, setService] = useState("");
+  const [tab, setTab] = useState<"brief" | "category">("brief");
 
   const groups = category
     ? [{ key: category, label: SERVICE_CATALOG[category].label, items: SERVICE_CATALOG[category].items }]
@@ -58,8 +60,50 @@ export function HeroSearch({ copy }: Readonly<{ copy: HomeSectionsCopy["search"]
 
   return (
     <div className="mx-auto w-full max-w-3xl">
+      {/* Without JS the brief tab cannot work: show the plain GET category form instead. */}
+      <noscript>
+        <style>{"[data-nojs-hide]{display:none!important}[data-nojs-show]{display:grid!important}"}</style>
+      </noscript>
+      <div role="tablist" data-nojs-hide aria-label={copy.label} className="mb-3 flex justify-center gap-1">
+        {(["brief", "category"] as const).map((t) => (
+          <button
+            key={t}
+            type="button"
+            role="tab"
+            id={`${ids}-tab-${t}`}
+            aria-selected={tab === t}
+            aria-controls={`${ids}-panel-${t}`}
+            tabIndex={tab === t ? 0 : -1}
+            onClick={() => setTab(t)}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+                const next = t === "brief" ? "category" : "brief";
+                setTab(next);
+                document.getElementById(`${ids}-tab-${next}`)?.focus();
+              }
+            }}
+            className={
+              tab === t
+                ? "rounded-full bg-foreground px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap text-background sm:px-4 sm:text-sm"
+                : "rounded-full px-3 py-1.5 text-[13px] font-medium whitespace-nowrap text-muted-foreground hover:text-foreground sm:px-4 sm:text-sm"
+            }
+          >
+            {copy.tabs[t]}
+          </button>
+        ))}
+      </div>
+
+      {tab === "brief" ? (
+        <div role="tabpanel" data-nojs-hide id={`${ids}-panel-brief`} aria-labelledby={`${ids}-tab-brief`}>
+          <BriefForm copy={copy.brief} />
+        </div>
+      ) : null}
+
       <form
         role="search"
+        id={`${ids}-panel-category`}
+        hidden={tab !== "category"}
+        data-nojs-show
         aria-label={copy.label}
         action="/freelancerlar"
         method="get"

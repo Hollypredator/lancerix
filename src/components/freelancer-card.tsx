@@ -24,8 +24,11 @@ export function FreelancerCard({
   doneLabel = "tamamlanan iş",
   hrefPrefix = "",
   fromLabel = "başlangıç",
+  similarWork = null,
 }: Readonly<{
   f: DirectoryFreelancer;
+  /** "Projeni anlat": the reference most like the brief, shown as "Benzer iş". */
+  similarWork?: string | null;
   proLabel?: string;
   featuredLabel?: string;
   referencesLabel?: string;
@@ -81,6 +84,12 @@ export function FreelancerCard({
               </li>
             ))}
           </ul>
+        ) : null}
+
+        {similarWork ? (
+          <p className="text-xs text-foreground">
+            <span className="font-semibold">Benzer iş:</span> {similarWork}
+          </p>
         ) : null}
 
         {covers.length > 0 ? (

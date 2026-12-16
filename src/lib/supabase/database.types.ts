@@ -2778,6 +2778,27 @@ export type Database = {
           founding_number: number | null
         }[]
       }
+      public_brief_candidates: {
+        Args: { p_services?: string[]; p_query?: string; p_limit?: number; p_offset?: number }
+        Returns: {
+          bio: string
+          completed_contracts: number
+          featured: boolean
+          full_name: string
+          headline: string
+          is_pro: boolean
+          location: string
+          preview_references: Json
+          public_id: string
+          reference_count: number
+          services: string[]
+          starting_price_kurus: number
+          avatar_path: string
+          founding_number: number | null
+          match_rank: number
+          match_reference: string | null
+        }[]
+      }
       public_featured_freelancers: {
         Args: { p_services?: string[]; p_limit?: number }
         Returns: {
