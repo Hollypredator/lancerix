@@ -65,6 +65,7 @@ export async function listContracts(
   let query = supabase
     .from("contracts")
     .select("*, milestones(*), acceptance_criteria(*), workflow_phases(*, workflow_phase_items(*))")
+    .eq("product_type", "AGREEMENT")
     .order("created_at", { ascending: false });
 
   if (side === "freelancer") query = query.eq("freelancer_id", userId);

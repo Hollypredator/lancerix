@@ -113,11 +113,6 @@ const WorldMap = dynamic(() => import("@/components/ui/world-map"), {
   ssr: false,
 });
 
-/** Also used by /report/ornek, so the homepage teaser and the full example
- * page show the same cryptographic summary rather than two invented ones. */
-export const HASH =
-  "9f2c41ab7e0d5386c1b4a9f70e2d8c35b6a147f9e0c283d5a6b7c8d9e0f1a2b3";
-
 const EMPTY_DIRECTORY: HomeDirectory = {
   freelancerCount: 0,
   countIsExact: true,

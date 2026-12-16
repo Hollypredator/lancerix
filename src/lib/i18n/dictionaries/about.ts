@@ -28,12 +28,12 @@ export const ABOUT_COPY: Record<Locale, AboutCopy> = {
     eyebrow: "Kurucu",
     title: "Lancerix'in arkasında kim var",
     intro:
-      "Bir ödeme veya doğrulama platformuna güvenmeden önce, arkasında kimin olduğunu bilmek makul bir istektir. İşte o kişi.",
+      "Bir pazar yerine güvenmeden önce, arkasında kimin olduğunu bilmek makul bir istektir. İşte o kişi.",
     founderName: "Samed Çoban",
     founderRole: "Kurucu",
     founderBio: [
-      "Lancerix'i kuran kişi Samed Çoban. Platformun Faz 1 kapsamını ve buradaki her teknik iddiayı (para hesaplama mantığı, escrow durum makinesi, RLS politikaları) o yazıyor ve imzalıyor.",
-      "Sitedeki her sayfa aynı ilkeyle yazıldı: abartılmış kullanım rakamı yok, sahte müşteri listesi yok, olmayan bir özelliği varmış gibi göstermek yok. Güven mimarisi sayfası bu yaklaşımın teknik kanıtı.",
+      "Lancerix'i kuran kişi Samed Çoban. Fikir basit: freelancer'ı vaatlerinden değil, yaptığı işten seçebilmek. Teklif için para ödenmiyor, komisyon alınmıyor.",
+      "Sitedeki her sayfa aynı ilkeyle yazıldı: abartılmış kullanım rakamı yok, sahte müşteri listesi yok, olmayan bir özelliği varmış gibi göstermek yok.",
     ],
     contactLabel: "Doğrudan yazmak için:",
   },
@@ -44,12 +44,12 @@ export const ABOUT_COPY: Record<Locale, AboutCopy> = {
     eyebrow: "Founder",
     title: "Who's behind Lancerix",
     intro:
-      "Before trusting a payment or verification platform, knowing who stands behind it is a reasonable ask. Here it is.",
+      "Before trusting a marketplace, knowing who stands behind it is a reasonable ask. Here it is.",
     founderName: "Samed Çoban",
     founderRole: "Founder",
     founderBio: [
-      "Lancerix is built by Samed Çoban, who writes and stands behind every technical claim on this site -- the money math, the escrow state machine, the RLS policies.",
-      "Every page here follows the same rule: no inflated usage numbers, no fabricated customer list, no feature described as live before it is. The Trust Architecture page is the technical evidence for that.",
+      "Lancerix is built by Samed Çoban. The idea is simple: pick a freelancer by the work they have done rather than by what they promise. No fee to quote, no commission.",
+      "Every page here follows the same rule: no inflated usage numbers, no fabricated customer list, no feature described as live before it is.",
     ],
     contactLabel: "Reach out directly:",
   },

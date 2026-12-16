@@ -12,8 +12,6 @@ export type SiteCopy = {
   nav: {
     howItWorks: string;
     pricing: string;
-    deliverySeal: string;
-    cases: string;
     login: string;
     register: string;
   };
@@ -23,17 +21,7 @@ export type SiteCopy = {
     legal: string;
     contact: string;
     howItWorks: string;
-    deliverySeal: string;
-    verificationMethods: string;
-    guide: string;
-    guideQa: string;
-    guideNoCompany: string;
-    guideClientNonPayment: string;
-    trustArchitecture: string;
-    roadmap: string;
     about: string;
-    casesHub: string;
-    caseStudy: string;
     login: string;
     terms: string;
     rights: string;
@@ -49,29 +37,17 @@ export const SITE_COPY: Record<Locale, SiteCopy> = {
     nav: {
       howItWorks: "Nasıl çalışır",
       pricing: "Fiyatlandırma",
-      deliverySeal: "Teslimat Mührü",
-      cases: "Emsal Vakalar",
       login: "Giriş yap",
       register: "Hesap oluştur",
     },
     footer: {
       tagline:
-        "Freelancer'ların sabit kapsamlı hizmet ilanlarını yayınladığı, müşterilerin seçip teklif istediği pazar yeri.",
+        "Freelancer'ı yaptığı işten seç: profillere ve referans projelerine bak, beğendiğinden teklif iste, sözleşmeyi imzala.",
       product: "Ürün",
       legal: "Yasal",
       contact: "İletişim",
       howItWorks: "Nasıl Çalışır?",
-      deliverySeal: "Adli Teslimat Mührü (TBK 477)",
-      verificationMethods: "Doğrulama Yöntemleri",
-      guide: "Teslim ve Kabul Rehberi",
-      guideQa: "Bağımsız QA Doğrulama Nedir",
-      guideNoCompany: "Şirket Kurmadan Korunma",
-      guideClientNonPayment: "Müşteri Ödemezse Ne Yapılır",
-      trustArchitecture: "Güven Mimarisi",
-      roadmap: "Yol Haritası (Neredeyiz?)",
       about: "Kurucu",
-      casesHub: "Emsal Vakalar & Kararlar",
-      caseStudy: "85.000 TL Tahkim Vakası",
       login: "Giriş Yap",
       terms: "Şartlar ve Koşullar",
       rights: "Tüm hakları saklıdır.",
@@ -84,29 +60,17 @@ export const SITE_COPY: Record<Locale, SiteCopy> = {
     nav: {
       howItWorks: "How it works",
       pricing: "Pricing",
-      deliverySeal: "Delivery Seal",
-      cases: "Precedent Cases",
       login: "Log in",
       register: "Create account",
     },
     footer: {
       tagline:
-        "A marketplace where freelancers publish fixed-scope service listings and clients pick one and ask for a quote.",
+        "Pick a freelancer by the work they've done: browse profiles and reference projects, ask for a quote, sign the contract.",
       product: "Product",
       legal: "Legal",
       contact: "Contact",
       howItWorks: "How it works",
-      deliverySeal: "Legal Delivery Seal (Art. 477)",
-      verificationMethods: "Verification tiers",
-      guide: "Delivery & Acceptance Guide",
-      guideQa: "What Is Independent QA Verification",
-      guideNoCompany: "Freelancing Without A Company",
-      guideClientNonPayment: "What If A Client Doesn't Pay",
-      trustArchitecture: "Trust Architecture",
-      roadmap: "Roadmap",
       about: "Founder",
-      casesHub: "Precedent Case Studies",
-      caseStudy: "85K ₺ Arbitration Case",
       login: "Log in",
       terms: "Terms of service",
       rights: "All rights reserved.",

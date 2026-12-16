@@ -4,27 +4,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { env, isSupabaseConfigured } from "@/lib/env";
 import type { Database } from "@/lib/supabase/database.types";
 
-// /sartlar (linked from the signing checkbox and the landing footer) and
-// /report (Faz E #1's shareable QA report link) had the same bug: both are
-// meant to be readable by someone with no account at all -- a prospective
-// signer previewing the terms, or a stranger following a freelancer's
-// portfolio link -- and both silently required login before this was fixed.
-//
-// /yol-haritasi had the same bug again: it is linked from the landing footer
-// as "Yol Haritası (Neredeyiz?)" and was never listed here, so a visitor with
-// no account was bounced to /login from a marketing link.
-//
-// /en covers the whole English mirror of these pages in one entry.
-//
-// /reviewer-report (2026-09-06 four-role audit, Finding 1) is the one route
-// where forgetting this listing would be worse than a marketing-page bounce:
-// a reviewer has no Lancerix account at all, so redirecting them to /login
-// would be a dead end, not just a wrong page.
-//
-// /hakkinda (founder/about page, linked from the footer) had the same bug on
-// first add: any new PUBLIC_ROUTES entry in src/lib/i18n/config.ts needs a
-// matching entry here too -- that registry drives the sitemap and hreflang,
-// this one drives the auth redirect, and they don't share a source.
+// Everything a visitor without an account may open. A new public page needs an
+// entry here or it silently bounces to /login; PUBLIC_ROUTES in
+// src/lib/i18n/config.ts drives the sitemap and hreflang and is separate.
 const PUBLIC_ROUTES = [
   "/",
   "/login",
@@ -32,26 +14,9 @@ const PUBLIC_ROUTES = [
   "/auth",
   "/en",
   "/profile",
-  "/ilanlar",
   "/freelancerlar",
   "/sartlar",
-  "/yol-haritasi",
-  "/rehber",
-  "/report",
-  // The actual shareable standalone-QA report link (src/app/r/[orderId]) --
-  // a shorter, separate path from /report/ornek's static example. Missing
-  // here the same way /hakkinda was: the one thing a shareable link exists
-  // for is working with no account at all, and this bounced every such
-  // visitor to /login instead (2026-09-09).
-  "/r",
-  "/reviewer-report",
-  "/guven-mimarisi",
   "/hakkinda",
-  "/audit",
-  "/teslimat",
-  "/verify",
-  "/vaka",
-  "/contracts/ornek-tahkim",
 ];
 
 /**

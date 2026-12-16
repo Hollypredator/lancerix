@@ -29,37 +29,29 @@ const EN_SECTIONS: readonly TermsSection[] = [
   {
     heading: "What Lancerix does",
     body: [
-      "Lancerix records the contract between a freelancer and a client, verifies the delivery technically against the acceptance criteria written into that contract, and writes the result into a timestamped report.",
+      "Lancerix is a marketplace where freelancers publish a profile and reference projects, and clients pick one and ask for a quote. If the two agree, Lancerix keeps the contract text and both signatures on record.",
       "The platform is not a party to the work itself. The freelancer does the work; the client commissions it.",
     ],
   },
   {
     heading: "What Lancerix does not do",
     body: [
-      "It does not hold, collect or transfer money. Payment happens directly between the parties, outside this platform.",
-      "Lancerix does not issue an invoice or a self-employment receipt for the contract amount; tax obligations rest with the parties. The platform may later bill the client separately and explicitly for its own service fee — that is independent of your contract amount.",
-      "It gives no software warranty. Verification looks only at whether the acceptance criteria written into the contract were met; it is not a security audit and not a guarantee that the work is free of defects.",
+      "It does not hold, collect or transfer the money for the work, and takes no commission on it. Payment happens directly between the parties, outside this platform; invoices, receipts and tax obligations rest with the parties.",
+      "It does not guarantee a freelancer's skill, the delivered work or the client's payment, does not inspect the work and does not arbitrate disputes.",
+      "Lancerix's own paid services (Pro membership and profile boost) are separate and shown with their price at the time of purchase.",
     ],
   },
   {
-    heading: "Verification and limitation of liability",
+    heading: "Limitation of liability",
     body: [
-      "A verification report shows the state of the criteria defined in the contract at the moment they were tested. A passing report does not mean the delivered work contains no gaps or errors.",
-      "Lancerix's liability arising from this service is limited to the fee charged for the verification in question. It cannot be held liable for indirect damages, lost profit or lost business.",
-    ],
-  },
-  {
-    heading: "Silence counts as acceptance",
-    body: [
-      "When a delivery is opened for the client's review, the review period written into the contract begins. If the client neither raises a reasoned objection nor approves within that period, the delivery is deemed accepted under the contract, and that acceptance is recorded with a timestamp.",
-      "This clause exists so that work cannot wait indefinitely for approval, and both parties accept it when they sign.",
+      "Profile information and reference projects are the freelancers' own statements. Who to work with, and on what terms, is the parties' decision.",
+      "Lancerix is not liable for damages arising from the work between the parties, for indirect damages, lost profit or lost business.",
     ],
   },
   {
     heading: "The record",
     body: [
-      "Signatures, deliveries, verification results, approvals and acceptances that arise from an expired window are kept in an append-only ledger, together with a timestamp and a document digest.",
-      "The parties accept that this record constitutes evidence in any dispute between them.",
+      "The contract text, the signatures, their timestamps and a digest of the text are kept on record. Both parties can open the text they signed later and download it as a PDF.",
     ],
   },
   {
@@ -75,7 +67,7 @@ export const TERMS_COPY: Record<Locale, TermsCopy> = {
   tr: {
     metaTitle: "Hizmet Koşulları — Lancerix",
     metaDescription:
-      "Lancerix'in doğrulama ve kayıt hizmetini hangi şartlarla sunduğu, neyi garanti ettiği ve neyi etmediği.",
+      "Lancerix pazar yerinin kullanım şartları: ne yaptığı, ne yapmadığı ve neyin taraflara ait olduğu.",
     versionLabel: "SÜRÜM",
     title: "Hizmet Koşulları",
     intro:
@@ -88,7 +80,7 @@ export const TERMS_COPY: Record<Locale, TermsCopy> = {
   en: {
     metaTitle: "Terms of Service — Lancerix",
     metaDescription:
-      "The terms Lancerix provides its verification and record-keeping service under: what it guarantees and what it does not.",
+      "The terms of the Lancerix marketplace: what it does, what it does not do and what stays with the parties.",
     versionLabel: "VERSION",
     title: "Terms of Service",
     intro:
