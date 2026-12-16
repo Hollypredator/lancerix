@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { Money } from "@/components/money";
 import { PageHeading } from "@/components/page-shell";
-import { requireRole } from "@/lib/auth/session";
+import { isAgencyAccount, requireRole } from "@/lib/auth/session";
 import { listContracts } from "@/lib/data/contracts";
 import { listIncomingRequests } from "@/lib/data/project-requests";
 import { listingChecklist } from "@/lib/directory/listing-checklist";
@@ -45,7 +45,8 @@ export default async function FreelancerOverviewPage() {
   const session = await requireRole("FREELANCER");
   const supabase = await createClient();
 
-  const [contracts, requests, profileRes, refsRes, membershipRes] = await Promise.all([
+  const [agency, contracts, requests, profileRes, refsRes, membershipRes] = await Promise.all([
+    isAgencyAccount(session.userId),
     listContracts("freelancer", session.userId),
     listIncomingRequests(session.userId),
     supabase
@@ -88,13 +89,14 @@ export default async function FreelancerOverviewPage() {
   const agreements = contracts.filter((c) => c.product_type === "AGREEMENT");
   const pendingOffers = agreements.filter((c) => isOfferAwaitingAnswer(c.status));
   const activeAgreements = agreements.filter((c) => c.status === "ACTIVE");
-  const firstName = session.fullName.split(" ")[0] ?? session.fullName;
+  // An agency is greeted by its whole name, a person by their first name.
+  const firstName = agency ? session.fullName : (session.fullName.split(" ")[0] ?? session.fullName);
 
   return (
     <div className="flex flex-col gap-10">
       <PageHeading
         title={`Merhaba, ${firstName}`}
-        subtitle="Profilin, gelen talepler ve tekliflerin tek yerde."
+        subtitle={agency ? "Ajans profilin, gelen talepler ve tekliflerin tek yerde." : "Profilin, gelen talepler ve tekliflerin tek yerde."}
         action={
           listed ? (
             <Link href={`/freelancerlar/${session.publicId}` as Route} className={primaryButton}>
@@ -136,7 +138,7 @@ export default async function FreelancerOverviewPage() {
         ) : (
           <>
             <p className="mt-3 text-sm text-muted-foreground">
-              Profilin yayında değil; müşteriler seni listede göremez.
+              {agency ? "Profilin yayında değil; ajansın vitrinde görünmüyor." : "Profilin yayında değil; müşteriler seni listede göremez."}
               {checklist.readyToList
                 ? " Her şey hazır, yayına alabilirsin."
                 : ` Yayına almak için ${missing} adım kaldı:`}
@@ -216,7 +218,9 @@ export default async function FreelancerOverviewPage() {
           <p className="text-sm text-muted-foreground">
             {listed
               ? "Şu an cevap bekleyen bir talep yok. Bir müşteri senden teklif istediğinde burada görünür."
-              : "Profilin yayına girince müşteriler senden teklif isteyebilir."}
+              : agency
+                ? "Ajans profilin yayına girince müşteriler sizden teklif isteyebilir."
+                : "Profilin yayına girince müşteriler senden teklif isteyebilir."}
           </p>
         )}
       </section>

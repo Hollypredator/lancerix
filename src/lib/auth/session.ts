@@ -133,3 +133,17 @@ export async function requireRole(...allowed: UserRole[]): Promise<Session> {
   if (!allowed.includes(session.role)) redirect(HOME_FOR[session.role]);
   return session;
 }
+
+/**
+ * Whether this account presents itself as an agency. Only changes panel copy
+ * and navigation, so a failed read falls back to the freelancer panel.
+ */
+export async function isAgencyAccount(userId: string): Promise<boolean> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("profiles")
+    .select("is_agency")
+    .eq("id", userId)
+    .maybeSingle();
+  return data?.is_agency === true;
+}

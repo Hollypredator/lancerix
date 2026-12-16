@@ -344,3 +344,37 @@ $$;
 
 revoke all on function public.public_agency_info(text) from public;
 grant execute on function public.public_agency_info(text) to anon, authenticated;
+
+-- Signing up as an agency: same trigger as 20260907000000, plus is_agency from
+-- the signup metadata. A client can never be an agency.
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, email, full_name, role, public_id, referral_source, is_agency)
+  values (
+    new.id,
+    new.email,
+    coalesce(new.raw_user_meta_data ->> 'full_name', split_part(new.email, '@', 1)),
+    case
+      when new.raw_user_meta_data ->> 'role' = 'CLIENT' then 'CLIENT'::public.user_role
+      else 'FREELANCER'::public.user_role
+    end,
+    public.generate_public_id(),
+    case new.raw_user_meta_data ->> 'referral_source'
+      when 'GOOGLE' then 'GOOGLE'
+      when 'SOCIAL_MEDIA' then 'SOCIAL_MEDIA'
+      when 'FRIEND_REFERRAL' then 'FRIEND_REFERRAL'
+      when 'ADVERTISEMENT' then 'ADVERTISEMENT'
+      when 'OTHER' then 'OTHER'
+      else null
+    end,
+    coalesce(new.raw_user_meta_data ->> 'is_agency', '') = 'true'
+      and coalesce(new.raw_user_meta_data ->> 'role', '') <> 'CLIENT'
+  );
+  return new;
+end;
+$$;

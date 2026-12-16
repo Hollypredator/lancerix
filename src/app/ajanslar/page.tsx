@@ -49,11 +49,16 @@ export default async function AgencyDirectoryPage({
   return (
     <div className="flex flex-col gap-8">
       <DirectoryTabs active="/ajanslar" />
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">Ajanslar</h1>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-          Birden fazla uzmanlık gereken işler için. Yaptıkları işlere bak, doğrudan teklif iste.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">Ajanslar</h1>
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+            Birden fazla uzmanlık gereken işler için. Yaptıkları işlere bak, doğrudan teklif iste.
+          </p>
+        </div>
+        <Link href={"/register?tip=ajans" as Route} className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-brand-foreground">
+          Ajansını ekle
+        </Link>
       </div>
 
       <nav aria-label="Kategoriler" className="flex flex-wrap gap-2">
@@ -87,10 +92,10 @@ export default async function AgencyDirectoryPage({
       {items.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-zinc-300 p-10 text-center text-sm text-zinc-500 dark:border-zinc-700">
           {category ? "Bu kategoride" : "Burada"} henüz ajans yok. Ajansın varsa{" "}
-          <Link href="/register" className="font-semibold text-brand underline underline-offset-4">
-            hesap aç
-          </Link>{" "}
-          ve Profilim sayfasında profil türünü Ajans seç.
+          <Link href={"/register?tip=ajans" as Route} className="font-semibold text-brand underline underline-offset-4">
+            ajans hesabı aç
+          </Link>
+          , portföyünü ekle ve yayına al.
         </p>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

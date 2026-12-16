@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
 import dynamic from "next/dynamic";
 
+import { AgencyShowcase } from "@/components/home/agency-showcase";
 import { CategoryShowcase } from "@/components/home/category-showcase";
 import { CompareTable } from "@/components/home/compare-table";
 import { ForFreelancers } from "@/components/home/for-freelancers";
@@ -118,6 +119,7 @@ const EMPTY_DIRECTORY: HomeDirectory = {
   countIsExact: true,
   referenceCount: null,
   references: [],
+  agencies: [],
 };
 
 function Magnetic({
@@ -232,6 +234,8 @@ export function HomeClient({
       <CategoryShowcase copy={x.categories} />
 
       <ReferenceGallery copy={x.gallery} references={directory.references} />
+
+      <AgencyShowcase locale={locale} agencies={directory.agencies} />
 
       <CompareTable copy={x.compare} />
 

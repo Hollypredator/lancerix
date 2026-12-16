@@ -19,6 +19,11 @@ const ROLES = [
     hint: "Profil açıp referans projelerimi yayınlayacağım",
   },
   {
+    value: "AGENCY",
+    label: "Ajansım",
+    hint: "Ekibimin işlerini yayınlayıp ajans listesinde yer alacağım",
+  },
+  {
     value: "CLIENT",
     label: "İş yaptıracağım",
     hint: "Freelancer seçip doğrudan ondan teklif isteyeceğim",
@@ -38,7 +43,11 @@ function RegisterForm() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const mismatch = confirm.length > 0 && password !== confirm;
-  const next = useSearchParams().get("next");
+  const params = useSearchParams();
+  const next = params.get("next");
+  const [role, setRole] = useState<string>(
+    params.get("tip") === "ajans" ? "AGENCY" : "FREELANCER",
+  );
   const loginHref = (next ? `/login?next=${encodeURIComponent(next)}` : "/login") as Route;
 
   return (
@@ -86,7 +95,7 @@ function RegisterForm() {
           <form action={formAction} className="flex flex-col gap-5">
             {next ? <input type="hidden" name="next" value={next} /> : null}
 
-            <Field label="Ad soyad" htmlFor="fullName">
+            <Field label={role === "AGENCY" ? "Ajans adı" : "Ad soyad"} htmlFor="fullName">
               <TextInput id="fullName" name="fullName" required />
             </Field>
 
@@ -131,26 +140,27 @@ function RegisterForm() {
               {/* Cards rather than bare radios: this choice decides which half
                   of the product the account sees, so it earns the space. */}
               <div className="grid gap-2">
-                {ROLES.map((role, index) => (
+                {ROLES.map((option) => (
                   <label
-                    key={role.value}
-                    htmlFor={`role-${role.value}`}
+                    key={option.value}
+                    htmlFor={`role-${option.value}`}
                     className="has-checked:border-brand has-checked:bg-brand-muted flex cursor-pointer items-start gap-3 rounded-lg border border-zinc-200 px-3 py-2.5 hover:bg-zinc-50 has-checked:hover:bg-[var(--brand-muted)]"
                   >
                     <input
-                      id={`role-${role.value}`}
+                      id={`role-${option.value}`}
                       type="radio"
                       name="role"
-                      value={role.value}
-                      defaultChecked={index === 0}
+                      value={option.value}
+                      checked={role === option.value}
+                      onChange={() => setRole(option.value)}
                       className="accent-brand mt-1"
                     />
                     <span>
                       <span className="block text-sm font-medium text-zinc-950">
-                        {role.label}
+                        {option.label}
                       </span>
                       <span className="block text-xs text-zinc-500">
-                        {role.hint}
+                        {option.hint}
                       </span>
                     </span>
                   </label>

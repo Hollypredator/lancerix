@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { appUrl } from "@/lib/env.server";
 import { safeNextPath, HOME_FOR } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { loginSchema, registerSchema } from "@/lib/validations/auth";
+import { loginSchema, registerSchema, signupMetadata } from "@/lib/validations/auth";
 
 export type AuthFormState = { error: string | null };
 
@@ -92,7 +92,7 @@ export async function register(
   }
 
   const next = safeNextPath(formData.get("next")?.toString());
-  const { email, password, fullName, role, referralSource } = parsed.data;
+  const { email, password } = parsed.data;
   const supabase = await createClient();
   const callbackUrl = new URL(`${appUrl()}/auth/callback`);
   if (next) callbackUrl.searchParams.set("next", next);
@@ -103,7 +103,7 @@ export async function register(
     options: {
       emailRedirectTo: callbackUrl.toString(),
       // Consumed by the handle_new_user trigger to seed the profile row.
-      data: { full_name: fullName, role, referral_source: referralSource },
+      data: signupMetadata(parsed.data),
     },
   });
   if (error) return { error: authErrorMessage(error) };

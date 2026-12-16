@@ -107,8 +107,12 @@ export default async function FreelancerProfilePage({
   return (
     <div className="flex flex-col gap-8">
       <PageHeading
-        title="Profilim"
-        subtitle="Referans projelerini ekle, profilini yayına al. Müşteriler seni listeden seçip teklif ister."
+        title={me?.is_agency ? "Ajans Profili" : "Profilim"}
+        subtitle={
+          me?.is_agency
+            ? "Ajansının yaptığı işleri ekle, profili yayına al. Müşteriler ajansını vitrinden seçip teklif ister."
+            : "Referans projelerini ekle, profilini yayına al. Müşteriler seni listeden seçip teklif ister."
+        }
       />
 
       {notice ? (
@@ -192,7 +196,7 @@ export default async function FreelancerProfilePage({
         />
       </Panel>
 
-      <Panel title="Profil ve kapak fotoğrafı">
+      <Panel title={me?.is_agency ? "Logo ve kapak görseli" : "Profil ve kapak fotoğrafı"}>
         <div className="flex flex-col gap-8">
           <div className="flex flex-wrap items-start gap-6">
             <div className="flex flex-col items-center gap-2">
@@ -333,7 +337,7 @@ export default async function FreelancerProfilePage({
         />
       </Panel>
 
-      <Panel title={`Referans projeleri (${references.length}/${limit})`}>
+      <Panel title={`${me?.is_agency ? "Portföy" : "Referans projeleri"} (${references.length}/${limit})`}>
         {references.length > 0 && myServices.length > 0 ? (
           <p className="mb-4 text-xs text-muted-foreground">
             Her uzmanlık alanın için en iyi işini yıldızla. Dizinde ve ana

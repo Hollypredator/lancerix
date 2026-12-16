@@ -42,7 +42,9 @@ database tables still exist and are unused. Do not bring any of it back.
   account with `profiles.is_agency` (+ optional `team_size`), chosen on
   `/freelancer/profile`. Listed at `/ajanslar`, never mixed with freelancers:
   the listing RPCs take `p_agency` (default false). Same profile page, quote,
-  contract, Pro and boost.
+  contract, Pro and boost. Signup has an "Ajansım" choice (`/register?tip=ajans`,
+  `signupMetadata` + `handle_new_user`), the panel switches to agency wording
+  via `isAgencyAccount()`, and the homepage has `agency-showcase.tsx`.
 - Quote: `src/app/freelancerlar/actions.ts` calls
   `create_project_request(p_freelancer_public_id, p_title, p_brief)`: one
   freelancer, no bidding, 5 requests/24h, client writes title + brief.

@@ -164,6 +164,7 @@ export type HomeDirectory = {
   /** Sum of reference projects, only when countIsExact (else it would undercount). */
   referenceCount: number | null;
   references: HomeReference[];
+  agencies: DirectoryFreelancer[];
 };
 
 const SERVICE_CATEGORY = new Map<
@@ -200,7 +201,18 @@ type GalleryRow = {
  * interleaves profiles by position so a single name cannot fill the grid.
  * Never throws: the landing page must render even when a read fails.
  */
+/** Agencies for the homepage showcase. Empty on any failure: the homepage never depends on it. */
+async function getHomeAgencies(): Promise<DirectoryFreelancer[]> {
+  try {
+    return (await getDirectory(null, 1, null, true)).items.slice(0, 6);
+  } catch (e) {
+    console.error("[FAIL] home agencies", e);
+    return [];
+  }
+}
+
 export async function getHomeDirectory(limit = 48): Promise<HomeDirectory> {
+  const agenciesPromise = getHomeAgencies();
   try {
     const supabase = await createClient();
     const [page, gallery] = await Promise.all([
@@ -235,6 +247,7 @@ export async function getHomeDirectory(limit = 48): Promise<HomeDirectory> {
         ? null
         : page.items.reduce((n, f) => n + f.referenceCount, 0),
       references,
+      agencies: await agenciesPromise,
     };
   } catch (e) {
     console.error("[FAIL] home directory", e);
@@ -243,6 +256,7 @@ export async function getHomeDirectory(limit = 48): Promise<HomeDirectory> {
       countIsExact: true,
       referenceCount: null,
       references: [],
+      agencies: await agenciesPromise,
     };
   }
 }

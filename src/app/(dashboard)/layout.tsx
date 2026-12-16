@@ -6,7 +6,7 @@ import Link from "next/link";
 import { signOut } from "@/app/(auth)/actions";
 import { Sidebar, type NavItem } from "@/components/dashboard-nav";
 import { PublicIdBadge } from "@/components/public-id-badge";
-import { requireSession, type UserRole } from "@/lib/auth/session";
+import { isAgencyAccount, requireSession, type UserRole } from "@/lib/auth/session";
 
 /** Every page behind this layout is one signed-in user's own data -- never a
  * page for a search result to send a stranger to. */
@@ -42,6 +42,39 @@ const FREELANCER_NAV: readonly NavItem[] = [
   {
     href: "/freelancer/pro" as Route,
     label: "Pro Üyelik",
+    icon: "trending-up",
+    section: "ÜYELİK",
+  },
+  { href: "/profil" as Route, label: "Hesap & Ayarlar", icon: "user" },
+];
+
+// An agency is a FREELANCER account with is_agency: same screens, its own words.
+const AGENCY_NAV: readonly NavItem[] = [
+  {
+    href: "/freelancer" as Route,
+    label: "Genel Bakış",
+    icon: "layout-dashboard",
+    section: "AJANS PANELİ",
+  },
+  {
+    href: "/freelancer/profile" as Route,
+    label: "Ajans Profili",
+    icon: "briefcase",
+  },
+  {
+    href: "/freelancer/requests" as Route,
+    label: "Gelen Talepler",
+    icon: "inbox",
+  },
+  {
+    href: "/freelancer/contracts" as Route,
+    label: "Sözleşmeler",
+    icon: "file-text",
+  },
+  { href: "/ajanslar" as Route, label: "Ajans Vitrini", icon: "globe" },
+  {
+    href: "/freelancer/pro" as Route,
+    label: "Ajans Üyeliği",
     icon: "trending-up",
     section: "ÜYELİK",
   },
@@ -125,7 +158,9 @@ export default async function DashboardLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const session = await requireSession();
-  const nav = NAV[session.role] || FREELANCER_NAV;
+  const agency =
+    session.role === "FREELANCER" && (await isAgencyAccount(session.userId));
+  const nav = agency ? AGENCY_NAV : NAV[session.role] || FREELANCER_NAV;
 
   const header = (
     <Link href={nav[0]!.href} className="flex items-center gap-2.5">
