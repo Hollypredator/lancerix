@@ -13,11 +13,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/kvkk" },
 };
 
-// DRAFT: needs a lawyer's review, and the bracketed fields need the founder's
-// real details, before this page goes live.
+// DRAFT: needs a lawyer's review. The founder chose to show "Lancerix" with no
+// street address.
 const CONTROLLER = {
-  name: "[Ad soyad ya da şirket unvanı: doldurulacak]",
-  address: "[Açık adres: doldurulacak]",
+  name: "Lancerix",
   email: "hello@lancerix.com",
 };
 
@@ -31,7 +30,6 @@ const SECTIONS: { heading: string; body?: string[]; items?: string[] }[] = [
     ],
     items: [
       CONTROLLER.name,
-      `Adres: ${CONTROLLER.address}`,
       `E-posta: ${CONTROLLER.email}`,
     ],
   },
@@ -112,7 +110,7 @@ const SECTIONS: { heading: string; body?: string[]; items?: string[] }[] = [
   {
     heading: "Başvuru",
     body: [
-      `Taleplerini ${CONTROLLER.email} adresine ya da yukarıdaki adrese yazılı olarak iletebilirsin. Başvurular en geç 30 gün içinde yanıtlanır. Yanıtı yetersiz bulursan Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsin.`,
+      `Taleplerini ${CONTROLLER.email} adresine yazarak iletebilirsin. Başvurular en geç 30 gün içinde yanıtlanır. Yanıtı yetersiz bulursan Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsin.`,
     ],
   },
 ];
