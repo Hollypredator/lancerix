@@ -196,6 +196,18 @@ function RegisterForm() {
               {pending ? "Oluşturuluyor..." : "Hesap oluştur"}
             </button>
 
+            <p className="text-center text-xs text-zinc-500">
+              Kişisel verilerinin nasıl işlendiğini{" "}
+              <Link
+                href={"/kvkk" as Route}
+                target="_blank"
+                className="text-zinc-950 underline underline-offset-4"
+              >
+                KVKK Aydınlatma Metni
+              </Link>
+              &apos;nde okuyabilirsin.
+            </p>
+
             <p className="text-center text-sm text-zinc-500">
               Zaten kayıtlı mısın?{" "}
               <Link

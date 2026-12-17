@@ -102,5 +102,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...listingUrls,
     ...serviceUrls,
     { url: `${base}/freelancerlar/siralama-politikasi`, lastModified: new Date("2026-12-13") },
+    { url: `${base}/kvkk`, lastModified: new Date("2026-12-17") },
   ];
 }
