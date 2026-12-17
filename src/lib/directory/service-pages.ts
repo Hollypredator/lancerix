@@ -14,6 +14,22 @@ export function servicePath(value: string): string {
   return `/freelancerlar/hizmet/${serviceSlug(value)}`;
 }
 
+/**
+ * With a handful of profiles most service pages would list the same one or two
+ * people, which reads as doorway content to a search engine. A service page is
+ * indexed, and listed in the sitemap, only from this many freelancers up.
+ */
+export const MIN_INDEXABLE_PROFILES = 3;
+
+/** Services offered by enough of the given freelancers to deserve indexing. */
+export function indexableServices(profiles: { services: string[] }[]): string[] {
+  const counts = new Map<string, number>();
+  for (const p of profiles) {
+    for (const s of new Set(p.services)) counts.set(s, (counts.get(s) ?? 0) + 1);
+  }
+  return [...counts].filter(([, n]) => n >= MIN_INDEXABLE_PROFILES).map(([s]) => s);
+}
+
 /** The catalog service a slug names, or null for anything else. */
 export function serviceFromSlug(
   slug: string,

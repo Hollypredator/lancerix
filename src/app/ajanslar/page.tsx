@@ -18,12 +18,17 @@ const TITLE = "Ajanslar - Lancerix";
 const DESCRIPTION =
   "Ajansların yaptığı işlere bak, projene uygun ekibi seç ve doğrudan teklif iste.";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: "/ajanslar" },
-  ...socialMetadata({ title: TITLE, description: DESCRIPTION }),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { items } = await getDirectory(null, 1, null, true);
+  return {
+    title: TITLE,
+    description: DESCRIPTION,
+    alternates: { canonical: "/ajanslar" },
+    // Not indexed until the first agency is listed.
+    ...(items.length === 0 ? { robots: { index: false, follow: true } } : {}),
+    ...socialMetadata({ title: TITLE, description: DESCRIPTION }),
+  };
+}
 
 function href(category: ProjectCategory | null, page: number): Route {
   const q = new URLSearchParams();

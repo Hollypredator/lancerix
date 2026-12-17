@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { getDirectory } from "@/lib/data/freelancers";
-import { servicePath } from "@/lib/directory/service-pages";
+import { indexableServices, servicePath } from "@/lib/directory/service-pages";
 import { serviceCategory } from "@/lib/validations/services";
 import { appUrl } from "@/lib/env.server";
 import {
@@ -59,14 +59,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const listingUrls: MetadataRoute.Sitemap = [
     { url: `${base}/freelancerlar`, lastModified: buildTime },
   ];
-  // Service landing pages are listed only once someone offers the service:
-  // an empty one is noindex (see freelancerlar/hizmet/[slug]).
-  const listedServices = new Set<string>();
+  // Service landing pages are listed only once enough freelancers offer the
+  // service; below that the page is noindex (see freelancerlar/hizmet/[slug]).
+  const listedFreelancers: { services: string[] }[] = [];
   try {
     for (let page = 1; page <= 10; page++) {
       const { items, hasMore } = await getDirectory(null, page);
       for (const f of items) {
-        for (const s of f.services) listedServices.add(s);
+        listedFreelancers.push(f);
         listingUrls.push({
           url: `${base}/freelancerlar/${f.publicId}`,
           lastModified: buildTime,
@@ -93,7 +93,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("[sitemap] agency directory unavailable", error);
   }
 
-  const serviceUrls: MetadataRoute.Sitemap = [...listedServices]
+  const serviceUrls: MetadataRoute.Sitemap = indexableServices(listedFreelancers)
     .filter((s) => serviceCategory(s))
     .map((s) => ({ url: `${base}${servicePath(s)}`, lastModified: buildTime }));
 

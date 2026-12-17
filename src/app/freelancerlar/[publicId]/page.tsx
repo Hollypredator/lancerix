@@ -18,6 +18,8 @@ import {
   socialLinkText,
   youtubeEmbedUrl,
 } from "@/lib/profile-media";
+import { appUrl } from "@/lib/env.server";
+import { profileJsonLd } from "@/lib/directory/profile-json-ld";
 import { socialMetadata } from "@/lib/seo";
 import { SERVICE_CATALOG } from "@/lib/validations/services";
 
@@ -37,7 +39,13 @@ export async function generateMetadata({
   if (!f) return { title: "Profil bulunamadı - Lancerix" };
   const title = `${f.fullName}${f.headline ? `, ${f.headline}` : ""} | Lancerix`;
   const description = (f.bio ?? "").slice(0, 155);
-  return { title, description, ...socialMetadata({ title, description }) };
+  const path = `/freelancerlar/${f.publicId}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    ...socialMetadata({ title, description, path }),
+  };
 }
 
 export default async function FreelancerPage({
@@ -56,6 +64,20 @@ export default async function FreelancerPage({
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: profileJsonLd({
+            origin: appUrl(),
+            publicId: f.publicId,
+            name: f.fullName,
+            headline: f.headline,
+            bio: f.bio,
+            image: mediaUrl(f.avatarPath),
+            isAgency: Boolean(agency),
+          }),
+        }}
+      />
       <article className="flex flex-col gap-8 overflow-hidden rounded-2xl border border-zinc-200 bg-white pb-6 sm:pb-8 dark:border-zinc-800 dark:bg-zinc-900">
         <div>
           <div

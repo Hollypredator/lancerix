@@ -7,6 +7,7 @@ import { FeaturedHeading } from "@/components/featured-heading";
 import { FreelancerCard } from "@/components/freelancer-card";
 import { getDirectory, getFeaturedFreelancers } from "@/lib/data/freelancers";
 import {
+  MIN_INDEXABLE_PROFILES,
   serviceFromSlug,
   servicePath,
   startingPriceRange,
@@ -45,8 +46,9 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     title,
     description,
     alternates: { canonical: pageHref(svc.value, page) },
-    // An empty service page is thin content: keep it reachable, not indexed.
-    ...(items.length === 0 ? { robots: { index: false, follow: true } } : {}),
+    // Too few profiles is thin content: keep the page reachable, not indexed.
+    // (A non-empty page 2+ implies a full first page.)
+    ...(items.length < (page > 1 ? 1 : MIN_INDEXABLE_PROFILES) ? { robots: { index: false, follow: true } } : {}),
     ...socialMetadata({ title, description, path: servicePath(svc.value) }),
   };
 }

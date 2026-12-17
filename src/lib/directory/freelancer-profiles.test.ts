@@ -94,3 +94,23 @@ describe("starting price", () => {
     expect(startingPriceSchema.safeParse("0,10").success).toBe(false);
   });
 });
+
+describe("indexableServices", () => {
+  it("keeps only services offered by at least three freelancers", async () => {
+    const { indexableServices } = await import("@/lib/directory/service-pages");
+    const p = (...services: string[]) => ({ services });
+    expect(indexableServices([p("a", "b"), p("a", "b"), p("a"), p("c", "c", "c")])).toEqual(["a"]);
+  });
+});
+
+describe("profileJsonLd", () => {
+  it("cannot be broken out of its script tag by profile text", async () => {
+    const { profileJsonLd } = await import("@/lib/directory/profile-json-ld");
+    const out = profileJsonLd({
+      origin: "https://x.test", publicId: "AB12", name: "A", headline: null,
+      bio: "</script><script>alert(1)</script>", image: null, isAgency: false,
+    });
+    expect(out).not.toContain("<");
+    expect(JSON.parse(out).mainEntity.description).toContain("</script>");
+  });
+});

@@ -17,7 +17,7 @@ import { SERVICE_CATALOG, SERVICE_LABEL, serviceCategory } from "@/lib/validatio
 
 export const revalidate = 60;
 
-const TITLE = "Freelancer'lar - Lancerix";
+const TITLE = "Freelancer bul: referanslarına bak, teklif iste | Lancerix";
 const DESCRIPTION =
   "Freelancer'ların referans projelerine bak, işine uygun olanı seç ve teklif iste.";
 
@@ -105,7 +105,7 @@ export default async function DirectoryPage({
           {[null, ...SERVICE_CATALOG[category].items.map((i) => i.value)].map((v) => (
             <Link
               key={v ?? "all"}
-              href={href(category, 1, v)}
+              href={v ? (servicePath(v) as Route) : href(category, 1)}
               aria-current={v === service ? "page" : undefined}
               className={
                 v === service

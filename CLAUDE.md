@@ -32,7 +32,7 @@ database tables still exist and are unused. Do not bring any of it back.
   and `sitemap.ts`. `/ilanlar*` permanently redirects here.
 - SEO + disclosure (2026-12-13): `/freelancerlar/hizmet/[slug]` is one landing
   page per catalog service (slug = value with `-`, `src/lib/directory/service-pages.ts`;
-  noindex while empty, in the sitemap once a listed profile offers it;
+  noindex and out of the sitemap until 3 listed freelancers offer it;
   `?hizmet=` on the hub canonicals to it). `/freelancerlar/siralama-politikasi`
   states the ordering and paid slots in plain words: change it whenever
   `public_freelancers` ordering, boost slots or listing rules change. The paid

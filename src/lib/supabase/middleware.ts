@@ -3,9 +3,10 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { env, isSupabaseConfigured } from "@/lib/env";
 import type { Database } from "@/lib/supabase/database.types";
+import { isProtectedPath } from "@/lib/supabase/protected-paths";
 
-// Everything a visitor without an account may open. A new public page needs an
-// entry here or it silently bounces to /login; PUBLIC_ROUTES in
+// Everything a visitor without an account may open. A new route folder needs an
+// entry here or in protected-paths.ts; PUBLIC_ROUTES in
 // src/lib/i18n/config.ts drives the sitemap and hreflang and is separate.
 const PUBLIC_ROUTES = [
   "/",
@@ -77,7 +78,8 @@ export async function updateSession(request: NextRequest) {
     (route) => pathname === route || pathname.startsWith(`${route}/`),
   );
 
-  if (!user && !isPublic) {
+  // Unknown paths are not bounced to /login: they fall through to a real 404.
+  if (!user && !isPublic && isProtectedPath(pathname)) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.searchParams.set("next", pathname);
