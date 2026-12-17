@@ -42,7 +42,7 @@ export const SITE_COPY: Record<Locale, SiteCopy> = {
     },
     footer: {
       tagline:
-        "Freelancer'ı yaptığı işten seç: profillere ve referans projelerine bak, beğendiğinden teklif iste, sözleşmeyi imzala.",
+        "Freelancer'ları yaptıkları işlere bakarak seçip doğrudan teklif istediğin, komisyonsuz pazar yeri.",
       product: "Ürün",
       legal: "Yasal",
       contact: "İletişim",
@@ -65,7 +65,7 @@ export const SITE_COPY: Record<Locale, SiteCopy> = {
     },
     footer: {
       tagline:
-        "Pick a freelancer by the work they've done: browse profiles and reference projects, ask for a quote, sign the contract.",
+        "A commission-free marketplace where you pick a freelancer by their work and ask them for a quote directly.",
       product: "Product",
       legal: "Legal",
       contact: "Contact",

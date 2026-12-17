@@ -1,7 +1,7 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { Mark } from "@/components/brand/mark";
-import { Github, Twitter, Linkedin, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 
 import { DEFAULT_LOCALE, PUBLIC_ROUTES, type Locale } from "@/lib/i18n/config";
 import { SITE_COPY } from "@/lib/i18n/dictionaries/site";
@@ -28,17 +28,6 @@ export function SiteFooter({
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
               {t.tagline}
             </p>
-            <div className="mt-6 flex items-center gap-4 text-muted-foreground">
-              <a href="#" className="hover:text-brand transition-colors" aria-label="Twitter">
-                <Twitter className="size-5" />
-              </a>
-              <a href="#" className="hover:text-brand transition-colors" aria-label="GitHub">
-                <Github className="size-5" />
-              </a>
-              <a href="#" className="hover:text-brand transition-colors" aria-label="LinkedIn">
-                <Linkedin className="size-5" />
-              </a>
-            </div>
           </div>
 
           {/* Product Links */}
