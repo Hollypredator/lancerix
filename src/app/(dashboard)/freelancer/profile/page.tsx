@@ -3,6 +3,7 @@ import type { Route } from "next";
 
 import { FreelancerAvatar } from "@/components/freelancer-avatar";
 import { PageHeading, Panel } from "@/components/page-shell";
+import { PurchaseDisclosure } from "@/components/purchase-disclosure";
 import { requireRole } from "@/lib/auth/session";
 import { listingChecklist } from "@/lib/directory/listing-checklist";
 import {
@@ -155,24 +156,28 @@ export default async function FreelancerProfilePage({
             </button>
           </form>
           {me?.is_listed ? (
-            <>
-              <form action={boostProfile}>
-                <button
-                  type="submit"
-                  className="rounded-xl border border-border px-4 py-2 text-sm font-semibold"
-                >
-                  Öne çıkar (7 gün)
-                </button>
-              </form>
-              <Link
-                href={`/freelancerlar/${session.publicId}` as Route}
-                className="rounded-xl border border-border px-4 py-2 text-sm font-semibold"
-              >
-                Herkese açık sayfa
-              </Link>
-            </>
+            <Link
+              href={`/freelancerlar/${session.publicId}` as Route}
+              className="rounded-xl border border-border px-4 py-2 text-sm font-semibold"
+            >
+              Herkese açık sayfa
+            </Link>
           ) : null}
         </div>
+        {me?.is_listed ? (
+          <form
+            action={boostProfile}
+            className="mt-6 flex flex-col items-start gap-4 border-t border-border pt-6"
+          >
+            <PurchaseDisclosure kind="boost" />
+            <button
+              type="submit"
+              className="rounded-xl border border-border px-4 py-2 text-sm font-semibold"
+            >
+              Öne çıkar (7 gün)
+            </button>
+          </form>
+        ) : null}
         <p className="mt-3 text-xs text-muted-foreground">
           Başlık, tanıtım ve uzmanlıkları{" "}
           <Link

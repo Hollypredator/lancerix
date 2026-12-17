@@ -75,6 +75,9 @@ export function SiteFooter({
               <li>
                 <Link href={PUBLIC_ROUTES.terms[locale]} className="hover:text-foreground transition-colors">{t.terms}</Link>
               </li>
+              <li>
+                <Link href={"/kvkk" as Route} className="hover:text-foreground transition-colors">{locale === "tr" ? "KVKK Aydınlatma Metni" : "Privacy notice (Turkish)"}</Link>
+              </li>
             </ul>
           </div>
 

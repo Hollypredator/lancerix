@@ -1,4 +1,5 @@
 import { PageHeading } from "@/components/page-shell";
+import { PurchaseDisclosure } from "@/components/purchase-disclosure";
 import { isAgencyAccount, requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
@@ -70,16 +71,14 @@ export default async function FreelancerProPage({
             : "."}
         </p>
       ) : (
-        <form action={startPro}>
+        <form action={startPro} className="flex flex-col items-start gap-4">
+          <PurchaseDisclosure kind="pro" />
           <button
             type="submit"
             className="rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground"
           >
             Pro&apos;ya geç
           </button>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Aylık abonelik, istediğin zaman iptal edebilirsin. Fiyat ödeme sayfasında bölgene göre gösterilir.
-          </p>
         </form>
       )}
     </div>
