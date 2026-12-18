@@ -2,6 +2,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import { Mark } from "@/components/brand/mark";
 import { Mail } from "lucide-react";
+import { CookiePreferencesButton } from "@/components/consent/preferences-button";
 
 import { DEFAULT_LOCALE, PUBLIC_ROUTES, type Locale } from "@/lib/i18n/config";
 import { SITE_COPY } from "@/lib/i18n/dictionaries/site";
@@ -66,6 +67,12 @@ export function SiteFooter({
               </li>
               <li>
                 <Link href={"/kvkk" as Route} className="hover:text-foreground transition-colors">{locale === "tr" ? "KVKK Aydınlatma Metni" : "Privacy notice (Turkish)"}</Link>
+              </li>
+              <li>
+                <Link href={"/cerez-politikasi" as Route} className="hover:text-foreground transition-colors">{locale === "tr" ? "Çerez Politikası" : "Cookie policy (Turkish)"}</Link>
+              </li>
+              <li>
+                <CookiePreferencesButton className="hover:text-foreground transition-colors">{locale === "tr" ? "Çerez tercihleri" : "Cookie preferences"}</CookiePreferencesButton>
               </li>
             </ul>
           </div>

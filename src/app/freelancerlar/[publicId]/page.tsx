@@ -19,6 +19,7 @@ import {
   youtubeEmbedUrl,
 } from "@/lib/profile-media";
 import { appUrl } from "@/lib/env.server";
+import { YoutubeEmbed } from "@/components/consent/youtube-embed";
 import { profileJsonLd } from "@/lib/directory/profile-json-ld";
 import { socialMetadata } from "@/lib/seo";
 import { SERVICE_CATALOG } from "@/lib/validations/services";
@@ -198,14 +199,9 @@ export default async function FreelancerPage({
                 Tanıtım videosu
               </h2>
               <div className="mt-3 aspect-video overflow-hidden rounded-xl bg-black">
-                <iframe
+                <YoutubeEmbed
                   src={youtubeEmbedUrl(f.introVideoId)}
                   title={`${f.fullName} tanıtım videosu`}
-                  loading="lazy"
-                  allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                  allowFullScreen
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  className="size-full"
                 />
               </div>
             </section>

@@ -1,6 +1,6 @@
 "use server";
 
-import { track } from "@vercel/analytics/server";
+import { trackIfAllowed } from "@/lib/consent/track";
 
 import { analyzeBrief } from "@/lib/directory/brief-match";
 import { getBriefCandidates, type BriefCandidate, type DirectoryFreelancer } from "@/lib/data/freelancers";
@@ -41,7 +41,7 @@ export async function matchBrief(input: {
     const analysis = analyzeBrief(brief.data);
     services = analysis.services;
     title = analysis.title;
-    await track("brief_submitted", { services: services.length, source: analysis.source }).catch(() => {});
+    await trackIfAllowed("brief_submitted", { services: services.length, source: analysis.source }).catch(() => {});
   } else {
     services = catalogServicesSchema.parse(input.services);
   }
