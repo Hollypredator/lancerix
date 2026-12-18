@@ -120,6 +120,11 @@ export default async function AdminUserDetailPage({
         subtitle={
           <span className="flex flex-wrap items-center gap-2">
             <Badge tone="muted">{ROLE_LABEL[p.role] ?? p.role}</Badge>
+            {isFreelancer && p.is_agency ? (
+              <Badge tone="brand">
+                Ajans{p.team_size ? ` · ${p.team_size} kişi` : ""}
+              </Badge>
+            ) : null}
             {isFreelancer ? (
               p.is_listed ? (
                 <Badge tone="ok">Yayında</Badge>
