@@ -81,16 +81,21 @@ export default async function AdminHomePage() {
 
       <section className="flex flex-col gap-4">
         <h2 className="text-base font-semibold text-foreground">Pazar yeri</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <Stat
-            label="Yayındaki profiller"
+            label="Yayındaki freelancerlar"
             value={m.profiles.listed}
-            hint={`${m.users.freelancers} freelancer'dan · son 7 günde +${m.profiles.newlyListed7Days}`}
+            hint={`${m.users.freelancers} freelancer'dan · ajanslar hariç`}
+          />
+          <Stat
+            label="Yayındaki ajanslar"
+            value={m.profiles.listedAgencies}
+            hint={`${m.users.agencies} ajans hesabından`}
           />
           <Stat
             label="Kullanıcılar"
-            value={m.users.freelancers + m.users.clients}
-            hint={`${m.users.freelancers} freelancer, ${m.users.clients} müşteri · son 7 günde +${m.users.newLast7Days}`}
+            value={m.users.freelancers + m.users.agencies + m.users.clients}
+            hint={`${m.users.freelancers} freelancer, ${m.users.agencies} ajans, ${m.users.clients} müşteri · son 7 günde +${m.users.newLast7Days}`}
           />
           <Stat
             label="Açık teklif talepleri"
@@ -216,7 +221,10 @@ export default async function AdminHomePage() {
                       {u.fullName}
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      {ROLE_LABEL[u.role as keyof typeof ROLE_LABEL] ?? u.role}
+                      {u.isAgency
+                        ? "Ajans"
+                        : (ROLE_LABEL[u.role as keyof typeof ROLE_LABEL] ??
+                          u.role)}
                       {u.role === "FREELANCER"
                         ? u.isListed
                           ? " · yayında"

@@ -19,12 +19,16 @@ export const FEATURED_SLOTS = 12;
 export type MarketplaceOverview = {
   users: {
     freelancers: number;
+    agencies: number;
     clients: number;
     newLast7Days: number;
     suspended: number;
   };
   profiles: {
+    /** Listed freelancers; agencies are counted in listedAgencies. */
     listed: number;
+    listedAgencies: number;
+    /** Freelancers and agencies together. */
     newlyListed7Days: number;
     featured: number;
     pro: number;
@@ -71,10 +75,12 @@ export async function getMarketplaceOverview(): Promise<MarketplaceOverview> {
 
   const [
     freelancers,
+    agencies,
     clients,
     newUsers,
     suspended,
     listed,
+    listedAgencies,
     newlyListed,
     featured,
     pro,
@@ -90,11 +96,13 @@ export async function getMarketplaceOverview(): Promise<MarketplaceOverview> {
     boosts30,
     boostsAll,
   ] = await Promise.all([
-    count(profiles().eq("role", "FREELANCER")),
+    count(profiles().eq("role", "FREELANCER").eq("is_agency", false)),
+    count(profiles().eq("role", "FREELANCER").eq("is_agency", true)),
     count(profiles().eq("role", "CLIENT")),
     count(profiles().neq("role", "ADMIN").gte("created_at", since(7))),
     count(profiles().not("suspended_at", "is", null)),
-    count(profiles().eq("is_listed", true)),
+    count(profiles().eq("is_listed", true).eq("is_agency", false)),
+    count(profiles().eq("is_listed", true).eq("is_agency", true)),
     count(profiles().eq("is_listed", true).gte("listed_at", since(7))),
     count(profiles().eq("is_listed", true).gt("featured_until", now)),
     count(
@@ -141,8 +149,8 @@ export async function getMarketplaceOverview(): Promise<MarketplaceOverview> {
   ]);
 
   return {
-    users: { freelancers, clients, newLast7Days: newUsers, suspended },
-    profiles: { listed, newlyListed7Days: newlyListed, featured, pro },
+    users: { freelancers, agencies, clients, newLast7Days: newUsers, suspended },
+    profiles: { listed, listedAgencies, newlyListed7Days: newlyListed, featured, pro },
     requests: {
       open,
       converted,
@@ -348,6 +356,8 @@ export type AdminProfileRow = {
   id: string;
   fullName: string;
   publicId: string;
+  isAgency: boolean;
+  teamSize: string | null;
   headline: string | null;
   services: string[];
   isListed: boolean;
@@ -365,18 +375,22 @@ export type AdminProfileRow = {
 
 export type ProfileFilter = "listed" | "unlisted" | "featured" | "pro" | "all";
 
-/** Freelancer profiles for moderation, newest listing first. */
+export type ProfileKind = "all" | "freelancer" | "agency";
+
+/** Freelancer and agency profiles for moderation, newest listing first. */
 export async function listFreelancerProfiles(
   filter: ProfileFilter,
   limit = 100,
+  kind: ProfileKind = "all",
 ): Promise<AdminProfileRow[]> {
   const supabase = await createClient();
   let q = supabase
     .from("profiles")
     .select(
-      "id, full_name, public_id, headline, services, is_listed, listed_at, featured_until, suspended_at, created_at, avatar_path",
+      "id, full_name, public_id, headline, services, is_listed, listed_at, featured_until, suspended_at, created_at, avatar_path, is_agency, team_size",
     )
     .eq("role", "FREELANCER");
+  if (kind !== "all") q = q.eq("is_agency", kind === "agency");
   if (filter === "listed") q = q.eq("is_listed", true);
   if (filter === "unlisted") q = q.eq("is_listed", false);
   if (filter === "featured")
@@ -413,6 +427,8 @@ export async function listFreelancerProfiles(
     id: p.id,
     fullName: p.full_name,
     publicId: p.public_id,
+    isAgency: p.is_agency,
+    teamSize: p.team_size,
     headline: p.headline,
     services: p.services ?? [],
     isListed: p.is_listed,
@@ -502,13 +518,14 @@ export type RecentSignup = Person & {
   role: string;
   createdAt: string;
   isListed: boolean;
+  isAgency: boolean;
 };
 
 export async function listRecentSignups(limit = 6): Promise<RecentSignup[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, full_name, public_id, role, created_at, is_listed")
+    .select("id, full_name, public_id, role, created_at, is_listed, is_agency")
     .neq("role", "ADMIN")
     .order("created_at", { ascending: false })
     .limit(limit);
@@ -520,5 +537,6 @@ export async function listRecentSignups(limit = 6): Promise<RecentSignup[]> {
     role: p.role,
     createdAt: p.created_at,
     isListed: p.is_listed,
+    isAgency: p.is_agency,
   }));
 }
