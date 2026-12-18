@@ -2,7 +2,7 @@
  * Profile media (migration 20261210020000): link parsing, YouTube ids, paths,
  * WebP conversion, and the SQL guards read as text.
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import sharp from "sharp";
@@ -14,6 +14,7 @@ import {
   asImageFrame,
   introVideoSchema,
   COVER_PRESETS,
+  coverPresetPath,
   mediaUrl,
   parseSocialLinks,
   parseYoutubeId,
@@ -184,5 +185,27 @@ describe("ready-made covers", () => {
       expect(() => readFileSync(file)).not.toThrow();
       expect(sql).toContain(`'preset:${p.id}'`);
     }
+  });
+});
+
+describe("cover_path column constraint", () => {
+  // Every migration that (re)defines the constraint, in order; the last wins.
+  const dir = fileURLToPath(new URL("../../supabase/migrations/", import.meta.url));
+  const patterns = readdirSync(dir)
+    .sort()
+    .flatMap((f) => [
+      ...readFileSync(dir + f, "utf8").matchAll(/cover_path\s*~\s*'([^']+)'/g),
+    ])
+    .map((m) => new RegExp(m[1]!));
+  const allowed = patterns.at(-1)!;
+
+  it("accepts every ready-made cover", () => {
+    for (const p of COVER_PRESETS) expect(coverPresetPath(p.id)).toMatch(allowed);
+  });
+
+  it("still accepts uploads and rejects unknown presets", () => {
+    expect("Ab12/cover-9f-1.webp").toMatch(allowed);
+    expect("preset:yok").not.toMatch(allowed);
+    expect("preset:yazilim/../x").not.toMatch(allowed);
   });
 });
