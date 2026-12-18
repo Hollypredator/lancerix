@@ -19,6 +19,7 @@ const PUBLIC_ROUTES = [
   "/ajanslar",
   "/sartlar",
   "/kvkk",
+  "/cerez-politikasi",
   "/hakkinda",
 ];
 

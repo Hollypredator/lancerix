@@ -4,7 +4,7 @@ const getBriefCandidates = vi.fn();
 const track = vi.fn();
 
 vi.mock("@/lib/data/freelancers", () => ({ getBriefCandidates }));
-vi.mock("@vercel/analytics/server", () => ({ track }));
+vi.mock("@/lib/consent/track", () => ({ trackIfAllowed: track }));
 
 const { matchBrief } = await import("@/app/freelancerlar/projen/actions");
 

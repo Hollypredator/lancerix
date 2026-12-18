@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Analytics } from "@vercel/analytics/next";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { Plus_Jakarta_Sans, IBM_Plex_Mono, Outfit } from "next/font/google";
 
+import { CookieConsent } from "@/components/consent/cookie-consent";
+import { CONSENT_COOKIE, parseConsent } from "@/lib/consent/consent";
 import { appUrl } from "@/lib/env.server";
 import { localeFromPath } from "@/lib/i18n/config";
 import { socialMetadata } from "@/lib/seo";
@@ -71,6 +72,7 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const pathname = (await headers()).get("x-pathname") ?? "/";
+  const consent = parseConsent((await cookies()).get(CONSENT_COOKIE)?.value);
 
   return (
     <html
@@ -80,7 +82,7 @@ export default async function RootLayout({
     >
       <body className="font-sans antialiased">
         {children}
-        <Analytics />
+        <CookieConsent initial={consent} />
       </body>
     </html>
   );

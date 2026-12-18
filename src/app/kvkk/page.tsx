@@ -84,7 +84,7 @@ const SECTIONS: { heading: string; body?: string[]; items?: string[] }[] = [
   {
     heading: "Çerezler ve tarayıcı depolaması",
     body: [
-      "Oturumunu açık tutmak için zorunlu çerezler kullanılır. “Projeni anlat” alanına yazdığın metin, formu kaybetmemen için tarayıcında (localStorage) en fazla 24 saat geçerli olacak şekilde tutulur. Reklam veya takip çerezi kullanmıyoruz.",
+      "Oturumunu açık tutmak için zorunlu çerezler kullanılır. “Projeni anlat” alanına yazdığın metin, formu kaybetmemen için tarayıcında (localStorage) en fazla 24 saat geçerli olacak şekilde tutulur. Reklam veya takip çerezi kullanmıyoruz. Ziyaret istatistikleri ve gömülü YouTube videoları yalnızca izin verirsen açılır; ayrıntılar ve tercihlerin Çerez Politikası sayfasında (lancerix.com/cerez-politikasi).",
     ],
   },
   {
