@@ -154,7 +154,7 @@ export const HOME_SECTIONS: Record<Locale, HomeSectionsCopy> = {
       brief: {
         label: "Ne yaptırmak istiyorsun?",
         placeholder: "Örn: Kafemiz için sadakat uygulaması, iOS ve Android, mevcut logomuz var.",
-        submit: "Uyan freelancer'ları göster",
+        submit: "Uyanları göster",
         privacy: "Yazdığın metin yalnızca arama için kullanılır, saklanmaz.",
       },
     },
@@ -364,7 +364,7 @@ export const HOME_SECTIONS: Record<Locale, HomeSectionsCopy> = {
       brief: {
         label: "What do you need done?",
         placeholder: "E.g. A loyalty app for our cafe, iOS and Android, we already have a logo.",
-        submit: "Show matching freelancers",
+        submit: "Show matches",
         privacy: "Your text is only used for this search and is not stored.",
       },
     },
