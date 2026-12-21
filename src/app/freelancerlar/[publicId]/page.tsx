@@ -98,7 +98,7 @@ export default async function FreelancerPage({
           </div>
           <div className="px-6 sm:px-8">
             <div className="relative z-10 -mt-12 flex items-end justify-between gap-3">
-              <WithFoundingMark founding={f.foundingNumber !== null} size={96}>
+              <WithFoundingMark founding={f.foundingNumber !== null} size={96} agency={Boolean(agency)}>
                 <FreelancerAvatar
                   name={f.fullName}
                   path={f.avatarPath}
@@ -134,7 +134,7 @@ export default async function FreelancerPage({
               </p>
             ) : null}
             {f.foundingNumber !== null ? (
-              <FoundingPill className="mt-3" />
+              <FoundingPill className="mt-3" agency={Boolean(agency)} />
             ) : null}
           </div>
         </div>

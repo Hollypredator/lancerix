@@ -186,7 +186,7 @@ export function BriefResults() {
           <h2 className="text-base font-semibold text-foreground">Ajanslar</h2>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {results.agencies.map((f) => (
-              <FreelancerCard key={f.publicId} f={f} similarWork={f.matchReference} />
+              <FreelancerCard key={f.publicId} f={f} agency similarWork={f.matchReference} />
             ))}
           </ul>
         </section>

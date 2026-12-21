@@ -88,7 +88,7 @@ export default async function AgencyDirectoryPage({
           <FeaturedHeading />
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((f) => (
-              <FreelancerCard key={f.publicId} f={f} />
+              <FreelancerCard key={f.publicId} f={f} agency />
             ))}
           </ul>
         </section>
@@ -105,7 +105,7 @@ export default async function AgencyDirectoryPage({
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((f) => (
-            <FreelancerCard key={f.publicId} f={f} />
+            <FreelancerCard key={f.publicId} f={f} agency />
           ))}
         </ul>
       )}
