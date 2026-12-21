@@ -42,7 +42,7 @@ export function AgencyShowcase({
         {agencies.length > 0 ? (
           <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {agencies.map((f) => (
-              <FreelancerCard key={f.publicId} f={f} {...t.card} />
+              <FreelancerCard key={f.publicId} f={f} agency {...t.card} />
             ))}
           </ul>
         ) : (

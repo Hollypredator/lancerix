@@ -25,7 +25,10 @@ export function FreelancerCard({
   hrefPrefix = "",
   fromLabel = "başlangıç",
   similarWork = null,
+  agency = false,
 }: Readonly<{
+  /** An agency card: the founding badge reads "Founding Agency". */
+  agency?: boolean;
   f: DirectoryFreelancer;
   /** "Projeni anlat": the reference most like the brief, shown as "Benzer iş". */
   similarWork?: string | null;
@@ -55,7 +58,7 @@ export function FreelancerCard({
         }
       >
         <div className="flex items-center gap-3">
-          <WithFoundingMark founding={f.foundingNumber !== null} size={44}>
+          <WithFoundingMark founding={f.foundingNumber !== null} size={44} agency={agency}>
             <FreelancerAvatar name={f.fullName} path={f.avatarPath} size={44} />
           </WithFoundingMark>
           <div className="min-w-0">
